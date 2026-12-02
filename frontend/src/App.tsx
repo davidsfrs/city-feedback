@@ -11,17 +11,21 @@ import StaffDashboard from './features/feedbackmanagement/pages/StaffDashboard'
 import HomePage from './shared/pages/HomePage'
 import NotFoundPage from './shared/pages/NotFoundPage'
 
+import MainLayout from './layouts/MainLayout'
+
 export default function App() {
     return (
         <Routes>
-            <Route path="/" element={<HomePage />} />
-            <Route path="/login" element={<LoginPage />} />
-            <Route path="/register" element={<RegisterPage />} />
-            <Route path="/profile" element={<ProfilePage />} />
-            <Route path="/admin" element={<AdminDashboard />} />
-            <Route path="/citizen" element={<CitizenDashboard />} />
-            <Route path="/staff" element={<StaffDashboard />} />
-            <Route path="*" element={<NotFoundPage />} />
+            <Route element={<MainLayout />}>
+                <Route path="/" element={<HomePage />} />
+                <Route path="/login" element={<LoginPage />} />
+                <Route path="/register" element={<RegisterPage />} />
+                <Route path="/profile" element={<ProfilePage />} />
+                <Route path="/admin" element={<AdminDashboard />} />
+                <Route path="/citizen" element={<CitizenDashboard />} />
+                <Route path="/staff" element={<StaffDashboard />} />
+                <Route path="*" element={<NotFoundPage />} />
+            </Route>
         </Routes>
     )
 }
