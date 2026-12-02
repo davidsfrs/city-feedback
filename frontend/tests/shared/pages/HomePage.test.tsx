@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { render, screen } from '@testing-library/react'
-import HomePage from './HomePage'
+import HomePage from '../../../src/shared/pages/HomePage.tsx'
 
 describe('HomePage', () => {
     it('renders the welcome heading', () => {
