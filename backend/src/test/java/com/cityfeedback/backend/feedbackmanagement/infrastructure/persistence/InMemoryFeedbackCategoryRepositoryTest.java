@@ -1,5 +1,6 @@
 package com.cityfeedback.backend.feedbackmanagement.infrastructure.persistence;
 
+import com.cityfeedback.backend.feedbackmanagement.application.exception.DuplicateCategoryNameException;
 import com.cityfeedback.backend.feedbackmanagement.domain.FeedbackCategory;
 import com.cityfeedback.backend.feedbackmanagement.domain.FeedbackCategoryRepository;
 import org.junit.jupiter.api.Test;
@@ -38,7 +39,6 @@ class InMemoryFeedbackCategoryRepositoryTest {
                 result.get().getDescription()
         );
     }
-
 
     @Test
     void shouldReturnEmptyForUnknownCategoryId() {
@@ -99,7 +99,7 @@ class InMemoryFeedbackCategoryRepositoryTest {
         repository.save(firstCategory);
 
         // Act & Assert
-        assertThrows(IllegalArgumentException.class, () ->
+        assertThrows(DuplicateCategoryNameException.class, () ->
                 repository.save(secondCategory)
         );
     }
@@ -124,7 +124,7 @@ class InMemoryFeedbackCategoryRepositoryTest {
         repository.save(firstCategory);
 
         // Act & Assert
-        assertThrows(IllegalArgumentException.class, () ->
+        assertThrows(DuplicateCategoryNameException.class, () ->
                 repository.save(secondCategory)
         );
     }
@@ -148,7 +148,7 @@ class InMemoryFeedbackCategoryRepositoryTest {
         repository.save(firstCategory);
 
         // Act & Assert
-        assertThrows(IllegalArgumentException.class, () ->
+        assertThrows(DuplicateCategoryNameException.class, () ->
                 repository.save(duplicateCategory)
         );
     }

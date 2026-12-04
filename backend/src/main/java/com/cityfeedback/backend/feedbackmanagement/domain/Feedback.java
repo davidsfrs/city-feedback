@@ -1,13 +1,16 @@
 package com.cityfeedback.backend.feedbackmanagement.domain;
 
-import com.cityfeedback.backend.feedbackmanagement.application.exception.InvalidFeedbackStatusTransitionException;
+import com.cityfeedback.backend.feedbackmanagement.domain.exception.InvalidFeedbackStatusTransitionException;
 import lombok.Getter;
+
 import java.time.LocalDateTime;
 import java.util.UUID;
 
 @Getter
 public class Feedback {
 
+        public static final int MAX_TITLE_LENGTH = 150;
+        public static final int MAX_DESCRIPTION_LENGTH = 5000;
 
         private final UUID id;
         private String title;
@@ -22,13 +25,25 @@ public class Feedback {
 
                 if (title == null || title.isBlank()) {
                         throw new IllegalArgumentException(
-                                "Titel must not be null or blank"
+                                "Title must not be null or blank"
+                        );
+                }
+
+                if (title.length() > MAX_TITLE_LENGTH) {
+                        throw new IllegalArgumentException(
+                                "Title must not exceed " + MAX_TITLE_LENGTH + " characters"
                         );
                 }
 
                 if (description == null || description.isBlank()) {
                         throw new IllegalArgumentException(
-                                "Beschreibung must not be null or blank"
+                                "Description must not be null or blank"
+                        );
+                }
+
+                if (description.length() > MAX_DESCRIPTION_LENGTH) {
+                        throw new IllegalArgumentException(
+                                "Description must not exceed " + MAX_DESCRIPTION_LENGTH + " characters"
                         );
                 }
 
@@ -39,7 +54,9 @@ public class Feedback {
                 }
 
                 if (categoryId == null) {
-                        throw new IllegalArgumentException("Category ID must not be null");
+                        throw new IllegalArgumentException(
+                                "Category ID must not be null"
+                        );
                 }
 
                 this.id = UUID.randomUUID();

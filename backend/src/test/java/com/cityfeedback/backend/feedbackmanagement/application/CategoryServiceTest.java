@@ -1,6 +1,7 @@
 package com.cityfeedback.backend.feedbackmanagement.application;
 
 import com.cityfeedback.backend.feedbackmanagement.application.exception.CategoryNotFoundException;
+import com.cityfeedback.backend.feedbackmanagement.application.exception.DuplicateCategoryNameException;
 import com.cityfeedback.backend.feedbackmanagement.domain.FeedbackCategory;
 import com.cityfeedback.backend.feedbackmanagement.domain.FeedbackCategoryRepository;
 import com.cityfeedback.backend.feedbackmanagement.infrastructure.persistence.InMemoryFeedbackCategoryRepository;
@@ -271,5 +272,41 @@ class CategoryServiceTest {
         assertEquals("Neue Kategorie", persisted.getName());
         assertEquals("Neue Beschreibung", persisted.getDescription());
         assertFalse(persisted.isActive());
+    }
+
+    @Test
+    void shouldRejectUpdateWhenCategoryNameAlreadyExists() {
+        // Arrange
+        FeedbackCategory categoryToUpdate = new FeedbackCategory(
+                "Infrastructure",
+                "Original description"
+        );
+
+        FeedbackCategory existingCategory = new FeedbackCategory(
+                "Environment",
+                "Existing description"
+        );
+
+        categoryRepository.save(categoryToUpdate);
+        categoryRepository.save(existingCategory);
+
+        // Act & Assert
+        assertThrows(DuplicateCategoryNameException.class, () ->
+                categoryService.updateCategory(
+                        categoryToUpdate.getCategoryId(),
+                        "Environment",
+                        "Changed description",
+                        false
+                )
+        );
+
+        // Verify that the original category remains unchanged
+        FeedbackCategory persistedCategory = categoryRepository
+                .findById(categoryToUpdate.getCategoryId())
+                .orElseThrow();
+
+        assertEquals("Infrastructure", persistedCategory.getName());
+        assertEquals("Original description", persistedCategory.getDescription());
+        assertTrue(persistedCategory.isActive());
     }
 }

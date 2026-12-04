@@ -3,7 +3,7 @@ package com.cityfeedback.backend.feedbackmanagement.application;
 import com.cityfeedback.backend.feedbackmanagement.application.exception.CategoryNotFoundException;
 import com.cityfeedback.backend.feedbackmanagement.application.exception.FeedbackNotFoundException;
 import com.cityfeedback.backend.feedbackmanagement.application.exception.InactiveCategoryException;
-import com.cityfeedback.backend.feedbackmanagement.application.exception.InvalidFeedbackStatusTransitionException;
+import com.cityfeedback.backend.feedbackmanagement.domain.exception.InvalidFeedbackStatusTransitionException;
 import com.cityfeedback.backend.feedbackmanagement.domain.*;
 import com.cityfeedback.backend.feedbackmanagement.infrastructure.persistence.InMemoryFeedbackRepository;
 import com.cityfeedback.backend.feedbackmanagement.infrastructure.persistence.InMemoryFeedbackCategoryRepository;

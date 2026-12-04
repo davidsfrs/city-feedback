@@ -11,5 +11,7 @@ public interface FeedbackCategoryRepository {
     Optional<FeedbackCategory> findById(UUID id);
 
     List<FeedbackCategory> findAll();
+
+    boolean existsByNameForAnotherCategory(String name, UUID categoryId);
 }
 

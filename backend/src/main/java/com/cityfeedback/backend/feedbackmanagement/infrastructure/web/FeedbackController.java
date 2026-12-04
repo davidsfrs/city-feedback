@@ -28,7 +28,7 @@ import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 )
 @SecurityRequirement(name = "bearerAuth")
 @RestController
-@RequestMapping("/api/feedback")
+@RequestMapping("/api/feedbacks")
 public class FeedbackController {
 
     private final FeedbackService feedbackService;

@@ -6,6 +6,8 @@ import com.cityfeedback.backend.feedbackmanagement.application.dto.CreateCategor
 import com.cityfeedback.backend.feedbackmanagement.application.dto.UpdateCategoryRequest;
 import com.cityfeedback.backend.feedbackmanagement.domain.FeedbackCategory;
 
+import io.swagger.v3.oas.annotations.media.ArraySchema;
+import io.swagger.v3.oas.annotations.media.Content;
 import jakarta.validation.Valid;
 
 import io.swagger.v3.oas.annotations.Operation;
@@ -51,6 +53,27 @@ public class CategoryController {
                 .stream()
                 .map(CategoryResponse::from)
                 .toList();
+    }
+
+    @GetMapping("/api/admin/categories")
+    @PreAuthorize("hasRole('ADMIN')")
+    @Operation(
+            summary = "Get all categories",
+            description = "Returns all feedback categories, including inactive categories. "
+                    + "Only administrators are authorized to access this endpoint."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Categories successfully retrieved"),
+            @ApiResponse(responseCode = "401", description = "Authentication required"),
+            @ApiResponse(responseCode = "403", description = "Access denied. Administrator role required.")
+    })
+    public ResponseEntity<List<CategoryResponse>> getAllCategoriesForAdmin() {
+        List<CategoryResponse> categories = categoryService.getAllCategories()
+                .stream()
+                .map(CategoryResponse::from)
+                .toList();
+
+        return ResponseEntity.ok(categories);
     }
 
     @PostMapping("/api/admin/categories")

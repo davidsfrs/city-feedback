@@ -1,6 +1,7 @@
 package com.cityfeedback.backend.feedbackmanagement.application;
 
 import com.cityfeedback.backend.feedbackmanagement.application.exception.CategoryNotFoundException;
+import com.cityfeedback.backend.feedbackmanagement.application.exception.DuplicateCategoryNameException;
 import com.cityfeedback.backend.feedbackmanagement.domain.FeedbackCategory;
 import com.cityfeedback.backend.feedbackmanagement.domain.FeedbackCategoryRepository;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -73,20 +74,31 @@ public class CategoryService {
             UUID categoryId,
             String name,
             String description,
-            boolean active
+            Boolean active
     ) {
         FeedbackCategory category = getCategoryById(categoryId);
 
-        category.updateDetails(name, description);
+        String updatedName = name != null ? name : category.getName();
+        String updatedDescription = description != null
+                ? description
+                : category.getDescription();
 
-        if (active) {
-            category.activate();
-        } else {
-            category.deactivate();
+        if (categoryRepository.existsByNameForAnotherCategory(
+                updatedName, categoryId)) {
+            throw new DuplicateCategoryNameException(updatedName);
+        }
+
+        category.updateDetails(updatedName, updatedDescription);
+
+        if (active != null) {
+            if (active) {
+                category.activate();
+            } else {
+                category.deactivate();
+            }
         }
 
         categoryRepository.save(category);
-
         return category;
     }
 }

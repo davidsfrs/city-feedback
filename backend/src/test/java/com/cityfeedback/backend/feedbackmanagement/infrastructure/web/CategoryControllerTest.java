@@ -1,4 +1,3 @@
-
 package com.cityfeedback.backend.feedbackmanagement.infrastructure.web;
 
 import com.cityfeedback.backend.feedbackmanagement.domain.FeedbackCategory;
@@ -12,19 +11,21 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.UUID;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -57,12 +58,15 @@ class CategoryControllerTest {
                 "Umwelt-" + UUID.randomUUID(),
                 "Probleme im Bereich Umwelt"
         );
-
         inactiveCategory.deactivate();
 
         categoryRepository.save(activeCategory);
         categoryRepository.save(inactiveCategory);
     }
+
+    // -------------------------------------------------------------------------
+    // GET categories
+    // -------------------------------------------------------------------------
 
     @Test
     void shouldReturnActiveCategoriesAsCitizen() throws Exception {
@@ -95,20 +99,23 @@ class CategoryControllerTest {
                 .andExpect(status().isUnauthorized());
     }
 
+    // -------------------------------------------------------------------------
+    // POST categories
+    // -------------------------------------------------------------------------
+
     @Test
     void shouldCreateCategoryAsAdmin() throws Exception {
         AuthResponse admin = createUserAndLogin(UserRole.ADMIN);
 
         String requestBody = """
-            {
-                "name": "Verkehr",
-                "description": "Probleme mit Verkehr und Verkehrssicherheit"
-            }
-            """;
+                {
+                    "name": "Verkehr",
+                    "description": "Probleme mit Verkehr und Verkehrssicherheit"
+                }
+                """;
 
         mockMvc.perform(post("/api/admin/categories")
-                        .header(HttpHeaders.AUTHORIZATION,
-                                admin.tokenType() + " " + admin.token())
+                        .header(HttpHeaders.AUTHORIZATION, authorizationHeader(admin))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(requestBody))
                 .andExpect(status().isCreated())
@@ -124,15 +131,14 @@ class CategoryControllerTest {
         AuthResponse citizen = createUserAndLogin(UserRole.CITIZEN);
 
         String requestBody = """
-            {
-                "name": "Verkehr",
-                "description": "Probleme mit Verkehr"
-            }
-            """;
+                {
+                    "name": "Verkehr",
+                    "description": "Probleme mit Verkehr"
+                }
+                """;
 
         mockMvc.perform(post("/api/admin/categories")
-                        .header(HttpHeaders.AUTHORIZATION,
-                                citizen.tokenType() + " " + citizen.token())
+                        .header(HttpHeaders.AUTHORIZATION, authorizationHeader(citizen))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(requestBody))
                 .andExpect(status().isForbidden());
@@ -143,19 +149,48 @@ class CategoryControllerTest {
         AuthResponse staff = createUserAndLogin(UserRole.STAFF);
 
         String requestBody = """
-            {
-                "name": "Verkehr",
-                "description": "Probleme mit Verkehr"
-            }
-            """;
+                {
+                    "name": "Verkehr",
+                    "description": "Probleme mit Verkehr"
+                }
+                """;
 
         mockMvc.perform(post("/api/admin/categories")
-                        .header(HttpHeaders.AUTHORIZATION,
-                                staff.tokenType() + " " + staff.token())
+                        .header(HttpHeaders.AUTHORIZATION, authorizationHeader(staff))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(requestBody))
                 .andExpect(status().isForbidden());
     }
+
+    @Test
+    void shouldReturn409WhenCreatingCategoryWithDuplicateName() throws Exception {
+        String categoryName = "Verkehr-" + UUID.randomUUID();
+
+        categoryRepository.save(new FeedbackCategory(
+                categoryName,
+                "Bestehende Beschreibung"
+        ));
+
+        AuthResponse admin = createUserAndLogin(UserRole.ADMIN);
+
+        String requestBody = """
+                {
+                    "name": "%s",
+                    "description": "Neue Beschreibung"
+                }
+                """.formatted(categoryName);
+
+        mockMvc.perform(post("/api/admin/categories")
+                        .header(HttpHeaders.AUTHORIZATION, authorizationHeader(admin))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestBody))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.message").isNotEmpty());
+    }
+
+    // -------------------------------------------------------------------------
+    // PATCH categories
+    // -------------------------------------------------------------------------
 
     @Test
     void shouldUpdateCategoryAsAdmin() throws Exception {
@@ -168,41 +203,66 @@ class CategoryControllerTest {
         AuthResponse admin = createUserAndLogin(UserRole.ADMIN);
 
         String requestBody = """
-            {
-                "name": "Neue Kategorie",
-                "description": "Neue Beschreibung",
-                "active": false
-            }
-            """;
+                {
+                    "name": "Neue Kategorie",
+                    "description": "Neue Beschreibung",
+                    "active": false
+                }
+                """;
 
         mockMvc.perform(patch("/api/admin/categories/" + category.getCategoryId())
                         .header(HttpHeaders.AUTHORIZATION, authorizationHeader(admin))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(requestBody))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.categoryId").value(category.getCategoryId().toString()))
+                .andExpect(jsonPath("$.categoryId")
+                        .value(category.getCategoryId().toString()))
                 .andExpect(jsonPath("$.name").value("Neue Kategorie"))
                 .andExpect(jsonPath("$.description").value("Neue Beschreibung"))
                 .andExpect(jsonPath("$.active").value(false));
     }
 
     @Test
-    void shouldForbidCitizenFromUpdatingCategory() throws Exception {
+    void shouldAllowUpdatingOnlyCategoryDescription() throws Exception {
         FeedbackCategory category = new FeedbackCategory(
-                "Testkategorie-" + UUID.randomUUID(),
-                "Testbeschreibung"
+                "Infrastructure-" + UUID.randomUUID(),
+                "Original description"
         );
         categoryRepository.save(category);
+
+        AuthResponse admin = createUserAndLogin(UserRole.ADMIN);
+
+        String requestBody = """
+                {
+                    "description": "Updated description"
+                }
+                """;
+
+        mockMvc.perform(patch("/api/admin/categories/" + category.getCategoryId())
+                        .header(HttpHeaders.AUTHORIZATION, authorizationHeader(admin))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestBody))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.categoryId")
+                        .value(category.getCategoryId().toString()))
+                .andExpect(jsonPath("$.name").value(category.getName()))
+                .andExpect(jsonPath("$.description").value("Updated description"))
+                .andExpect(jsonPath("$.active").value(true));
+    }
+
+    @Test
+    void shouldForbidCitizenFromUpdatingCategory() throws Exception {
+        FeedbackCategory category = createTestCategory();
 
         AuthResponse citizen = createUserAndLogin(UserRole.CITIZEN);
 
         String requestBody = """
-            {
-                "name": "Neue Kategorie",
-                "description": "Neue Beschreibung",
-                "active": false
-            }
-            """;
+                {
+                    "name": "Neue Kategorie",
+                    "description": "Neue Beschreibung",
+                    "active": false
+                }
+                """;
 
         mockMvc.perform(patch("/api/admin/categories/" + category.getCategoryId())
                         .header(HttpHeaders.AUTHORIZATION, authorizationHeader(citizen))
@@ -213,21 +273,17 @@ class CategoryControllerTest {
 
     @Test
     void shouldForbidStaffFromUpdatingCategory() throws Exception {
-        FeedbackCategory category = new FeedbackCategory(
-                "Testkategorie-" + UUID.randomUUID(),
-                "Testbeschreibung"
-        );
-        categoryRepository.save(category);
+        FeedbackCategory category = createTestCategory();
 
         AuthResponse staff = createUserAndLogin(UserRole.STAFF);
 
         String requestBody = """
-            {
-                "name": "Neue Kategorie",
-                "description": "Neue Beschreibung",
-                "active": false
-            }
-            """;
+                {
+                    "name": "Neue Kategorie",
+                    "description": "Neue Beschreibung",
+                    "active": false
+                }
+                """;
 
         mockMvc.perform(patch("/api/admin/categories/" + category.getCategoryId())
                         .header(HttpHeaders.AUTHORIZATION, authorizationHeader(staff))
@@ -236,8 +292,121 @@ class CategoryControllerTest {
                 .andExpect(status().isForbidden());
     }
 
-    private void assertActiveCategoriesAreReturned(UserRole role)
-            throws Exception {
+    @Test
+    void shouldReturn404WhenUpdatingNonExistingCategory() throws Exception {
+        AuthResponse admin = createUserAndLogin(UserRole.ADMIN);
+
+        String requestBody = """
+                {
+                    "name": "Neue Kategorie",
+                    "description": "Neue Beschreibung",
+                    "active": true
+                }
+                """;
+
+        mockMvc.perform(patch("/api/admin/categories/" + UUID.randomUUID())
+                        .header(HttpHeaders.AUTHORIZATION, authorizationHeader(admin))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestBody))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").isNotEmpty());
+    }
+
+    @Test
+    void shouldReturn400WhenUpdatingCategoryWithBlankName() throws Exception {
+        FeedbackCategory category = createTestCategory();
+
+        AuthResponse admin = createUserAndLogin(UserRole.ADMIN);
+
+        String requestBody = """
+                {
+                    "name": " ",
+                    "description": "Neue Beschreibung",
+                    "active": true
+                }
+                """;
+
+        mockMvc.perform(patch("/api/admin/categories/" + category.getCategoryId())
+                        .header(HttpHeaders.AUTHORIZATION, authorizationHeader(admin))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestBody))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void shouldNotModifyCategoryWhenUpdatingWithDuplicateName() throws Exception {
+        FeedbackCategory categoryToUpdate = new FeedbackCategory(
+                "Ursprüngliche Kategorie-" + UUID.randomUUID(),
+                "Ursprüngliche Beschreibung"
+        );
+
+        FeedbackCategory existingCategory = new FeedbackCategory(
+                "Bereits vorhandene Kategorie-" + UUID.randomUUID(),
+                "Bestehende Beschreibung"
+        );
+
+        String originalName = categoryToUpdate.getName();
+
+        categoryRepository.save(categoryToUpdate);
+        categoryRepository.save(existingCategory);
+
+        AuthResponse admin = createUserAndLogin(UserRole.ADMIN);
+
+        String requestBody = """
+                {
+                    "name": "%s",
+                    "description": "Geänderte Beschreibung",
+                    "active": true
+                }
+                """.formatted(existingCategory.getName());
+
+        mockMvc.perform(patch("/api/admin/categories/" + categoryToUpdate.getCategoryId())
+                        .header(HttpHeaders.AUTHORIZATION, authorizationHeader(admin))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestBody))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.message").isNotEmpty());
+
+        FeedbackCategory categoryAfterRequest = categoryRepository
+                .findById(categoryToUpdate.getCategoryId())
+                .orElseThrow();
+
+        assertEquals(originalName, categoryAfterRequest.getName());
+        assertEquals(
+                "Ursprüngliche Beschreibung",
+                categoryAfterRequest.getDescription()
+        );
+    }
+
+    @Test
+    void shouldReturn400WhenUpdatingCategoryWithBlankDescription() throws Exception {
+        FeedbackCategory category = new FeedbackCategory(
+                "Testkategorie-" + UUID.randomUUID(),
+                "Ursprüngliche Beschreibung"
+        );
+
+        categoryRepository.save(category);
+
+        AuthResponse admin = createUserAndLogin(UserRole.ADMIN);
+
+        String requestBody = """
+            {
+                "description": "   "
+            }
+            """;
+
+        mockMvc.perform(patch("/api/admin/categories/" + category.getCategoryId())
+                        .header(HttpHeaders.AUTHORIZATION, authorizationHeader(admin))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestBody))
+                .andExpect(status().isBadRequest());
+    }
+
+    // -------------------------------------------------------------------------
+    // Test helpers
+    // -------------------------------------------------------------------------
+
+    private void assertActiveCategoriesAreReturned(UserRole role) throws Exception {
         AuthResponse user = createUserAndLogin(role);
 
         JsonNode categories = getCategories(user);
@@ -246,6 +415,16 @@ class CategoryControllerTest {
                 containsCategory(categories, activeCategory.getName()),
                 "Active category should be returned"
         );
+    }
+
+    private FeedbackCategory createTestCategory() {
+        FeedbackCategory category = new FeedbackCategory(
+                "Testkategorie-" + UUID.randomUUID(),
+                "Testbeschreibung"
+        );
+
+        categoryRepository.save(category);
+        return category;
     }
 
     private AuthResponse createUserAndLogin(UserRole role) throws Exception {
@@ -288,10 +467,7 @@ class CategoryControllerTest {
 
     private JsonNode getCategories(AuthResponse user) throws Exception {
         String response = mockMvc.perform(get("/api/categories")
-                        .header(
-                                HttpHeaders.AUTHORIZATION,
-                                user.tokenType() + " " + user.token()
-                        ))
+                        .header(HttpHeaders.AUTHORIZATION, authorizationHeader(user)))
                 .andExpect(status().isOk())
                 .andReturn()
                 .getResponse()
@@ -315,62 +491,18 @@ class CategoryControllerTest {
     }
 
     @Test
-    void shouldReturn404WhenUpdatingNonExistingCategory() throws Exception {
-        AuthResponse admin = createUserAndLogin(UserRole.ADMIN);
-
-        String requestBody = """
-            {
-                "name": "Neue Kategorie",
-                "description": "Neue Beschreibung",
-                "active": true
-            }
-            """;
-
-        mockMvc.perform(patch("/api/admin/categories/" + UUID.randomUUID())
-                        .header(HttpHeaders.AUTHORIZATION, authorizationHeader(admin))
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(requestBody))
-                .andExpect(status().isNotFound());
-    }
-
-    @Test
-    void shouldReturn400WhenUpdatingCategoryWithBlankName() throws Exception {
+    void shouldUpdateOnlyDescriptionWhenOtherFieldsAreOmitted() throws Exception {
         FeedbackCategory category = new FeedbackCategory(
                 "Testkategorie-" + UUID.randomUUID(),
-                "Testbeschreibung"
+                "Ursprüngliche Beschreibung"
         );
+
         categoryRepository.save(category);
 
         AuthResponse admin = createUserAndLogin(UserRole.ADMIN);
 
         String requestBody = """
             {
-                "name": " ",
-                "description": "Neue Beschreibung",
-                "active": true
-            }
-            """;
-
-        mockMvc.perform(patch("/api/admin/categories/" + category.getCategoryId())
-                        .header(HttpHeaders.AUTHORIZATION, authorizationHeader(admin))
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(requestBody))
-                .andExpect(status().isBadRequest());
-    }
-
-    @Test
-    void shouldReturn400WhenUpdatingCategoryWithoutActiveStatus() throws Exception {
-        FeedbackCategory category = new FeedbackCategory(
-                "Testkategorie-" + UUID.randomUUID(),
-                "Testbeschreibung"
-        );
-        categoryRepository.save(category);
-
-        AuthResponse admin = createUserAndLogin(UserRole.ADMIN);
-
-        String requestBody = """
-            {
-                "name": "Neue Kategorie",
                 "description": "Neue Beschreibung"
             }
             """;
@@ -379,6 +511,146 @@ class CategoryControllerTest {
                         .header(HttpHeaders.AUTHORIZATION, authorizationHeader(admin))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(requestBody))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.name").value(category.getName()))
+                .andExpect(jsonPath("$.description").value("Neue Beschreibung"))
+                .andExpect(jsonPath("$.active").value(true));
+
+        FeedbackCategory updatedCategory = categoryRepository
+                .findById(category.getCategoryId())
+                .orElseThrow();
+
+        assertEquals(category.getName(), updatedCategory.getName());
+        assertEquals("Neue Beschreibung", updatedCategory.getDescription());
+        assertTrue(updatedCategory.isActive());
+    }
+
+    @Test
+    void shouldReturn400WhenCreatingCategoryWithTooLongName() throws Exception {
+        AuthResponse admin = createUserAndLogin(UserRole.ADMIN);
+
+        String requestBody = """
+            {
+                "name": "%s",
+                "description": "Eine gültige Beschreibung"
+            }
+            """.formatted("A".repeat(101));
+
+        mockMvc.perform(post("/api/admin/categories")
+                        .header(HttpHeaders.AUTHORIZATION, authorizationHeader(admin))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestBody))
                 .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void shouldReturn400WhenCreatingCategoryWithTooLongDescription() throws Exception {
+        AuthResponse admin = createUserAndLogin(UserRole.ADMIN);
+
+        String requestBody = """
+            {
+                "name": "Gültige Kategorie",
+                "description": "%s"
+            }
+            """.formatted("A".repeat(501));
+
+        mockMvc.perform(post("/api/admin/categories")
+                        .header(HttpHeaders.AUTHORIZATION, authorizationHeader(admin))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestBody))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void shouldReturn400WhenUpdatingCategoryWithTooLongName() throws Exception {
+        FeedbackCategory category = new FeedbackCategory(
+                "Testkategorie-" + UUID.randomUUID(),
+                "Ursprüngliche Beschreibung"
+        );
+        categoryRepository.save(category);
+
+        AuthResponse admin = createUserAndLogin(UserRole.ADMIN);
+
+        String requestBody = """
+            {
+                "name": "%s"
+            }
+            """.formatted("A".repeat(101));
+
+        mockMvc.perform(patch("/api/admin/categories/" + category.getCategoryId())
+                        .header(HttpHeaders.AUTHORIZATION, authorizationHeader(admin))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestBody))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void shouldReturn400WhenUpdatingCategoryWithTooLongDescription() throws Exception {
+        FeedbackCategory category = new FeedbackCategory(
+                "Testkategorie-" + UUID.randomUUID(),
+                "Ursprüngliche Beschreibung"
+        );
+        categoryRepository.save(category);
+
+        AuthResponse admin = createUserAndLogin(UserRole.ADMIN);
+
+        String requestBody = """
+            {
+                "description": "%s"
+            }
+            """.formatted("A".repeat(501));
+
+        mockMvc.perform(patch("/api/admin/categories/" + category.getCategoryId())
+                        .header(HttpHeaders.AUTHORIZATION, authorizationHeader(admin))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestBody))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void shouldReturnAllCategoriesIncludingInactiveOnesForAdmin() throws Exception {
+        FeedbackCategory activeCategory = new FeedbackCategory(
+                "Aktive Kategorie-" + UUID.randomUUID(),
+                "Aktive Beschreibung"
+        );
+
+        FeedbackCategory inactiveCategory = new FeedbackCategory(
+                "Inaktive Kategorie-" + UUID.randomUUID(),
+                "Inaktive Beschreibung"
+        );
+        inactiveCategory.deactivate();
+
+        categoryRepository.save(activeCategory);
+        categoryRepository.save(inactiveCategory);
+
+        AuthResponse admin = createUserAndLogin(UserRole.ADMIN);
+
+        mockMvc.perform(get("/api/admin/categories")
+                        .header(HttpHeaders.AUTHORIZATION, authorizationHeader(admin)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[*].categoryId").value(
+                        org.hamcrest.Matchers.hasItems(
+                                activeCategory.getCategoryId().toString(),
+                                inactiveCategory.getCategoryId().toString()
+                        )
+                ));
+    }
+
+    @Test
+    void shouldReturn403WhenStaffRequestsAllCategories() throws Exception {
+        AuthResponse staff = createUserAndLogin(UserRole.STAFF);
+
+        mockMvc.perform(get("/api/admin/categories")
+                        .header(HttpHeaders.AUTHORIZATION, authorizationHeader(staff)))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void shouldReturn403WhenCitizenRequestsAllCategories() throws Exception {
+        AuthResponse citizen = createUserAndLogin(UserRole.CITIZEN);
+
+        mockMvc.perform(get("/api/admin/categories")
+                        .header(HttpHeaders.AUTHORIZATION, authorizationHeader(citizen)))
+                .andExpect(status().isForbidden());
     }
 }

@@ -1,4 +1,4 @@
-package com.cityfeedback.backend.feedbackmanagement.application.exception;
+package com.cityfeedback.backend.feedbackmanagement.domain.exception;
 
 import com.cityfeedback.backend.feedbackmanagement.domain.FeedbackStatus;
 
