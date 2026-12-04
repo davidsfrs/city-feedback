@@ -1,29 +1,27 @@
-
 package com.cityfeedback.backend.config;
 
 import com.cityfeedback.backend.feedbackmanagement.domain.FeedbackCategory;
 import com.cityfeedback.backend.feedbackmanagement.domain.FeedbackCategoryRepository;
 import com.cityfeedback.backend.usermanagement.application.UserService;
+import com.cityfeedback.backend.usermanagement.application.exception.UserNotFoundException;
 import com.cityfeedback.backend.usermanagement.domain.User;
 import com.cityfeedback.backend.usermanagement.domain.UserRole;
-import com.cityfeedback.backend.usermanagement.application.exception.UserNotFoundException;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.CommandLineRunner;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.annotation.DirtiesContext;
-import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.util.ReflectionTestUtils;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
 
-@SpringBootTest
-@ActiveProfiles("test")
-@DirtiesContext(classMode = DirtiesContext.ClassMode.BEFORE_EACH_TEST_METHOD)
 class DevDataSeederTest {
 
     private static final String ADMIN_EMAIL =
@@ -32,16 +30,15 @@ class DevDataSeederTest {
     private static final String TEST_PASSWORD =
             "DevAdminTest123!";
 
-    @Autowired
     private UserService userService;
-
-    @Autowired
     private FeedbackCategoryRepository categoryRepository;
-
     private DevDataSeeder devDataSeeder;
 
     @BeforeEach
     void setUp() {
+        userService = mock(UserService.class);
+        categoryRepository = new InMemoryTestCategoryRepository();
+
         devDataSeeder = new DevDataSeeder();
 
         ReflectionTestUtils.setField(
@@ -57,92 +54,114 @@ class DevDataSeederTest {
 
     @Test
     void shouldCreateAdminWhenAdminDoesNotExist() throws Exception {
-        // Arrange
+        UUID adminId = UUID.randomUUID();
+        User admin = mock(User.class);
+
+        when(userService.findByEmail(ADMIN_EMAIL))
+                .thenThrow(new UserNotFoundException());
+
+        when(userService.registerCitizen(
+                "Dev",
+                "Admin",
+                ADMIN_EMAIL,
+                TEST_PASSWORD
+        )).thenReturn(admin);
+
+        when(admin.getId()).thenReturn(adminId);
+
         CommandLineRunner runner =
                 devDataSeeder.seedAdminData(userService);
 
-        // Act
         runner.run();
 
-        // Assert
-        User admin = userService.findByEmail(ADMIN_EMAIL);
-
-        assertNotNull(admin);
-        assertEquals(UserRole.ADMIN, admin.getRole());
-        assertEquals("Dev", admin.getFirstName());
-        assertEquals("Admin", admin.getLastName());
-    }
-
-    @Test
-    void shouldNotCreateDuplicateAdminWhenAdminAlreadyExists()
-            throws Exception {
-        // Arrange
-        User existingAdmin = userService.registerCitizen(
+        verify(userService).registerCitizen(
                 "Dev",
                 "Admin",
                 ADMIN_EMAIL,
                 TEST_PASSWORD
         );
 
-        userService.changeUserRole(
-                existingAdmin.getId(),
+        verify(userService).changeUserRole(
+                adminId,
                 UserRole.ADMIN
         );
+    }
+
+    @Test
+    void shouldNotCreateDuplicateAdminWhenAdminAlreadyExists()
+            throws Exception {
+
+        User existingAdmin = mock(User.class);
+
+        when(existingAdmin.getRole()).thenReturn(UserRole.ADMIN);
+        when(userService.findByEmail(ADMIN_EMAIL))
+                .thenReturn(existingAdmin);
 
         CommandLineRunner runner =
                 devDataSeeder.seedAdminData(userService);
 
-        // Act
         runner.run();
 
-        // Assert
-        User admin = userService.findByEmail(ADMIN_EMAIL);
+        verify(userService, never()).registerCitizen(
+                anyString(),
+                anyString(),
+                anyString(),
+                anyString()
+        );
 
-        assertEquals(existingAdmin.getId(), admin.getId());
-        assertEquals(UserRole.ADMIN, admin.getRole());
+        verify(userService, never()).changeUserRole(
+                any(),
+                any()
+        );
     }
 
     @Test
     void shouldPromoteExistingUserToAdmin() throws Exception {
-        // Arrange
-        User existingUser = userService.registerCitizen(
-                "Existing",
-                "User",
-                ADMIN_EMAIL,
-                TEST_PASSWORD
-        );
+        UUID userId = UUID.randomUUID();
+        User existingUser = mock(User.class);
 
-        assertEquals(UserRole.CITIZEN, existingUser.getRole());
+        when(existingUser.getId()).thenReturn(userId);
+        when(existingUser.getRole()).thenReturn(UserRole.CITIZEN);
+        when(userService.findByEmail(ADMIN_EMAIL))
+                .thenReturn(existingUser);
 
         CommandLineRunner runner =
                 devDataSeeder.seedAdminData(userService);
 
-        // Act
         runner.run();
 
-        // Assert
-        User updatedUser = userService.findByEmail(ADMIN_EMAIL);
+        verify(userService).changeUserRole(
+                userId,
+                UserRole.ADMIN
+        );
 
-        assertEquals(existingUser.getId(), updatedUser.getId());
-        assertEquals(UserRole.ADMIN, updatedUser.getRole());
+        verify(userService, never()).registerCitizen(
+                anyString(),
+                anyString(),
+                anyString(),
+                anyString()
+        );
     }
 
     @Test
-    void shouldThrowExceptionWhenPasswordIsMissingAndAdminDoesNotExist() {
-        // Arrange
+    void shouldThrowExceptionWhenPasswordIsMissingAndAdminDoesNotExist()
+            throws Exception {
+
         ReflectionTestUtils.setField(
                 devDataSeeder,
                 "adminPassword",
                 null
         );
 
+        when(userService.findByEmail(ADMIN_EMAIL))
+                .thenThrow(new UserNotFoundException());
+
         CommandLineRunner runner =
                 devDataSeeder.seedAdminData(userService);
 
-        // Act & Assert
         IllegalStateException exception = assertThrows(
                 IllegalStateException.class,
-                () -> runner.run()
+                runner::run
         );
 
         assertEquals(
@@ -150,9 +169,11 @@ class DevDataSeederTest {
                 exception.getMessage()
         );
 
-        assertThrows(
-                UserNotFoundException.class,
-                () -> userService.findByEmail(ADMIN_EMAIL)
+        verify(userService, never()).registerCitizen(
+                anyString(),
+                anyString(),
+                anyString(),
+                anyString()
         );
     }
 
@@ -162,14 +183,11 @@ class DevDataSeederTest {
 
     @Test
     void shouldSeedEightDefaultCategories() throws Exception {
-        // Arrange
         CommandLineRunner runner =
                 devDataSeeder.seedCategoryData(categoryRepository);
 
-        // Act
         runner.run();
 
-        // Assert
         List<FeedbackCategory> categories =
                 categoryRepository.findAll();
 
@@ -198,22 +216,20 @@ class DevDataSeederTest {
     @Test
     void shouldNotCreateDuplicateCategoriesWhenExecutedTwice()
             throws Exception {
-        // Arrange
+
         CommandLineRunner runner =
                 devDataSeeder.seedCategoryData(categoryRepository);
 
-        // Act
         runner.run();
         runner.run();
 
-        // Assert
         assertEquals(8, categoryRepository.findAll().size());
     }
 
     @Test
     void shouldKeepExistingCategoriesWithoutCreatingDuplicates()
             throws Exception {
-        // Arrange
+
         FeedbackCategory existingCategory = new FeedbackCategory(
                 "Straßen und Verkehr",
                 "Meine eigene Beschreibung"
@@ -224,10 +240,8 @@ class DevDataSeederTest {
         CommandLineRunner runner =
                 devDataSeeder.seedCategoryData(categoryRepository);
 
-        // Act
         runner.run();
 
-        // Assert
         List<FeedbackCategory> categories =
                 categoryRepository.findAll();
 
@@ -246,5 +260,43 @@ class DevDataSeederTest {
                 "Meine eigene Beschreibung",
                 savedCategory.getDescription()
         );
+    }
+
+    // --------------------------------------------------
+    // In-Memory Test Repository
+    // --------------------------------------------------
+
+    private static class InMemoryTestCategoryRepository
+            implements FeedbackCategoryRepository {
+
+        private final Map<UUID, FeedbackCategory> categories =
+                new HashMap<>();
+
+        @Override
+        public void save(FeedbackCategory category) {
+            categories.put(category.getCategoryId(), category);
+        }
+
+        @Override
+        public Optional<FeedbackCategory> findById(UUID id) {
+            return Optional.ofNullable(categories.get(id));
+        }
+
+        @Override
+        public List<FeedbackCategory> findAll() {
+            return new ArrayList<>(categories.values());
+        }
+
+        @Override
+        public boolean existsByNameForAnotherCategory(
+                String name,
+                UUID categoryId
+        ) {
+            return categories.values().stream()
+                    .anyMatch(category ->
+                            category.getName().equalsIgnoreCase(name)
+                                    && !category.getCategoryId().equals(categoryId)
+                    );
+        }
     }
 }
