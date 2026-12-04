@@ -2,6 +2,7 @@ package com.cityfeedback.backend.config;
 
 import com.cityfeedback.backend.feedbackmanagement.domain.FeedbackCategory;
 import com.cityfeedback.backend.feedbackmanagement.domain.FeedbackCategoryRepository;
+import com.cityfeedback.backend.feedbackmanagement.infrastructure.persistence.InMemoryFeedbackCategoryRepository;
 import com.cityfeedback.backend.usermanagement.application.UserService;
 import com.cityfeedback.backend.usermanagement.application.exception.UserNotFoundException;
 import com.cityfeedback.backend.usermanagement.domain.User;
@@ -12,11 +13,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.test.util.ReflectionTestUtils;
 
-import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
-import java.util.Optional;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -37,7 +34,7 @@ class DevDataSeederTest {
     @BeforeEach
     void setUp() {
         userService = mock(UserService.class);
-        categoryRepository = new InMemoryTestCategoryRepository();
+        categoryRepository = new InMemoryFeedbackCategoryRepository();
 
         devDataSeeder = new DevDataSeeder();
 
@@ -261,42 +258,5 @@ class DevDataSeederTest {
                 savedCategory.getDescription()
         );
     }
-
-    // --------------------------------------------------
-    // In-Memory Test Repository
-    // --------------------------------------------------
-
-    private static class InMemoryTestCategoryRepository
-            implements FeedbackCategoryRepository {
-
-        private final Map<UUID, FeedbackCategory> categories =
-                new HashMap<>();
-
-        @Override
-        public void save(FeedbackCategory category) {
-            categories.put(category.getCategoryId(), category);
-        }
-
-        @Override
-        public Optional<FeedbackCategory> findById(UUID id) {
-            return Optional.ofNullable(categories.get(id));
-        }
-
-        @Override
-        public List<FeedbackCategory> findAll() {
-            return new ArrayList<>(categories.values());
-        }
-
-        @Override
-        public boolean existsByNameForAnotherCategory(
-                String name,
-                UUID categoryId
-        ) {
-            return categories.values().stream()
-                    .anyMatch(category ->
-                            category.getName().equalsIgnoreCase(name)
-                                    && !category.getCategoryId().equals(categoryId)
-                    );
-        }
-    }
 }
+
