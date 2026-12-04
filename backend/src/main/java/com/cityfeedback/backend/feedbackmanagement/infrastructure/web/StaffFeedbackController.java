@@ -1,0 +1,91 @@
+package com.cityfeedback.backend.feedbackmanagement.infrastructure.web;
+
+import com.cityfeedback.backend.feedbackmanagement.application.FeedbackService;
+import com.cityfeedback.backend.feedbackmanagement.application.dto.ChangeFeedbackStatusRequest;
+import com.cityfeedback.backend.feedbackmanagement.application.dto.FeedbackResponse;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.UUID;
+
+@Tag(
+        name = "Staff Feedback",
+        description = "Endpoints for staff and administrators to manage feedback"
+)
+@SecurityRequirement(name = "bearerAuth")
+@RestController
+@RequestMapping("/api/staff/feedback")
+@PreAuthorize("hasAnyRole('STAFF', 'ADMIN')")
+public class StaffFeedbackController {
+
+    private final FeedbackService feedbackService;
+
+    public StaffFeedbackController(FeedbackService feedbackService) {
+        this.feedbackService = feedbackService;
+    }
+
+    @Operation(
+            summary = "Get all feedbacks",
+            description = "Returns all feedback submissions for staff and administrators."
+    )
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Feedbacks retrieved successfully"),
+            @ApiResponse(responseCode = "401", description = "User is not authenticated"),
+            @ApiResponse(responseCode = "403", description = "User does not have staff or admin permissions")
+    })
+    @GetMapping
+    public List<FeedbackResponse> getAllFeedbacks() {
+        return feedbackService.getAllFeedbacks()
+                .stream()
+                .map(FeedbackResponse::from)
+                .toList();
+    }
+
+    @Operation(
+            summary = "Get feedback by ID",
+            description = "Returns a specific feedback submission by its ID for staff and administrators."
+    )
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Feedback retrieved successfully"),
+            @ApiResponse(responseCode = "401", description = "User is not authenticated"),
+            @ApiResponse(responseCode = "403", description = "User does not have staff or admin permissions"),
+            @ApiResponse(responseCode = "404", description = "Feedback not found")
+    })
+    @GetMapping("/{feedbackId}")
+    public FeedbackResponse getFeedbackById(@PathVariable UUID feedbackId) {
+        return FeedbackResponse.from(
+                feedbackService.getFeedbackById(feedbackId)
+        );
+    }
+
+    @Operation(
+            summary = "Change feedback status",
+            description = "Updates the status of a feedback submission. Available to staff and administrators."
+    )
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Feedback status updated successfully"),
+            @ApiResponse(responseCode = "400", description = "Invalid or missing status"),
+            @ApiResponse(responseCode = "401", description = "User is not authenticated"),
+            @ApiResponse(responseCode = "403", description = "User does not have staff or admin permissions"),
+            @ApiResponse(responseCode = "404", description = "Feedback not found")
+    })
+    @PatchMapping("/{feedbackId}/status")
+    public FeedbackResponse changeFeedbackStatus(
+            @PathVariable UUID feedbackId,
+            @Valid @RequestBody ChangeFeedbackStatusRequest request
+    ) {
+        feedbackService.changeFeedbackStatus(feedbackId, request.status());
+
+        return FeedbackResponse.from(
+                feedbackService.getFeedbackById(feedbackId)
+        );
+    }
+}
+

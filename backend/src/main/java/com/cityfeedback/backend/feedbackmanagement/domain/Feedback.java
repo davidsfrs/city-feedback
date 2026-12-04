@@ -1,5 +1,6 @@
 package com.cityfeedback.backend.feedbackmanagement.domain;
 
+import com.cityfeedback.backend.feedbackmanagement.application.exception.InvalidFeedbackStatusTransitionException;
 import lombok.Getter;
 import java.time.LocalDateTime;
 import java.util.UUID;
@@ -54,10 +55,7 @@ public class Feedback {
         public void changeStatus(FeedbackStatus newStatus) {
 
                 if (!status.canTransitionTo(newStatus)) {
-                        throw new IllegalStateException(
-                                "Invalid status transition from "
-                                        + status + " to " + newStatus
-                        );
+                        throw new InvalidFeedbackStatusTransitionException(status, newStatus);
                 }
 
                 this.status = newStatus;

@@ -1,4 +1,4 @@
-package com.cityfeedback.backend.usermanagement.infrastructure.security;
+package com.cityfeedback.backend.config;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

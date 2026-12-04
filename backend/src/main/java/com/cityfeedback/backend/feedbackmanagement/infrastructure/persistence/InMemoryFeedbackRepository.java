@@ -2,9 +2,11 @@ package com.cityfeedback.backend.feedbackmanagement.infrastructure.persistence;
 
 import com.cityfeedback.backend.feedbackmanagement.domain.Feedback;
 import com.cityfeedback.backend.feedbackmanagement.domain.FeedbackRepository;
+import org.springframework.stereotype.Repository;
 
 import java.util.*;
 
+@Repository
 public class InMemoryFeedbackRepository implements FeedbackRepository {
 
     private final Map<UUID, Feedback> feedbacks = new HashMap<>();
