@@ -1,5 +1,9 @@
 package com.cityfeedback.backend.common;
 
+import com.cityfeedback.backend.feedbackmanagement.application.exception.CategoryNotFoundException;
+import com.cityfeedback.backend.feedbackmanagement.application.exception.FeedbackNotFoundException;
+import com.cityfeedback.backend.feedbackmanagement.application.exception.InactiveCategoryException;
+import com.cityfeedback.backend.feedbackmanagement.application.exception.InvalidFeedbackStatusTransitionException;
 import com.cityfeedback.backend.usermanagement.application.exception.EmailAlreadyRegisteredException;
 import com.cityfeedback.backend.usermanagement.application.exception.InvalidCredentialsException;
 import com.cityfeedback.backend.usermanagement.application.exception.UserNotFoundException;
@@ -34,5 +38,34 @@ public class GlobalExceptionHandler {
     public ResponseEntity<Void> handleUserNotFound(
             UserNotFoundException exception) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+    }
+
+    @ExceptionHandler(FeedbackNotFoundException.class)
+    public ResponseEntity<Void> handleFeedbackNotFound(
+            FeedbackNotFoundException exception) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+    }
+
+    @ExceptionHandler(CategoryNotFoundException.class)
+    public ResponseEntity<Void> handleCategoryNotFound(
+            CategoryNotFoundException exception
+    ) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+    }
+
+    @ExceptionHandler(InactiveCategoryException.class)
+    public ResponseEntity<Void> handleInactiveCategory(
+            InactiveCategoryException exception
+    ) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).build();
+    }
+
+    @ExceptionHandler(InvalidFeedbackStatusTransitionException.class)
+    public ResponseEntity<Void> handleInvalidFeedbackStatusTransition(
+            InvalidFeedbackStatusTransitionException exception
+    ) {
+        return ResponseEntity
+                .status(HttpStatus.CONFLICT)
+                .build();
     }
 }

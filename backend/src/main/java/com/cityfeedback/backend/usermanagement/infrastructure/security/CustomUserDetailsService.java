@@ -1,6 +1,7 @@
 
 package com.cityfeedback.backend.usermanagement.infrastructure.security;
 
+import com.cityfeedback.backend.usermanagement.domain.AccountStatus;
 import com.cityfeedback.backend.usermanagement.domain.EmailAddress;
 import com.cityfeedback.backend.usermanagement.domain.User;
 import com.cityfeedback.backend.usermanagement.domain.UserRepository;
@@ -31,12 +32,13 @@ public class CustomUserDetailsService implements UserDetailsService {
                         new UsernameNotFoundException("User not found")
                 );
 
-        return org.springframework.security.core.userdetails.User
-                .withUsername(user.getEmail().value())
-                .password(user.getPasswordHash())
-                .roles(user.getRole().name())
-                .disabled(user.getAccountStatus()
-                        != com.cityfeedback.backend.usermanagement.domain.AccountStatus.ACTIVE)
-                .build();
+        return new CustomUserDetails(
+                user.getId(),
+                user.getEmail().value(),
+                user.getPasswordHash(),
+                org.springframework.security.core.authority.AuthorityUtils
+                        .createAuthorityList("ROLE_" + user.getRole().name()),
+                user.getAccountStatus() == AccountStatus.ACTIVE
+        );
     }
 }

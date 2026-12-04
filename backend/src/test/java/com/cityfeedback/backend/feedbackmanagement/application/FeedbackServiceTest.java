@@ -1,6 +1,9 @@
 package com.cityfeedback.backend.feedbackmanagement.application;
 
+import com.cityfeedback.backend.feedbackmanagement.application.exception.CategoryNotFoundException;
 import com.cityfeedback.backend.feedbackmanagement.application.exception.FeedbackNotFoundException;
+import com.cityfeedback.backend.feedbackmanagement.application.exception.InactiveCategoryException;
+import com.cityfeedback.backend.feedbackmanagement.application.exception.InvalidFeedbackStatusTransitionException;
 import com.cityfeedback.backend.feedbackmanagement.domain.*;
 import com.cityfeedback.backend.feedbackmanagement.infrastructure.persistence.InMemoryFeedbackRepository;
 import com.cityfeedback.backend.feedbackmanagement.infrastructure.persistence.InMemoryFeedbackCategoryRepository;
@@ -67,7 +70,7 @@ class FeedbackServiceTest {
         UUID citizenId = UUID.randomUUID();
         UUID categoryId = UUID.randomUUID();
 
-        assertThrows(IllegalArgumentException.class, () ->
+        assertThrows(CategoryNotFoundException.class, () ->
                 feedbackService.submitFeedback(
                         "Schlagloch",
                         "Großes Schlagloch auf der Hauptstraße",
@@ -88,7 +91,7 @@ class FeedbackServiceTest {
         category.deactivate();
         categoryRepository.save(category);
 
-        assertThrows(IllegalStateException.class, () ->
+        assertThrows(InactiveCategoryException.class, () ->
                 feedbackService.submitFeedback(
                         "Schlagloch",
                         "Großes Schlagloch auf der Hauptstraße",
@@ -252,7 +255,7 @@ class FeedbackServiceTest {
                 category.getCategoryId()
         );
 
-        assertThrows(IllegalStateException.class, () ->
+        assertThrows(InvalidFeedbackStatusTransitionException.class, () ->
                 feedbackService.changeFeedbackStatus(
                         feedback.getId(),
                         FeedbackStatus.RESOLVED

@@ -1,6 +1,8 @@
 package com.cityfeedback.backend.feedbackmanagement.application;
 
+import com.cityfeedback.backend.feedbackmanagement.application.exception.CategoryNotFoundException;
 import com.cityfeedback.backend.feedbackmanagement.application.exception.FeedbackNotFoundException;
+import com.cityfeedback.backend.feedbackmanagement.application.exception.InactiveCategoryException;
 import com.cityfeedback.backend.feedbackmanagement.domain.Feedback;
 import com.cityfeedback.backend.feedbackmanagement.domain.FeedbackCategory;
 import com.cityfeedback.backend.feedbackmanagement.domain.FeedbackCategoryRepository;
@@ -33,11 +35,11 @@ public class FeedbackService {
             UUID categoryId
     ) {
         FeedbackCategory category = categoryRepository.findById(categoryId)
-                .orElseThrow(() -> new IllegalArgumentException(
-                        "Category not found: " + categoryId
-                ));
+                .orElseThrow(() -> new CategoryNotFoundException(categoryId));
 
-        category.validateUsableForNewFeedback();
+        if (!category.isActive()) {
+            throw new InactiveCategoryException(categoryId);
+        }
 
         Feedback feedback = new Feedback(
                 title,
@@ -47,7 +49,6 @@ public class FeedbackService {
         );
 
         feedbackRepository.save(feedback);
-
         return feedback;
     }
 

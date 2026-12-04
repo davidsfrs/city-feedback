@@ -1,0 +1,112 @@
+package com.cityfeedback.backend.feedbackmanagement.infrastructure.web;
+
+import com.cityfeedback.backend.feedbackmanagement.application.FeedbackService;
+import com.cityfeedback.backend.feedbackmanagement.application.dto.FeedbackResponse;
+import com.cityfeedback.backend.feedbackmanagement.application.dto.SubmitFeedbackRequest;
+import com.cityfeedback.backend.feedbackmanagement.domain.Feedback;
+import com.cityfeedback.backend.usermanagement.infrastructure.security.CustomUserDetails;
+
+import jakarta.validation.Valid;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.UUID;
+
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+
+@Tag(
+        name = "Feedback",
+        description = "Endpoints for citizens to submit and manage their feedback"
+)
+@SecurityRequirement(name = "bearerAuth")
+@RestController
+@RequestMapping("/api/feedback")
+public class FeedbackController {
+
+    private final FeedbackService feedbackService;
+
+    public FeedbackController(FeedbackService feedbackService) {
+        this.feedbackService = feedbackService;
+    }
+
+    @Operation(
+            summary = "Submit feedback",
+            description = "Allows an authenticated citizen to submit new feedback"
+    )
+    @ApiResponses({
+            @ApiResponse(responseCode = "201", description = "Feedback successfully submitted"),
+            @ApiResponse(responseCode = "400", description = "Invalid request data"),
+            @ApiResponse(responseCode = "401", description = "User is not authenticated"),
+            @ApiResponse(responseCode = "404", description = "Category not found"),
+            @ApiResponse(responseCode = "409", description = "Category is inactive"),
+            @ApiResponse(responseCode = "403", description = "User does not have the required role")
+    })
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    @PreAuthorize("hasRole('CITIZEN')")
+    public FeedbackResponse submitFeedback(
+            @Valid @RequestBody SubmitFeedbackRequest request,
+            @AuthenticationPrincipal CustomUserDetails userDetails
+    ) {
+        Feedback feedback = feedbackService.submitFeedback(
+                request.title(),
+                request.description(),
+                userDetails.getUserId(),
+                request.categoryId()
+        );
+
+        return FeedbackResponse.from(feedback);
+    }
+
+    @Operation(
+            summary = "Get own feedbacks",
+            description = "Returns all feedback submitted by the authenticated citizen"
+    )
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Feedbacks successfully retrieved"),
+            @ApiResponse(responseCode = "401", description = "User is not authenticated"),
+            @ApiResponse(responseCode = "403", description = "User does not have the required role")
+    })
+    @GetMapping("/me")
+    @PreAuthorize("hasRole('CITIZEN')")
+    public List<FeedbackResponse> getMyFeedbacks(
+            @AuthenticationPrincipal CustomUserDetails userDetails
+    ) {
+        return feedbackService.getFeedbacksByCitizen(userDetails.getUserId())
+                .stream()
+                .map(FeedbackResponse::from)
+                .toList();
+    }
+
+    @Operation(
+            summary = "Get feedback by ID",
+            description = "Returns a specific feedback if it belongs to the authenticated citizen"
+    )
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Feedback successfully retrieved"),
+            @ApiResponse(responseCode = "401", description = "User is not authenticated"),
+            @ApiResponse(responseCode = "403", description = "Access denied or insufficient permissions"),
+            @ApiResponse(responseCode = "404", description = "Feedback not found")
+    })
+    @GetMapping("/{feedbackId}")
+    @PreAuthorize("hasRole('CITIZEN')")
+    public FeedbackResponse getMyFeedbackById(
+            @PathVariable UUID feedbackId,
+            @AuthenticationPrincipal CustomUserDetails userDetails
+    ) {
+        Feedback feedback = feedbackService.getFeedbackById(
+                feedbackId,
+                userDetails.getUserId()
+        );
+
+        return FeedbackResponse.from(feedback);
+    }
+}
