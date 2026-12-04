@@ -1,99 +1,90 @@
-
 # =========================
 # Java Backend
 # =========================
 
-# Kompilierte Dateien
 *.class
+*.jar
+*.war
+*.ear
 
-# Build-Verzeichnisse
 target/
 build/
 out/
 
-# Gradle
 .gradle/
 !gradle/wrapper/gradle-wrapper.jar
-
-# Maven
-# (target/ wird bereits oben ignoriert)
-
-# Logs
-*.log
-logs/
-
-# Java-Paketdateien
-*.jar
-*.war
-*.ear
 
 # =========================
 # React Frontend
 # =========================
 
-# Node.js Abhängigkeiten
 node_modules/
-
-# Build-Ausgaben
 dist/
-build/
+dist-ssr/
 
-# React / Vite / Tests
+# Testing
 coverage/
 .nyc_output/
 
-# Temporäre Dateien
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
+# TypeScript
+*.tsbuildinfo
 
-# Paketmanager-Cache
+# Package manager cache
 .npm/
 .yarn/cache/
 
 # =========================
-# Umgebungsvariablen
+# Logs
+# =========================
+
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# =========================
+# Environment variables
 # =========================
 
 .env
 .env.*
 !.env.example
+*.local
 
 # =========================
-# IDEs & Editoren
+# IDEs & Editors
 # =========================
 
-# IntelliJ IDEA
 .idea/
 *.iml
 
-# Eclipse
 .project
 .classpath
 .settings/
 
-# VS Code
 .vscode/
 
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+
 # =========================
-# Betriebssystem
+# Operating systems
 # =========================
 
-# Windows
+.DS_Store
 Thumbs.db
 Desktop.ini
 
-# macOS
-.DS_Store
-
-# Linux
-*~
-
 # =========================
-# Temporäre Dateien
+# Temporary files
 # =========================
 
 *.tmp
-*.swp
+*.sw?
 *.bak
+*~
