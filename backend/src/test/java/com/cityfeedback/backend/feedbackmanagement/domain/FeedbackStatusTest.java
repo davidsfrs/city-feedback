@@ -1,8 +1,6 @@
 package com.cityfeedback.backend.feedbackmanagement.domain;
 
-import com.cityfeedback.backend.feedbackmanagement.application.exception.InvalidFeedbackStatusTransitionException;
-import com.cityfeedback.backend.feedbackmanagement.domain.Feedback;
-import com.cityfeedback.backend.feedbackmanagement.domain.FeedbackStatus;
+import com.cityfeedback.backend.feedbackmanagement.domain.exception.InvalidFeedbackStatusTransitionException;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDateTime;

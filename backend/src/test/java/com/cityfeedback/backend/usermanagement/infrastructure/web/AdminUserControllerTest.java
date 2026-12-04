@@ -124,11 +124,12 @@ class AdminUserControllerTest {
                         .header("Authorization", "Bearer " + token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                            {
-                                "role": "STAFF"
-                            }
-                            """))
-                .andExpect(status().isNotFound());
+                    {
+                        "role": "STAFF"
+                    }
+                    """))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").isNotEmpty());
     }
 
     @Test

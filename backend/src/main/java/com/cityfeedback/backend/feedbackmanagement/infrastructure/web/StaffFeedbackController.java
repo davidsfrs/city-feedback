@@ -16,12 +16,12 @@ import java.util.List;
 import java.util.UUID;
 
 @Tag(
-        name = "Staff Feedback",
+        name = "Feedback - Staff",
         description = "Endpoints for staff and administrators to manage feedback"
 )
 @SecurityRequirement(name = "bearerAuth")
 @RestController
-@RequestMapping("/api/staff/feedback")
+@RequestMapping("/api/staff/feedbacks")
 @PreAuthorize("hasAnyRole('STAFF', 'ADMIN')")
 public class StaffFeedbackController {
 
@@ -74,7 +74,8 @@ public class StaffFeedbackController {
             @ApiResponse(responseCode = "400", description = "Invalid or missing status"),
             @ApiResponse(responseCode = "401", description = "User is not authenticated"),
             @ApiResponse(responseCode = "403", description = "User does not have staff or admin permissions"),
-            @ApiResponse(responseCode = "404", description = "Feedback not found")
+            @ApiResponse(responseCode = "404", description = "Feedback not found"),
+            @ApiResponse(responseCode = "409", description = "Invalid feedback status transition")
     })
     @PatchMapping("/{feedbackId}/status")
     public FeedbackResponse changeFeedbackStatus(
@@ -88,4 +89,3 @@ public class StaffFeedbackController {
         );
     }
 }
-

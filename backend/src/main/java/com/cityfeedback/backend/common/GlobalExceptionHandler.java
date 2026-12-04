@@ -1,9 +1,10 @@
 package com.cityfeedback.backend.common;
 
 import com.cityfeedback.backend.feedbackmanagement.application.exception.CategoryNotFoundException;
+import com.cityfeedback.backend.feedbackmanagement.application.exception.DuplicateCategoryNameException;
 import com.cityfeedback.backend.feedbackmanagement.application.exception.FeedbackNotFoundException;
 import com.cityfeedback.backend.feedbackmanagement.application.exception.InactiveCategoryException;
-import com.cityfeedback.backend.feedbackmanagement.application.exception.InvalidFeedbackStatusTransitionException;
+import com.cityfeedback.backend.feedbackmanagement.domain.exception.InvalidFeedbackStatusTransitionException;
 import com.cityfeedback.backend.usermanagement.application.exception.EmailAlreadyRegisteredException;
 import com.cityfeedback.backend.usermanagement.application.exception.InvalidCredentialsException;
 import com.cityfeedback.backend.usermanagement.application.exception.UserNotFoundException;
@@ -17,55 +18,66 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 public class GlobalExceptionHandler {
 
     @ExceptionHandler(InvalidCredentialsException.class)
-    public ResponseEntity<Void> handleInvalidCredentials(
+    public ResponseEntity<ErrorResponse> handleInvalidCredentials(
             InvalidCredentialsException exception) {
-
         return ResponseEntity
                 .status(HttpStatus.UNAUTHORIZED)
-                .build();
+                .body(new ErrorResponse(exception.getMessage()));
     }
 
     @ExceptionHandler(EmailAlreadyRegisteredException.class)
-    public ResponseEntity<Void> handleDuplicateEmail(
+    public ResponseEntity<ErrorResponse> handleDuplicateEmail(
             EmailAlreadyRegisteredException exception) {
-
         return ResponseEntity
                 .status(HttpStatus.CONFLICT)
-                .build();
+                .body(new ErrorResponse(exception.getMessage()));
     }
 
     @ExceptionHandler(UserNotFoundException.class)
-    public ResponseEntity<Void> handleUserNotFound(
+    public ResponseEntity<ErrorResponse> handleUserNotFound(
             UserNotFoundException exception) {
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        return ResponseEntity
+                .status(HttpStatus.NOT_FOUND)
+                .body(new ErrorResponse(exception.getMessage()));
     }
 
     @ExceptionHandler(FeedbackNotFoundException.class)
-    public ResponseEntity<Void> handleFeedbackNotFound(
+    public ResponseEntity<ErrorResponse> handleFeedbackNotFound(
             FeedbackNotFoundException exception) {
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        return ResponseEntity
+                .status(HttpStatus.NOT_FOUND)
+                .body(new ErrorResponse(exception.getMessage()));
     }
 
     @ExceptionHandler(CategoryNotFoundException.class)
-    public ResponseEntity<Void> handleCategoryNotFound(
-            CategoryNotFoundException exception
-    ) {
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+    public ResponseEntity<ErrorResponse> handleCategoryNotFound(
+            CategoryNotFoundException exception) {
+        return ResponseEntity
+                .status(HttpStatus.NOT_FOUND)
+                .body(new ErrorResponse(exception.getMessage()));
     }
 
     @ExceptionHandler(InactiveCategoryException.class)
-    public ResponseEntity<Void> handleInactiveCategory(
-            InactiveCategoryException exception
-    ) {
-        return ResponseEntity.status(HttpStatus.CONFLICT).build();
+    public ResponseEntity<ErrorResponse> handleInactiveCategory(
+            InactiveCategoryException exception) {
+        return ResponseEntity
+                .status(HttpStatus.CONFLICT)
+                .body(new ErrorResponse(exception.getMessage()));
     }
 
     @ExceptionHandler(InvalidFeedbackStatusTransitionException.class)
-    public ResponseEntity<Void> handleInvalidFeedbackStatusTransition(
-            InvalidFeedbackStatusTransitionException exception
-    ) {
+    public ResponseEntity<ErrorResponse> handleInvalidFeedbackStatusTransition(
+            InvalidFeedbackStatusTransitionException exception) {
         return ResponseEntity
                 .status(HttpStatus.CONFLICT)
-                .build();
+                .body(new ErrorResponse(exception.getMessage()));
+    }
+
+    @ExceptionHandler(DuplicateCategoryNameException.class)
+    public ResponseEntity<ErrorResponse> handleDuplicateCategoryName(
+            DuplicateCategoryNameException exception) {
+        return ResponseEntity
+                .status(HttpStatus.CONFLICT)
+                .body(new ErrorResponse(exception.getMessage()));
     }
 }

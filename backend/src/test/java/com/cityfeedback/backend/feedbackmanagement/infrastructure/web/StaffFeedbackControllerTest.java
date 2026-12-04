@@ -138,7 +138,7 @@ class StaffFeedbackControllerTest {
                 }
                 """.formatted(categoryId);
 
-        mockMvc.perform(post("/api/feedback")
+        mockMvc.perform(post("/api/feedbacks")
                         .header(HttpHeaders.AUTHORIZATION,
                                 citizen.tokenType() + " " + citizen.token())
                         .contentType(MediaType.APPLICATION_JSON)
@@ -159,7 +159,7 @@ class StaffFeedbackControllerTest {
     void shouldReturnAllFeedbacksAsStaff() throws Exception {
         AuthResponse staff = registerStaffAndGetAuthResponse();
 
-        mockMvc.perform(get("/api/staff/feedback")
+        mockMvc.perform(get("/api/staff/feedbacks")
                         .header(HttpHeaders.AUTHORIZATION,
                                 staff.tokenType() + " " + staff.token()))
                 .andExpect(status().isOk())
@@ -170,7 +170,7 @@ class StaffFeedbackControllerTest {
     void shouldForbidCitizenFromAccessingAllFeedbacks() throws Exception {
         AuthResponse citizen = registerCitizenAndGetAuthResponse();
 
-        mockMvc.perform(get("/api/staff/feedback")
+        mockMvc.perform(get("/api/staff/feedbacks")
                         .header(HttpHeaders.AUTHORIZATION,
                                 citizen.tokenType() + " " + citizen.token()))
                 .andExpect(status().isForbidden());
@@ -184,7 +184,7 @@ class StaffFeedbackControllerTest {
 
         AuthResponse staff = registerStaffAndGetAuthResponse();
 
-        mockMvc.perform(get("/api/staff/feedback/" + feedbackId)
+        mockMvc.perform(get("/api/staff/feedbacks/" + feedbackId)
                         .header(HttpHeaders.AUTHORIZATION,
                                 staff.tokenType() + " " + staff.token()))
                 .andExpect(status().isOk())
@@ -206,7 +206,7 @@ class StaffFeedbackControllerTest {
                 }
                 """;
 
-        mockMvc.perform(patch("/api/staff/feedback/" + feedbackId + "/status")
+        mockMvc.perform(patch("/api/staff/feedbacks/" + feedbackId + "/status")
                         .header(HttpHeaders.AUTHORIZATION,
                                 staff.tokenType() + " " + staff.token())
                         .contentType(MediaType.APPLICATION_JSON)
@@ -234,7 +234,7 @@ class StaffFeedbackControllerTest {
                 }
                 """;
 
-        mockMvc.perform(patch("/api/staff/feedback/" + feedbackId + "/status")
+        mockMvc.perform(patch("/api/staff/feedbacks/" + feedbackId + "/status")
                         .header(HttpHeaders.AUTHORIZATION,
                                 citizen.tokenType() + " " + citizen.token())
                         .contentType(MediaType.APPLICATION_JSON)
@@ -255,7 +255,7 @@ class StaffFeedbackControllerTest {
 
         UUID nonExistingId = UUID.randomUUID();
 
-        mockMvc.perform(get("/api/staff/feedback/" + nonExistingId)
+        mockMvc.perform(get("/api/staff/feedbacks/" + nonExistingId)
                         .header(HttpHeaders.AUTHORIZATION,
                                 staff.tokenType() + " " + staff.token()))
                 .andExpect(status().isNotFound());
@@ -275,7 +275,7 @@ class StaffFeedbackControllerTest {
                 }
                 """;
 
-        mockMvc.perform(patch("/api/staff/feedback/" + feedbackId + "/status")
+        mockMvc.perform(patch("/api/staff/feedbacks/" + feedbackId + "/status")
                         .header(HttpHeaders.AUTHORIZATION,
                                 staff.tokenType() + " " + staff.token())
                         .contentType(MediaType.APPLICATION_JSON)
@@ -288,5 +288,20 @@ class StaffFeedbackControllerTest {
                         .orElseThrow()
                         .getStatus()
         );
+    }
+
+    @Test
+    void shouldReturnErrorResponseWhenFeedbackDoesNotExist() throws Exception {
+        var staff = registerStaffAndGetAuthResponse();
+        UUID nonExistingId = UUID.randomUUID();
+
+        mockMvc.perform(get("/api/staff/feedbacks/" + nonExistingId)
+                        .header(
+                                HttpHeaders.AUTHORIZATION,
+                                staff.tokenType() + " " + staff.token()
+                        ))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message")
+                        .value("Feedback not found: " + nonExistingId));
     }
 }

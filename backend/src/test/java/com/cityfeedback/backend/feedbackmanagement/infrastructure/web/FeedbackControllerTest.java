@@ -5,6 +5,7 @@ import com.cityfeedback.backend.feedbackmanagement.domain.FeedbackCategory;
 import com.cityfeedback.backend.feedbackmanagement.domain.FeedbackCategoryRepository;
 import com.cityfeedback.backend.feedbackmanagement.domain.FeedbackRepository;
 import com.cityfeedback.backend.usermanagement.application.dto.AuthResponse;
+import com.cityfeedback.backend.usermanagement.domain.UserRole;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -102,7 +103,7 @@ class FeedbackControllerTest {
             AuthResponse citizen,
             String requestBody
     ) throws Exception {
-        return mockMvc.perform(post("/api/feedback")
+        return mockMvc.perform(post("/api/feedbacks")
                 .header(HttpHeaders.AUTHORIZATION, authorizationHeader(citizen))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(requestBody));
@@ -152,7 +153,7 @@ class FeedbackControllerTest {
 
         createFeedbackForCitizen(citizen);
 
-        mockMvc.perform(get("/api/feedback/me")
+        mockMvc.perform(get("/api/feedbacks/me")
                         .header(HttpHeaders.AUTHORIZATION,
                                 authorizationHeader(citizen)))
                 .andExpect(status().isOk())
@@ -167,7 +168,7 @@ class FeedbackControllerTest {
 
         Feedback feedback = createFeedbackForCitizen(citizen);
 
-        mockMvc.perform(get("/api/feedback/" + feedback.getId())
+        mockMvc.perform(get("/api/feedbacks/" + feedback.getId())
                         .header(HttpHeaders.AUTHORIZATION,
                                 authorizationHeader(citizen)))
                 .andExpect(status().isOk())
@@ -182,7 +183,7 @@ class FeedbackControllerTest {
 
         Feedback feedback = createFeedbackForCitizen(citizenB);
 
-        mockMvc.perform(get("/api/feedback/" + feedback.getId())
+        mockMvc.perform(get("/api/feedbacks/" + feedback.getId())
                         .header(HttpHeaders.AUTHORIZATION,
                                 authorizationHeader(citizenA)))
                 .andExpect(status().isForbidden());
@@ -268,5 +269,32 @@ class FeedbackControllerTest {
         submitFeedback(citizen, feedbackBody)
                 .andExpect(status().isConflict());
     }
-}
 
+    @Test
+    void shouldReturn400WhenSubmittingFeedbackWithTooLongTitle() throws Exception {
+        AuthResponse citizen = registerCitizenAndGetAuthResponse();
+
+        String feedbackBody = createFeedbackRequestBody(
+                "A".repeat(151),
+                "The streetlight is not working",
+                categoryId
+        );
+
+        submitFeedback(citizen, feedbackBody)
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void shouldReturn400WhenSubmittingFeedbackWithTooLongDescription() throws Exception {
+        AuthResponse citizen = registerCitizenAndGetAuthResponse();
+
+        String feedbackBody = createFeedbackRequestBody(
+                "Broken streetlight",
+                "A".repeat(5001),
+                categoryId
+        );
+
+        submitFeedback(citizen, feedbackBody)
+                .andExpect(status().isBadRequest());
+    }
+}

@@ -23,12 +23,12 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 
 @Tag(
-        name = "Feedback",
+        name = "Feedback - Citizen",
         description = "Endpoints for citizens to submit and manage their feedback"
 )
 @SecurityRequirement(name = "bearerAuth")
 @RestController
-@RequestMapping("/api/feedback")
+@RequestMapping("/api/feedbacks")
 public class FeedbackController {
 
     private final FeedbackService feedbackService;
