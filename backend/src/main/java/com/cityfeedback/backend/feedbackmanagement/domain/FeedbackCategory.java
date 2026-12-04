@@ -7,8 +7,8 @@ import java.util.UUID;
 @Getter
 public class FeedbackCategory {
     private final UUID categoryId;
-    private final String name;
-    private final String description;
+    private String name;
+    private String description;
     private boolean active;
 
     public FeedbackCategory(String name, String description) {
@@ -41,6 +41,19 @@ public class FeedbackCategory {
                     "Inactive category cannot be used for new feedback"
             );
         }
+    }
+
+    public void updateDetails(String name, String description) {
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException("Category name must not be blank");
+        }
+
+        if (description == null || description.isBlank()) {
+            throw new IllegalArgumentException("Category description must not be blank");
+        }
+
+        this.name = name.trim();
+        this.description = description.trim();
     }
 }
 

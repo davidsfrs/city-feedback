@@ -15,7 +15,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 @Tag(
-        name = "User Profile",
+        name = "User Management",
         description = "Manage your own user profile"
 )
 @RestController

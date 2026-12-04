@@ -1,5 +1,6 @@
 package com.cityfeedback.backend.feedbackmanagement.application;
 
+import com.cityfeedback.backend.feedbackmanagement.application.exception.CategoryNotFoundException;
 import com.cityfeedback.backend.feedbackmanagement.domain.FeedbackCategory;
 import com.cityfeedback.backend.feedbackmanagement.domain.FeedbackCategoryRepository;
 import com.cityfeedback.backend.feedbackmanagement.infrastructure.persistence.InMemoryFeedbackCategoryRepository;
@@ -96,7 +97,7 @@ class CategoryServiceTest {
         UUID unknownId = UUID.randomUUID();
 
         // Act & Assert
-        assertThrows(NoSuchElementException.class, () ->
+        assertThrows(CategoryNotFoundException.class, () ->
                 categoryService.getCategoryById(unknownId)
         );
     }
@@ -176,7 +177,7 @@ class CategoryServiceTest {
         UUID unknownId = UUID.randomUUID();
 
         // Act & Assert
-        assertThrows(NoSuchElementException.class, () ->
+        assertThrows(CategoryNotFoundException.class, () ->
                 categoryService.deactivateCategory(unknownId)
         );
     }
@@ -240,5 +241,35 @@ class CategoryServiceTest {
 
         // Assert
         assertEquals(2, result.size());
+    }
+
+    @Test
+    void shouldUpdateCategory() {
+        FeedbackCategory category = new FeedbackCategory(
+                "Alte Kategorie",
+                "Alte Beschreibung"
+        );
+        categoryRepository.save(category);
+
+        FeedbackCategory updated = categoryService.updateCategory(
+                category.getCategoryId(),
+                "Neue Kategorie",
+                "Neue Beschreibung",
+                false
+        );
+
+        // Rückgabewert des Service prüfen
+        assertEquals("Neue Kategorie", updated.getName());
+        assertEquals("Neue Beschreibung", updated.getDescription());
+        assertFalse(updated.isActive());
+
+        // Gespeicherten Zustand im Repository prüfen
+        FeedbackCategory persisted = categoryRepository
+                .findById(category.getCategoryId())
+                .orElseThrow();
+
+        assertEquals("Neue Kategorie", persisted.getName());
+        assertEquals("Neue Beschreibung", persisted.getDescription());
+        assertFalse(persisted.isActive());
     }
 }

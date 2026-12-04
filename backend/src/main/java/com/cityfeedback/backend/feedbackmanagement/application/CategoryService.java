@@ -1,11 +1,11 @@
 package com.cityfeedback.backend.feedbackmanagement.application;
 
+import com.cityfeedback.backend.feedbackmanagement.application.exception.CategoryNotFoundException;
 import com.cityfeedback.backend.feedbackmanagement.domain.FeedbackCategory;
 import com.cityfeedback.backend.feedbackmanagement.domain.FeedbackCategoryRepository;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import java.util.List;
-import java.util.NoSuchElementException;
 import java.util.UUID;
 
 @Service
@@ -32,13 +32,10 @@ public class CategoryService {
         return category;
     }
 
-
     public FeedbackCategory getCategoryById(UUID categoryId) {
         return categoryRepository.findById(categoryId)
                 .orElseThrow(() ->
-                        new NoSuchElementException(
-                                "Category not found: " + categoryId
-                        )
+                        new CategoryNotFoundException(categoryId)
                 );
     }
 
@@ -69,5 +66,27 @@ public class CategoryService {
         category.activate();
 
         categoryRepository.save(category);
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    public FeedbackCategory updateCategory(
+            UUID categoryId,
+            String name,
+            String description,
+            boolean active
+    ) {
+        FeedbackCategory category = getCategoryById(categoryId);
+
+        category.updateDetails(name, description);
+
+        if (active) {
+            category.activate();
+        } else {
+            category.deactivate();
+        }
+
+        categoryRepository.save(category);
+
+        return category;
     }
 }

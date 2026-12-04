@@ -16,7 +16,7 @@ import java.util.List;
 import java.util.UUID;
 
 @Tag(
-        name = "Staff Feedback",
+        name = "Feedback - Staff",
         description = "Endpoints for staff and administrators to manage feedback"
 )
 @SecurityRequirement(name = "bearerAuth")

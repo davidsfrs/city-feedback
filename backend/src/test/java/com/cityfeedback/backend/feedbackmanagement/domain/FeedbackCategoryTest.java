@@ -230,4 +230,20 @@ class FeedbackCategoryTest {
         // Assert
         assertEquals("Feedback about roads", category.getDescription());
     }
+
+    @Test
+    void shouldUpdateNameAndDescription() {
+        FeedbackCategory category = new FeedbackCategory(
+                "Alte Kategorie",
+                "Alte Beschreibung"
+        );
+
+        category.updateDetails(
+                " Neue Kategorie ",
+                " Neue Beschreibung "
+        );
+
+        assertEquals("Neue Kategorie", category.getName());
+        assertEquals("Neue Beschreibung", category.getDescription());
+    }
 }
