@@ -30,3 +30,28 @@ If you are developing a production application, we recommend enabling type-aware
 ```
 
 See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+
+## Testing
+
+The frontend uses Vitest and React Testing Library for unit and component testing.
+
+### Testing Stack
+- Vitest
+- React Testing Library
+- jsdom
+- jest-dom
+- user-event
+
+### Run Tests
+
+`npm test`
+
+### Run Tests in Watch Mode
+
+`npm run test:watch`
+
+### Test Organization
+
+Tests are located in the `tests/` directory and follow the feature-based structure of the application.
+
+API requests are mocked using Vitest's built-in mocking utilities.
