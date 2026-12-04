@@ -1,4 +1,4 @@
- package com.cityfeedback.backend.config;
+package com.cityfeedback.backend.config;
 
 import com.cityfeedback.backend.feedbackmanagement.domain.FeedbackCategory;
 import com.cityfeedback.backend.feedbackmanagement.domain.FeedbackCategoryRepository;
@@ -19,8 +19,13 @@ import java.util.List;
 @Profile("dev")
 public class DevDataSeeder {
 
-    @Value("${CITYFEEDBACK_DEV_ADMIN_PASSWORD}")
-    private String adminPassword;
+    private final String adminPassword;
+
+    public DevDataSeeder(
+            @Value("${CITYFEEDBACK_DEV_ADMIN_PASSWORD}") String adminPassword
+    ) {
+        this.adminPassword = adminPassword;
+    }
 
     @Bean
     CommandLineRunner seedAdminData(UserService userService) {
@@ -28,7 +33,9 @@ public class DevDataSeeder {
     }
 
     @Bean
-    CommandLineRunner seedCategoryData(FeedbackCategoryRepository categoryRepository) {
+    CommandLineRunner seedCategoryData(
+            FeedbackCategoryRepository categoryRepository
+    ) {
         return args -> initializeDefaultCategories(categoryRepository);
     }
 
@@ -71,8 +78,8 @@ public class DevDataSeeder {
     }
 
     private void initializeDefaultCategories(
-            FeedbackCategoryRepository categoryRepository) {
-
+            FeedbackCategoryRepository categoryRepository
+    ) {
         List<FeedbackCategory> defaultCategories = List.of(
                 new FeedbackCategory(
                         "Straßen und Verkehr",

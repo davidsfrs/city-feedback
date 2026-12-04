@@ -1,29 +1,24 @@
-
 package com.cityfeedback.backend.config;
 
 import com.cityfeedback.backend.feedbackmanagement.domain.FeedbackCategory;
 import com.cityfeedback.backend.feedbackmanagement.domain.FeedbackCategoryRepository;
+import com.cityfeedback.backend.feedbackmanagement.infrastructure.persistence.InMemoryFeedbackCategoryRepository;
+import com.cityfeedback.backend.usermanagement.application.BCryptPasswordHasher;
 import com.cityfeedback.backend.usermanagement.application.UserService;
-import com.cityfeedback.backend.usermanagement.domain.User;
-import com.cityfeedback.backend.usermanagement.domain.UserRole;
 import com.cityfeedback.backend.usermanagement.application.exception.UserNotFoundException;
+import com.cityfeedback.backend.usermanagement.domain.User;
+import com.cityfeedback.backend.usermanagement.domain.UserRepository;
+import com.cityfeedback.backend.usermanagement.domain.UserRole;
+import com.cityfeedback.backend.usermanagement.infrastructure.persistence.InMemoryUserRepository;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.CommandLineRunner;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.annotation.DirtiesContext;
-import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.util.ReflectionTestUtils;
 
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-@SpringBootTest
-@ActiveProfiles("test")
-@DirtiesContext(classMode = DirtiesContext.ClassMode.BEFORE_EACH_TEST_METHOD)
 class DevDataSeederTest {
 
     private static final String ADMIN_EMAIL =
@@ -32,23 +27,24 @@ class DevDataSeederTest {
     private static final String TEST_PASSWORD =
             "DevAdminTest123!";
 
-    @Autowired
     private UserService userService;
 
-    @Autowired
     private FeedbackCategoryRepository categoryRepository;
 
     private DevDataSeeder devDataSeeder;
 
     @BeforeEach
     void setUp() {
-        devDataSeeder = new DevDataSeeder();
+        UserRepository userRepository = new InMemoryUserRepository();
 
-        ReflectionTestUtils.setField(
-                devDataSeeder,
-                "adminPassword",
-                TEST_PASSWORD
+        userService = new UserService(
+                userRepository,
+                new BCryptPasswordHasher()
         );
+
+        categoryRepository = new InMemoryFeedbackCategoryRepository();
+
+        devDataSeeder = new DevDataSeeder(TEST_PASSWORD);
     }
 
     // --------------------------------------------------
@@ -130,14 +126,11 @@ class DevDataSeederTest {
     @Test
     void shouldThrowExceptionWhenPasswordIsMissingAndAdminDoesNotExist() {
         // Arrange
-        ReflectionTestUtils.setField(
-                devDataSeeder,
-                "adminPassword",
-                null
-        );
+        DevDataSeeder seederWithoutPassword =
+                new DevDataSeeder(null);
 
         CommandLineRunner runner =
-                devDataSeeder.seedAdminData(userService);
+                seederWithoutPassword.seedAdminData(userService);
 
         // Act & Assert
         IllegalStateException exception = assertThrows(
