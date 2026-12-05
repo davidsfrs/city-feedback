@@ -299,6 +299,16 @@ describe('apiClient', () => {
                 apiClient.get('/api/example'),
             ).rejects.toThrow('Invalid input')
         })
+
+        it('uses a fallback message when the backend provides no error message', async () => {
+            fetchMock.mockResolvedValue(
+                new Response('{}', { status: 400 }),
+            )
+
+            await expect(
+                apiClient.get('/api/example'),
+            ).rejects.toThrow('HTTP request failed')
+        })
     })
 })
 
