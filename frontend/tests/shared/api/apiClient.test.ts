@@ -332,6 +332,16 @@ describe('apiClient', () => {
                 message: 'HTTP request failed',
             })
         })
+
+        it('throws an ApiError when the error response contains JSON null', async () => {
+            fetchMock.mockResolvedValue(
+                new Response('null', { status: 400 }),
+            )
+
+            await expect(
+                apiClient.get('/api/example'),
+            ).rejects.toBeInstanceOf(ApiError)
+        })
     })
 })
 
