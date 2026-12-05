@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { apiClient } from '../../../src/shared/api/apiClient'
+import {ApiError} from "../../../src/shared/api/apiError.ts";
+
 
 describe('apiClient', () => {
     const fetchMock = vi.fn()
@@ -255,5 +257,48 @@ describe('apiClient', () => {
         })
     })
 
+    describe('HTTP errors', () => {
+        it('rejects unsuccessful HTTP responses', async () => {
+            fetchMock.mockResolvedValue(
+                new Response('{}', { status: 400 }),
+            )
+
+            await expect(
+                apiClient.get('/api/example'),
+            ).rejects.toThrow()
+        })
+
+        it('throws an ApiError for unsuccessful HTTP responses', async () => {
+            fetchMock.mockResolvedValue(
+                new Response('{}', { status: 400 }),
+            )
+
+            await expect(
+                apiClient.get('/api/example'),
+            ).rejects.toBeInstanceOf(ApiError)
+        })
+
+        it('preserves the HTTP status code', async () => {
+            fetchMock.mockResolvedValue(
+                new Response('{}', { status: 400 }),
+            )
+
+            await expect(
+                apiClient.get('/api/example'),
+            ).rejects.toMatchObject({
+                status: 400,
+            })
+        })
+
+        it('preserves the backend error message', async () => {
+            fetchMock.mockResolvedValue(
+                new Response('{"message":"Invalid input"}', { status: 400 }),
+            )
+
+            await expect(
+                apiClient.get('/api/example'),
+            ).rejects.toThrow('Invalid input')
+        })
+    })
 })
 
