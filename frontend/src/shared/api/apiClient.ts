@@ -1,39 +1,35 @@
 import { getApiBaseUrl } from './apiConfig'
 
+type HttpMethod = 'GET' | 'POST' | 'PATCH'
+
+async function request<T>(
+    method: HttpMethod,
+    path: string,
+    body?: unknown,
+): Promise<T> {
+    const response = await fetch(`${getApiBaseUrl()}${path}`, {
+        method,
+        ...(body !== undefined && {
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(body),
+        }),
+    })
+
+    return response.json()
+}
+
 export const apiClient = {
-    async get(path: string) {
-        const response = await fetch(`${getApiBaseUrl()}${path}`, {
-            method: 'GET',
-        })
-        return response.json()
+    get<T>(path: string): Promise<T> {
+        return request<T>('GET', path)
     },
 
-    async post<T>(path: string, body?: unknown): Promise<T> {
-        const response = await fetch(`${getApiBaseUrl()}${path}`, {
-            method: 'POST',
-            ...(body !== undefined && {
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify(body),
-            }),
-        })
-
-        return response.json()
+    post<T>(path: string, body?: unknown): Promise<T> {
+        return request<T>('POST', path, body)
     },
 
-    async patch<T>(path: string, body?: unknown): Promise<T> {
-        const response = await fetch(`${getApiBaseUrl()}${path}`, {
-            method: 'PATCH',
-            ...(body !== undefined && {
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify(body),
-            }),
-        })
-
-        return response.json()
+    patch<T>(path: string, body?: unknown): Promise<T> {
+        return request<T>('PATCH', path, body)
     },
-
 }
