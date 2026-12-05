@@ -27,7 +27,7 @@ async function request<T>(
     })
 
     if (!response.ok) {
-        const errorBody = await response.json()
+        const errorBody = await response.json().catch(() => ({}))
 
         throw new ApiError(
             errorBody.message ?? 'HTTP request failed',

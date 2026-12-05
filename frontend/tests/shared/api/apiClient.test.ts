@@ -309,6 +309,16 @@ describe('apiClient', () => {
                 apiClient.get('/api/example'),
             ).rejects.toThrow('HTTP request failed')
         })
+
+        it('throws an ApiError for non-JSON error responses', async () => {
+            fetchMock.mockResolvedValue(
+                new Response('Internal Server Error', { status: 500 }),
+            )
+
+            await expect(
+                apiClient.get('/api/example'),
+            ).rejects.toBeInstanceOf(ApiError)
+        })
     })
 })
 
