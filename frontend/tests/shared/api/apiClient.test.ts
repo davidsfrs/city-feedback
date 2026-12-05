@@ -344,5 +344,33 @@ describe('apiClient', () => {
             },
         )
     })
+
+    describe('Network errors', () => {
+        it('throws an ApiError when the network request fails', async () => {
+            fetchMock.mockRejectedValue(new TypeError('Failed to fetch'))
+
+            await expect(
+                apiClient.get('/api/example'),
+            ).rejects.toBeInstanceOf(ApiError)
+        })
+
+        it('has no HTTP status code when the network request fails', async () => {
+            fetchMock.mockRejectedValue(new TypeError('Failed to fetch'))
+
+            await expect(
+                apiClient.get('/api/example'),
+            ).rejects.toMatchObject({
+                status: undefined,
+            })
+        })
+
+        it('provides a meaningful message when the network request fails', async () => {
+            fetchMock.mockRejectedValue(new TypeError('Failed to fetch'))
+
+            await expect(
+                apiClient.get('/api/example'),
+            ).rejects.toThrow('Network request failed')
+        })
+    })
 })
 

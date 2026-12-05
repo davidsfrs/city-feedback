@@ -18,12 +18,17 @@ async function request<T>(
     if (token) {
         headers['Authorization'] = `Bearer ${token}`
     }
-    const response = await fetch(`${getApiBaseUrl()}${path}`, {
+    const url = `${getApiBaseUrl()}${path}`
+
+    const options: RequestInit = {
         method,
         ...(Object.keys(headers).length > 0 && { headers }),
         ...(body !== undefined && {
             body: JSON.stringify(body),
         }),
+    }
+    const response = await fetch(url, options).catch(() => {
+        throw new ApiError('Network request failed')
     })
 
     if (!response.ok) {
