@@ -319,6 +319,19 @@ describe('apiClient', () => {
                 apiClient.get('/api/example'),
             ).rejects.toBeInstanceOf(ApiError)
         })
+
+        it('handles HTTP errors with an empty response body', async () => {
+            fetchMock.mockResolvedValue(
+                new Response(null, { status: 401 }),
+            )
+
+            await expect(
+                apiClient.get('/api/example'),
+            ).rejects.toMatchObject({
+                status: 401,
+                message: 'HTTP request failed',
+            })
+        })
     })
 })
 
