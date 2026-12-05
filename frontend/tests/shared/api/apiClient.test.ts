@@ -278,18 +278,6 @@ describe('apiClient', () => {
             ).rejects.toBeInstanceOf(ApiError)
         })
 
-        it('preserves the HTTP status code', async () => {
-            fetchMock.mockResolvedValue(
-                new Response('{}', { status: 400 }),
-            )
-
-            await expect(
-                apiClient.get('/api/example'),
-            ).rejects.toMatchObject({
-                status: 400,
-            })
-        })
-
         it('preserves the backend error message', async () => {
             fetchMock.mockResolvedValue(
                 new Response('{"message":"Invalid input"}', { status: 400 }),
@@ -342,6 +330,19 @@ describe('apiClient', () => {
                 apiClient.get('/api/example'),
             ).rejects.toBeInstanceOf(ApiError)
         })
+
+        it.each([400, 401, 403, 404, 500])(
+            'preserves HTTP status code %i',
+            async (status) => {
+                fetchMock.mockResolvedValue(
+                    new Response('{}', { status }),
+                )
+
+                await expect(
+                    apiClient.get('/api/example'),
+                ).rejects.toMatchObject({ status })
+            },
+        )
     })
 })
 
