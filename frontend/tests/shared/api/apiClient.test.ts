@@ -372,5 +372,48 @@ describe('apiClient', () => {
             ).rejects.toThrow('Network request failed')
         })
     })
+
+    describe('Empty responses', () => {
+        it('returns undefined for HTTP 204 responses', async () => {
+            fetchMock.mockResolvedValue(
+                new Response(null, { status: 204 }),
+            )
+
+            await expect(
+                apiClient.patch('/api/example'),
+            ).resolves.toBeUndefined()
+        })
+
+
+        it('returns undefined for successful responses with an empty body', async () => {
+            fetchMock.mockResolvedValue(
+                new Response(null, { status: 200 }),
+            )
+
+            await expect(
+                apiClient.get('/api/example'),
+            ).resolves.toBeUndefined()
+        })
+
+        it('rejects malformed JSON responses', async () => {
+            fetchMock.mockResolvedValue(
+                new Response('{', { status: 200 }),
+            )
+
+            await expect(
+                apiClient.get('/api/example'),
+            ).rejects.toThrow(SyntaxError)
+        })
+
+        it('preserves JSON null responses', async () => {
+            fetchMock.mockResolvedValue(
+                new Response('null', { status: 200 }),
+            )
+
+            await expect(
+                apiClient.get('/api/example'),
+            ).resolves.toBeNull()
+        })
+    })
 })
 

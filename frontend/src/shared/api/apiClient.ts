@@ -8,7 +8,7 @@ async function request<T>(
     path: string,
     body?: unknown,
     token?: string,
-): Promise<T> {
+): Promise<T | undefined> {
     const headers: Record<string, string> = {}
 
     if (body !== undefined) {
@@ -40,19 +40,25 @@ async function request<T>(
         )
     }
 
-    return response.json()
+    const responseBody = await response.text()
+
+    if (responseBody === '') {
+        return undefined
+    }
+
+    return JSON.parse(responseBody)
 }
 
 export const apiClient = {
-    get<T>(path: string, token?: string): Promise<T> {
+    get<T>(path: string, token?: string): Promise<T | undefined> {
         return request<T>('GET', path, undefined, token)
     },
 
-    post<T>(path: string, body?: unknown, token?: string): Promise<T> {
+    post<T>(path: string, body?: unknown, token?: string): Promise<T | undefined> {
         return request<T>('POST', path, body, token)
     },
 
-    patch<T>(path: string, body?: unknown, token?: string): Promise<T> {
+    patch<T>(path: string, body?: unknown, token?: string): Promise<T | undefined> {
         return request<T>('PATCH', path, body, token)
     },
 }
