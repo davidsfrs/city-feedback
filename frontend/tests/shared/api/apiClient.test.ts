@@ -108,5 +108,60 @@ describe('apiClient', () => {
         })
     })
 
+    describe('PATCH', () => {
+        it('sends a PATCH request to the correct endpoint', async () => {
+            fetchMock.mockResolvedValue(
+                new Response(JSON.stringify({}), { status: 200 }),
+            )
+
+            await apiClient.patch('/api/users/me')
+
+            expect(fetchMock).toHaveBeenCalledWith(
+                'http://localhost:8080/api/users/me',
+                {
+                    method: 'PATCH',
+                },
+            )
+        })
+        it('serializes the request body as JSON', async () => {
+            const requestBody = {
+                firstName: 'John',
+            }
+
+            fetchMock.mockResolvedValue(
+                new Response(JSON.stringify({}), { status: 200 }),
+            )
+
+            await apiClient.patch('/api/users/me', requestBody)
+
+            expect(fetchMock).toHaveBeenCalledWith(
+                'http://localhost:8080/api/users/me',
+                expect.objectContaining({
+                    method: 'PATCH',
+                    body: JSON.stringify(requestBody),
+                }),
+            )
+        })
+
+        it('sets the JSON Content-Type header when a body is provided', async () => {
+            fetchMock.mockResolvedValue(
+                new Response(JSON.stringify({}), { status: 200 }),
+            )
+
+            await apiClient.patch('/api/users/me', {
+                firstName: 'John',
+            })
+
+            expect(fetchMock).toHaveBeenCalledWith(
+                'http://localhost:8080/api/users/me',
+                expect.objectContaining({
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                }),
+            )
+        })
+    })
+
 })
 

@@ -22,4 +22,18 @@ export const apiClient = {
         return response.json()
     },
 
+    async patch<T>(path: string, body?: unknown): Promise<T> {
+        const response = await fetch(`${getApiBaseUrl()}${path}`, {
+            method: 'PATCH',
+            ...(body !== undefined && {
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(body),
+            }),
+        })
+
+        return response.json()
+    },
+
 }
