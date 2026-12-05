@@ -163,5 +163,97 @@ describe('apiClient', () => {
         })
     })
 
+    describe('Authentication', () => {
+        it('includes the Bearer token when provided', async () => {
+            const token = 'test-jwt-token'
+
+            fetchMock.mockResolvedValue(
+                new Response(JSON.stringify([]), { status: 200 }),
+            )
+
+            await apiClient.get('/api/admin/users', token)
+
+            expect(fetchMock).toHaveBeenCalledWith(
+                'http://localhost:8080/api/admin/users',
+                expect.objectContaining({
+                    method: 'GET',
+                    headers: expect.objectContaining({
+                        Authorization: `Bearer ${token}`,
+                    }),
+                }),
+            )
+        })
+
+        it('omits the Authorization header when no token is provided', async () => {
+            fetchMock.mockResolvedValue(
+                new Response(JSON.stringify([]), { status: 200 }),
+            )
+
+            await apiClient.get('/api/admin/users')
+
+            const requestOptions = fetchMock.mock.calls[0][1]
+
+            expect(requestOptions.headers?.Authorization).toBeUndefined()
+        })
+
+        it('includes the Bearer token in POST requests', async () => {
+            const token = 'test-jwt-token'
+            const requestBody = {
+                title: 'Broken streetlight',
+            }
+
+            fetchMock.mockResolvedValue(
+                new Response(JSON.stringify({}), { status: 200 }),
+            )
+
+            await apiClient.post('/api/example', requestBody, token)
+
+            expect(fetchMock).toHaveBeenCalledWith(
+                'http://localhost:8080/api/example',
+                expect.objectContaining({
+                    method: 'POST',
+                    headers: expect.objectContaining({
+                        Authorization: `Bearer ${token}`,
+                    }),
+                }),
+            )
+        })
+
+        it('includes the Bearer token in PATCH requests', async () => {
+            fetchMock.mockResolvedValue(
+                new Response('{}', { status: 200 }),
+            )
+
+            await apiClient.patch('/api/example', undefined, 'test-jwt-token')
+
+            expect(fetchMock).toHaveBeenCalledWith(
+                'http://localhost:8080/api/example',
+                expect.objectContaining({
+                    headers: expect.objectContaining({
+                        Authorization: 'Bearer test-jwt-token',
+                    }),
+                }),
+            )
+        })
+
+        it('preserves both Authorization and Content-Type headers', async () => {
+            fetchMock.mockResolvedValue(
+                new Response('{}', { status: 200 }),
+            )
+
+            await apiClient.patch('/api/example', {}, 'test-jwt-token')
+
+            expect(fetchMock).toHaveBeenCalledWith(
+                'http://localhost:8080/api/example',
+                expect.objectContaining({
+                    headers: expect.objectContaining({
+                        Authorization: 'Bearer test-jwt-token',
+                        'Content-Type': 'application/json',
+                    }),
+                }),
+            )
+        })
+    })
+
 })
 

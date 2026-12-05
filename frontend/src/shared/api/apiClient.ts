@@ -6,13 +6,21 @@ async function request<T>(
     method: HttpMethod,
     path: string,
     body?: unknown,
+    token?: string,
 ): Promise<T> {
+    const headers: Record<string, string> = {}
+
+    if (body !== undefined) {
+        headers['Content-Type'] = 'application/json'
+    }
+
+    if (token) {
+        headers['Authorization'] = `Bearer ${token}`
+    }
     const response = await fetch(`${getApiBaseUrl()}${path}`, {
         method,
+        ...(Object.keys(headers).length > 0 && { headers }),
         ...(body !== undefined && {
-            headers: {
-                'Content-Type': 'application/json',
-            },
             body: JSON.stringify(body),
         }),
     })
@@ -21,15 +29,15 @@ async function request<T>(
 }
 
 export const apiClient = {
-    get<T>(path: string): Promise<T> {
-        return request<T>('GET', path)
+    get<T>(path: string, token?: string): Promise<T> {
+        return request<T>('GET', path, undefined, token)
     },
 
-    post<T>(path: string, body?: unknown): Promise<T> {
-        return request<T>('POST', path, body)
+    post<T>(path: string, body?: unknown, token?: string): Promise<T> {
+        return request<T>('POST', path, body, token)
     },
 
-    patch<T>(path: string, body?: unknown): Promise<T> {
-        return request<T>('PATCH', path, body)
+    patch<T>(path: string, body?: unknown, token?: string): Promise<T> {
+        return request<T>('PATCH', path, body, token)
     },
 }
