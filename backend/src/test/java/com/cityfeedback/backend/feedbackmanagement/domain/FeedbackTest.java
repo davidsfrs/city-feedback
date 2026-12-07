@@ -1,7 +1,5 @@
 package com.cityfeedback.backend.feedbackmanagement.domain;
 
-import com.cityfeedback.backend.feedbackmanagement.domain.Feedback;
-import com.cityfeedback.backend.feedbackmanagement.domain.FeedbackStatus;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
@@ -197,4 +195,61 @@ class FeedbackTest {
         );
     }
 
+    @Test
+    void shouldAcceptTitleWithExactly150Characters() {
+        String title = "A".repeat(150);
+
+        Feedback feedback = new Feedback(
+                title,
+                "The streetlight is not working.",
+                UUID.randomUUID(),
+                UUID.randomUUID()
+        );
+
+        assertEquals(title, feedback.getTitle());
+    }
+
+    @Test
+    void shouldRejectTitleWithMoreThan150Characters() {
+        String title = "A".repeat(151);
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> new Feedback(
+                        title,
+                        "The streetlight is not working.",
+                        UUID.randomUUID(),
+                        UUID.randomUUID()
+                )
+        );
+    }
+
+    @Test
+    void shouldAcceptDescriptionWithExactly5000Characters() {
+        String description = "A".repeat(5000);
+
+        Feedback feedback = new Feedback(
+                "Broken streetlight",
+                description,
+                UUID.randomUUID(),
+                UUID.randomUUID()
+        );
+
+        assertEquals(description, feedback.getDescription());
+    }
+
+    @Test
+    void shouldRejectDescriptionWithMoreThan5000Characters() {
+        String description = "A".repeat(5001);
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> new Feedback(
+                        "Broken streetlight",
+                        description,
+                        UUID.randomUUID(),
+                        UUID.randomUUID()
+                )
+        );
+    }
 }

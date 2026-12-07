@@ -1,7 +1,6 @@
 package com.cityfeedback.backend.feedbackmanagement.domain;
 
-import com.cityfeedback.backend.feedbackmanagement.domain.Feedback;
-import com.cityfeedback.backend.feedbackmanagement.domain.FeedbackStatus;
+import com.cityfeedback.backend.feedbackmanagement.domain.exception.InvalidFeedbackStatusTransitionException;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDateTime;
@@ -244,7 +243,7 @@ void shouldNotUpdateModificationTimestampOnInvalidStatusChange() {
     LocalDateTime originalTimestamp = feedback.getUpdatedAt();
 
     assertThrows(
-        IllegalStateException.class,
+            InvalidFeedbackStatusTransitionException.class,
         () -> feedback.changeStatus(FeedbackStatus.RESOLVED)
     );
 
@@ -281,11 +280,25 @@ void shouldPreserveCreationTimestampOnStatusChange() {
         FeedbackStatus originalStatus = feedback.getStatus();
 
         assertThrows(
-                IllegalStateException.class,
+                InvalidFeedbackStatusTransitionException.class,
                 () -> feedback.changeStatus(FeedbackStatus.RESOLVED)
         );
 
         assertEquals(originalStatus, feedback.getStatus());
     }
 
+    @Test
+    void shouldThrowExceptionWhenStatusTransitionIsInvalid() {
+        Feedback feedback = new Feedback(
+                "Test title",
+                "Test description",
+                UUID.randomUUID(),
+                UUID.randomUUID()
+        );
+
+        assertThrows(
+                InvalidFeedbackStatusTransitionException.class,
+                () -> feedback.changeStatus(FeedbackStatus.RESOLVED)
+        );
+    }
 }

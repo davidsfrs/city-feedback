@@ -1,5 +1,6 @@
 package com.cityfeedback.backend.feedbackmanagement.infrastructure.persistence;
 
+import com.cityfeedback.backend.feedbackmanagement.application.exception.DuplicateCategoryNameException;
 import com.cityfeedback.backend.feedbackmanagement.domain.FeedbackCategory;
 import com.cityfeedback.backend.feedbackmanagement.domain.FeedbackCategoryRepository;
 import org.springframework.stereotype.Repository;
@@ -30,9 +31,7 @@ public class InMemoryFeedbackCategoryRepository
                 );
 
         if (nameAlreadyExists) {
-            throw new IllegalArgumentException(
-                    "Category name already exists"
-            );
+            throw new DuplicateCategoryNameException(category.getName());
         }
 
         categories.put(category.getCategoryId(), category);
@@ -54,4 +53,15 @@ public class InMemoryFeedbackCategoryRepository
         return List.copyOf(categories.values());
     }
 
+    @Override
+    public boolean existsByNameForAnotherCategory(
+            String name,
+            UUID categoryId
+    ) {
+        return categories.values().stream()
+                .anyMatch(category ->
+                        category.getName().equalsIgnoreCase(name)
+                                && !category.getCategoryId().equals(categoryId)
+                );
+    }
 }

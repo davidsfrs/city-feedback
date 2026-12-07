@@ -1,9 +1,11 @@
 package com.cityfeedback.backend.config;
 
+import com.cityfeedback.backend.feedbackmanagement.domain.FeedbackCategory;
+import com.cityfeedback.backend.feedbackmanagement.domain.FeedbackCategoryRepository;
+import com.cityfeedback.backend.usermanagement.application.UserService;
 import com.cityfeedback.backend.usermanagement.application.exception.UserNotFoundException;
 import com.cityfeedback.backend.usermanagement.domain.User;
 import com.cityfeedback.backend.usermanagement.domain.UserRole;
-import com.cityfeedback.backend.usermanagement.application.UserService;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
@@ -11,51 +13,120 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
 
+import java.util.List;
+
 @Configuration
 @Profile("dev")
 public class DevDataSeeder {
 
-    @Value("${CITYFEEDBACK_DEV_ADMIN_PASSWORD}")
-    private String adminPassword;
+    private final String adminPassword;
+
+    public DevDataSeeder(
+            @Value("${CITYFEEDBACK_DEV_ADMIN_PASSWORD}") String adminPassword
+    ) {
+        this.adminPassword = adminPassword;
+    }
 
     @Bean
-    CommandLineRunner seedAdmin(UserService userService) {
-        return args -> {
-            String email = "admin@cityfeedback.local";
+    CommandLineRunner seedAdminData(UserService userService) {
+        return args -> initializeAdmin(userService);
+    }
 
-            try {
-                User admin = userService.findByEmail(email);
+    @Bean
+    CommandLineRunner seedCategoryData(
+            FeedbackCategoryRepository categoryRepository
+    ) {
+        return args -> initializeDefaultCategories(categoryRepository);
+    }
 
-                if (admin.getRole() != UserRole.ADMIN) {
-                    userService.changeUserRole(
-                            admin.getId(),
-                            UserRole.ADMIN
-                    );
-                }
+    private void initializeAdmin(UserService userService) {
+        String email = "admin@cityfeedback.local";
 
-                System.out.println("Development admin is ready.");
+        try {
+            User admin = userService.findByEmail(email);
 
-            } catch (UserNotFoundException exception) {
-                if (adminPassword == null || adminPassword.isBlank()) {
-                    throw new IllegalStateException(
-                            "CITYFEEDBACK_DEV_ADMIN_PASSWORD is not configured."
-                    );
-                }
-
-                User admin = userService.registerCitizen(
-                        "Dev",
-                        "Admin",
-                        email,
-                        adminPassword
-                );
-
+            if (admin.getRole() != UserRole.ADMIN) {
                 userService.changeUserRole(
                         admin.getId(),
                         UserRole.ADMIN
                 );
-
-                System.out.println("Development admin created.");
             }
-        };
+
+            System.out.println("Development admin is ready.");
+
+        } catch (UserNotFoundException exception) {
+            if (adminPassword == null || adminPassword.isBlank()) {
+                throw new IllegalStateException(
+                        "CITYFEEDBACK_DEV_ADMIN_PASSWORD is not configured."
+                );
+            }
+
+            User admin = userService.registerCitizen(
+                    "Dev",
+                    "Admin",
+                    email,
+                    adminPassword
+            );
+
+            userService.changeUserRole(
+                    admin.getId(),
+                    UserRole.ADMIN
+            );
+
+            System.out.println("Development admin created.");
+        }
+    }
+
+    private void initializeDefaultCategories(
+            FeedbackCategoryRepository categoryRepository
+    ) {
+        List<FeedbackCategory> defaultCategories = List.of(
+                new FeedbackCategory(
+                        "Straßen und Verkehr",
+                        "Straßenschäden, Schlaglöcher, Verkehrsschilder und Verkehrssicherheit"
+                ),
+                new FeedbackCategory(
+                        "Müll und Sauberkeit",
+                        "Verschmutzung, überfüllte Mülleimer und illegale Müllablagerungen"
+                ),
+                new FeedbackCategory(
+                        "Parks und Grünanlagen",
+                        "Öffentliche Parks, Bäume, Spielplätze und Grünflächen"
+                ),
+                new FeedbackCategory(
+                        "Straßenbeleuchtung",
+                        "Defekte Straßenlaternen und unzureichende Beleuchtung"
+                ),
+                new FeedbackCategory(
+                        "Öffentlicher Nahverkehr",
+                        "Bushaltestellen, öffentliche Verkehrsmittel und Barrierefreiheit"
+                ),
+                new FeedbackCategory(
+                        "Öffentliche Einrichtungen",
+                        "Schäden an öffentlichen Gebäuden und Infrastruktur"
+                ),
+                new FeedbackCategory(
+                        "Lärm und Ruhestörung",
+                        "Lärmbelästigung und Störungen im öffentlichen Raum"
+                ),
+                new FeedbackCategory(
+                        "Sonstiges",
+                        "Anliegen, die keiner anderen Kategorie zugeordnet werden können"
+                )
+        );
+
+        for (FeedbackCategory category : defaultCategories) {
+            boolean alreadyExists = categoryRepository.findAll()
+                    .stream()
+                    .anyMatch(existing ->
+                            existing.getName().equalsIgnoreCase(category.getName())
+                    );
+
+            if (!alreadyExists) {
+                categoryRepository.save(category);
+            }
+        }
+
+        System.out.println("Development categories are ready.");
     }
 }
