@@ -1,0 +1,54 @@
+package com.cityfeedback.backend.feedbackmanagement.domain;
+
+import org.junit.jupiter.api.Test;
+
+import java.time.LocalDateTime;
+import java.util.UUID;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class CommentTest {
+
+    @Test
+    void shouldCreateValidCommentAndSetCreatedAt() {
+        UUID feedbackId = UUID.randomUUID();
+        UUID authorId = UUID.randomUUID();
+        LocalDateTime beforeCreation = LocalDateTime.now().minusSeconds(1);
+
+        Comment comment = new Comment(feedbackId, authorId, "  Das Problem wurde behoben.  ");
+
+        assertNotNull(comment.getId());
+        assertEquals(feedbackId, comment.getFeedbackId());
+        assertEquals(authorId, comment.getAuthorId());
+        assertEquals("Das Problem wurde behoben.", comment.getContent());
+        assertNotNull(comment.getCreatedAt());
+        assertFalse(comment.getCreatedAt().isBefore(beforeCreation));
+    }
+
+    @Test
+    void shouldRejectNullOrBlankContent() {
+        UUID feedbackId = UUID.randomUUID();
+        UUID authorId = UUID.randomUUID();
+
+        assertThrows(IllegalArgumentException.class, () -> new Comment(feedbackId, authorId, null));
+        assertThrows(IllegalArgumentException.class, () -> new Comment(feedbackId, authorId, ""));
+        assertThrows(IllegalArgumentException.class, () -> new Comment(feedbackId, authorId, "   "));
+    }
+
+    @Test
+    void shouldRejectContentExceedingMaxLength() {
+        UUID feedbackId = UUID.randomUUID();
+        UUID authorId = UUID.randomUUID();
+        String tooLongContent = "a".repeat(Comment.MAX_CONTENT_LENGTH + 1);
+
+        assertThrows(IllegalArgumentException.class, () -> new Comment(feedbackId, authorId, tooLongContent));
+    }
+
+    @Test
+    void shouldRejectNullFeedbackIdOrAuthorId() {
+        UUID validId = UUID.randomUUID();
+
+        assertThrows(IllegalArgumentException.class, () -> new Comment(null, validId, "Gültiger Kommentar"));
+        assertThrows(IllegalArgumentException.class, () -> new Comment(validId, null, "Gültiger Kommentar"));
+    }
+}
