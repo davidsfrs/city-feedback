@@ -14,7 +14,7 @@ public class Comment {
     private final UUID id;
     private final UUID feedbackId;
     private final UUID authorId;
-    private String content;
+    private final String content;
     private final LocalDateTime createdAt;
 
     public Comment(UUID feedbackId, UUID authorId, String content) {

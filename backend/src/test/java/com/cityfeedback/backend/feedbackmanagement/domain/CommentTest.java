@@ -51,4 +51,53 @@ class CommentTest {
         assertThrows(IllegalArgumentException.class, () -> new Comment(null, validId, "Gültiger Kommentar"));
         assertThrows(IllegalArgumentException.class, () -> new Comment(validId, null, "Gültiger Kommentar"));
     }
+
+    @Test
+    void shouldRejectNullId() {
+        UUID feedbackId = UUID.randomUUID();
+        UUID authorId = UUID.randomUUID();
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> new Comment(
+                        null,
+                        feedbackId,
+                        authorId,
+                        "Gültiger Kommentar",
+                        LocalDateTime.now()
+                )
+        );
+    }
+
+    @Test
+    void shouldRejectNullCreatedAt() {
+        UUID id = UUID.randomUUID();
+        UUID feedbackId = UUID.randomUUID();
+        UUID authorId = UUID.randomUUID();
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> new Comment(
+                        id,
+                        feedbackId,
+                        authorId,
+                        "Gültiger Kommentar",
+                        null
+                )
+        );
+    }
+
+    @Test
+    void shouldAcceptContentWithExactly1000Characters() {
+        String content = "A".repeat(Comment.MAX_CONTENT_LENGTH);
+
+        Comment comment = new Comment(
+                UUID.randomUUID(),
+                UUID.randomUUID(),
+                content
+        );
+
+        assertEquals(content, comment.getContent());
+        assertEquals(Comment.MAX_CONTENT_LENGTH, comment.getContent().length());
+    }
 }
