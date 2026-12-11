@@ -1,0 +1,61 @@
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import LoginPage from '../../../src/features/usermanagement/pages/LoginPage'
+import {apiClient} from "../../../src/shared/api/apiClient.ts";
+
+describe('LoginPage', () => {
+    afterEach(() => {
+        vi.restoreAllMocks()
+    })
+
+    it('renders email and password fields', () => {
+        render(<LoginPage />)
+
+        expect(screen.getByLabelText('E-Mail-Adresse')).toHaveAttribute('type', 'email')
+        expect(screen.getByLabelText('Passwort')).toHaveAttribute('type', 'password')
+    })
+
+    it('\'renders email and password fields', () => {
+        render(<LoginPage />)
+
+        expect(screen.getByLabelText('E-Mail-Adresse')).toHaveAttribute('required')
+        expect(screen.getByLabelText('Passwort')).toHaveAttribute('required')
+    })
+
+    it('requires a password with at least eight characters', () => {
+        render(<LoginPage />)
+
+        expect(screen.getByLabelText('Passwort')).toHaveAttribute('minlength', '8')
+    })
+
+    it('renders a login submit button', () => {
+        render(<LoginPage />)
+
+        expect(
+            screen.getByRole('button', { name: 'Sicher anmelden' }),
+        ).toHaveAttribute('type', 'submit')
+    })
+
+    it('submits the credentials to the login endpoint', async () => {
+        const postSpy = vi.spyOn(apiClient, 'post').mockResolvedValue(null)
+
+        render(<LoginPage />)
+
+        fireEvent.change(screen.getByLabelText('E-Mail-Adresse'), {
+            target: { value: 'anna.weber@example.de' },
+        })
+        fireEvent.change(screen.getByLabelText('Passwort'), {
+            target: { value: 'secure-password' },
+        })
+        fireEvent.submit(
+            screen.getByRole('button', { name: 'Sicher anmelden' }).closest('form')!,
+        )
+
+        await waitFor(() => {
+            expect(postSpy).toHaveBeenCalledWith('/api/auth/login', {
+                email: 'anna.weber@example.de',
+                password: 'secure-password',
+            })
+        })
+    })
+})
