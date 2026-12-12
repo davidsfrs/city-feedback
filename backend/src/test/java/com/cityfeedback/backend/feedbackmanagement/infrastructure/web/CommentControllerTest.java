@@ -455,6 +455,17 @@ class CommentControllerTest {
                 .andExpect(status().isNotFound());
     }
 
+    @Test
+    void shouldReturn401WhenUnauthenticatedUserTriesToGetCommentById() throws Exception {
+        AuthResponse citizen = registerCitizen();
+
+        Feedback feedback = createFeedback(citizen);
+        Comment comment = createComment(feedback, citizen);
+
+        mockMvc.perform(get("/api/comments/", comment.getId()))
+                .andExpect(status().isUnauthorized());
+    }
+
     // --------------------------------------------------
     // Authentication
     // --------------------------------------------------

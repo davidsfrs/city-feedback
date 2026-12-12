@@ -408,6 +408,28 @@ class CommentServiceTest {
         );
     }
 
+    @Test
+    void shouldAllowFeedbackOwnerToRetrieveCommentWrittenByStaff() {
+        UUID staffId = UUID.randomUUID();
+
+        Comment staffComment = new Comment(
+                feedbackId,
+                staffId,
+                "We are currently reviewing this feedback."
+        );
+
+        commentRepository.save(staffComment);
+
+        Comment result = commentService.getCommentById(
+                staffComment.getId(),
+                authorId,
+                UserRole.CITIZEN
+        );
+
+        assertEquals(staffComment.getId(), result.getId());
+        assertEquals(staffId, result.getAuthorId());
+    }
+
     // -------------------------------------------------------------------------
     // Test helpers
     // -------------------------------------------------------------------------

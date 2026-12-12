@@ -27,7 +27,6 @@ public class CommentService {
         this.feedbackRepository = feedbackRepository;
     }
 
-
     public Comment createCommentAsAuthor(
             UUID feedbackId,
             UUID authorId,
@@ -64,25 +63,6 @@ public class CommentService {
                     "You are not allowed to comment on this feedback"
             );
         }
-
-        Comment comment = new Comment(feedbackId, authorId, content);
-        commentRepository.save(comment);
-
-        return comment;
-    }
-
-
-    private Comment createComment(
-            UUID feedbackId,
-            UUID authorId,
-            String content
-    ) {
-        if (feedbackId == null) {
-            throw new IllegalArgumentException("Feedback ID must not be null");
-        }
-
-        feedbackRepository.findById(feedbackId)
-                .orElseThrow(() -> new FeedbackNotFoundException(feedbackId));
 
         Comment comment = new Comment(feedbackId, authorId, content);
         commentRepository.save(comment);
@@ -135,20 +115,29 @@ public class CommentService {
         }
 
         if (requestingUserId == null || requestingUserRole == null) {
-            throw new AccessDeniedException("Authentication is required to access this comment");
+            throw new AccessDeniedException(
+                    "Authentication is required to access this comment"
+            );
         }
 
         Comment comment = commentRepository.findById(commentId)
                 .orElseThrow(() -> new CommentNotFoundException(commentId));
 
+        Feedback feedback = feedbackRepository.findById(comment.getFeedbackId())
+                .orElseThrow(() -> new FeedbackNotFoundException(comment.getFeedbackId()));
+
         boolean isStaffOrAdmin =
                 requestingUserRole == UserRole.STAFF
                         || requestingUserRole == UserRole.ADMIN;
 
-        boolean isAuthor = comment.getAuthorId().equals(requestingUserId);
+        boolean isCitizenOwner =
+                requestingUserRole == UserRole.CITIZEN
+                        && feedback.getCitizenId().equals(requestingUserId);
 
-        if (!isAuthor && !isStaffOrAdmin) {
-            throw new AccessDeniedException("You are not allowed to access this comment");
+        if (!isStaffOrAdmin && !isCitizenOwner) {
+            throw new AccessDeniedException(
+                    "You are not allowed to access this comment"
+            );
         }
 
         return comment;
