@@ -1,6 +1,6 @@
 # Handout
 
-City-Feedback ist ein Online-Abstimmungssystem für Bürgerbefragungen.
+City-Feedback ist eine Online-Plattform für Bürgerbeschwerden.
 
 ---
 
