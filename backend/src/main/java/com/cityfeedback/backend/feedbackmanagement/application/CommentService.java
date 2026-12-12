@@ -1,10 +1,10 @@
-
 package com.cityfeedback.backend.feedbackmanagement.application;
 
 import com.cityfeedback.backend.feedbackmanagement.application.exception.CommentNotFoundException;
 import com.cityfeedback.backend.feedbackmanagement.application.exception.FeedbackNotFoundException;
 import com.cityfeedback.backend.feedbackmanagement.domain.Comment;
 import com.cityfeedback.backend.feedbackmanagement.domain.CommentRepository;
+import com.cityfeedback.backend.feedbackmanagement.domain.Feedback;
 import com.cityfeedback.backend.feedbackmanagement.domain.FeedbackRepository;
 import com.cityfeedback.backend.usermanagement.domain.UserRole;
 import org.springframework.security.access.AccessDeniedException;
@@ -62,13 +62,37 @@ public class CommentService {
         return comment;
     }
 
-    public List<Comment> getCommentsByFeedbackId(UUID feedbackId) {
+    public List<Comment> getCommentsByFeedbackId(
+            UUID feedbackId,
+            UUID requestingUserId,
+            UserRole requestingUserRole
+    ) {
         if (feedbackId == null) {
             throw new IllegalArgumentException("Feedback ID must not be null");
         }
 
-        feedbackRepository.findById(feedbackId)
+        if (requestingUserId == null || requestingUserRole == null) {
+            throw new AccessDeniedException(
+                    "Authentication is required to access comments"
+            );
+        }
+
+        Feedback feedback = feedbackRepository.findById(feedbackId)
                 .orElseThrow(() -> new FeedbackNotFoundException(feedbackId));
+
+        boolean isStaffOrAdmin =
+                requestingUserRole == UserRole.STAFF
+                        || requestingUserRole == UserRole.ADMIN;
+
+        boolean isCitizenOwner =
+                requestingUserRole == UserRole.CITIZEN
+                        && feedback.getCitizenId().equals(requestingUserId);
+
+        if (!isStaffOrAdmin && !isCitizenOwner) {
+            throw new AccessDeniedException(
+                    "You are not allowed to access comments of this feedback"
+            );
+        }
 
         return commentRepository.findByFeedbackId(feedbackId);
     }

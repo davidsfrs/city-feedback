@@ -1,6 +1,10 @@
 package com.cityfeedback.backend.common;
 
-import com.cityfeedback.backend.feedbackmanagement.application.exception.*;
+import com.cityfeedback.backend.feedbackmanagement.application.exception.CategoryNotFoundException;
+import com.cityfeedback.backend.feedbackmanagement.application.exception.CommentNotFoundException;
+import com.cityfeedback.backend.feedbackmanagement.application.exception.DuplicateCategoryNameException;
+import com.cityfeedback.backend.feedbackmanagement.application.exception.FeedbackNotFoundException;
+import com.cityfeedback.backend.feedbackmanagement.application.exception.InactiveCategoryException;
 import com.cityfeedback.backend.feedbackmanagement.domain.exception.InvalidFeedbackStatusTransitionException;
 import com.cityfeedback.backend.usermanagement.application.exception.EmailAlreadyRegisteredException;
 import com.cityfeedback.backend.usermanagement.application.exception.InvalidCredentialsException;

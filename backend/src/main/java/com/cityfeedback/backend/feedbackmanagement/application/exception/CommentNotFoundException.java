@@ -1,4 +1,3 @@
-
 package com.cityfeedback.backend.feedbackmanagement.application.exception;
 
 import java.util.UUID;
