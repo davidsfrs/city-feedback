@@ -3,20 +3,15 @@ package com.cityfeedback.backend.feedbackmanagement.application;
 import com.cityfeedback.backend.feedbackmanagement.application.exception.CommentNotFoundException;
 import com.cityfeedback.backend.feedbackmanagement.application.exception.FeedbackNotFoundException;
 import com.cityfeedback.backend.feedbackmanagement.domain.Comment;
-import com.cityfeedback.backend.feedbackmanagement.domain.CommentRepository;
 import com.cityfeedback.backend.feedbackmanagement.domain.Feedback;
-import com.cityfeedback.backend.feedbackmanagement.domain.FeedbackRepository;
+import com.cityfeedback.backend.feedbackmanagement.infrastructure.persistence.InMemoryCommentRepository;
 import com.cityfeedback.backend.feedbackmanagement.infrastructure.persistence.InMemoryFeedbackRepository;
 import com.cityfeedback.backend.usermanagement.domain.UserRole;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.access.AccessDeniedException;
 
-import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
-import java.util.Optional;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -311,29 +306,5 @@ class CommentServiceTest {
                 authorId,
                 UUID.randomUUID()
         );
-    }
-
-    private static class InMemoryCommentRepository
-            implements CommentRepository {
-
-        private final Map<UUID, Comment> comments = new HashMap<>();
-
-        @Override
-        public void save(Comment comment) {
-            comments.put(comment.getId(), comment);
-        }
-
-        @Override
-        public Optional<Comment> findById(UUID id) {
-            return Optional.ofNullable(comments.get(id));
-        }
-
-        @Override
-        public List<Comment> findByFeedbackId(UUID feedbackId) {
-            return comments.values().stream()
-                    .filter(comment ->
-                            comment.getFeedbackId().equals(feedbackId))
-                    .toList();
-        }
     }
 }
