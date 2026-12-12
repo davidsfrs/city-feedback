@@ -462,7 +462,7 @@ class CommentControllerTest {
         Feedback feedback = createFeedback(citizen);
         Comment comment = createComment(feedback, citizen);
 
-        mockMvc.perform(get("/api/comments/", comment.getId()))
+        mockMvc.perform(get("/api/comments/" + comment.getId()))
                 .andExpect(status().isUnauthorized());
     }
 
