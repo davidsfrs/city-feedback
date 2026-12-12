@@ -9,6 +9,7 @@ import com.cityfeedback.backend.feedbackmanagement.domain.FeedbackRepository;
 import com.cityfeedback.backend.feedbackmanagement.infrastructure.persistence.InMemoryCommentRepository;
 import com.cityfeedback.backend.feedbackmanagement.infrastructure.persistence.InMemoryFeedbackRepository;
 import com.cityfeedback.backend.usermanagement.domain.UserRole;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.access.AccessDeniedException;
@@ -52,11 +53,12 @@ class CommentServiceTest {
     // -------------------------------------------------------------------------
 
     @Test
-    void shouldCreateCommentAsAuthenticatedAuthor() {
+    void shouldCreateCommentAsAuthenticatedCitizenOnOwnFeedback() {
         Comment comment = commentService.createCommentAsAuthor(
                 feedbackId,
                 authorId,
                 authorId,
+                UserRole.CITIZEN,
                 "This is a test comment"
         );
 
@@ -69,6 +71,59 @@ class CommentServiceTest {
     }
 
     @Test
+    void shouldCreateCommentAsStaffOnAnotherUsersFeedback() {
+        UUID anotherFeedbackId = createAndSaveFeedback(otherUserId);
+
+        Comment comment = commentService.createCommentAsAuthor(
+                anotherFeedbackId,
+                authorId,
+                authorId,
+                UserRole.STAFF,
+                "Staff comment"
+        );
+
+        assertEquals(anotherFeedbackId, comment.getFeedbackId());
+        assertEquals(authorId, comment.getAuthorId());
+        assertEquals("Staff comment", comment.getContent());
+    }
+
+    @Test
+    void shouldCreateCommentAsAdminOnAnotherUsersFeedback() {
+        UUID anotherFeedbackId = createAndSaveFeedback(otherUserId);
+
+        Comment comment = commentService.createCommentAsAuthor(
+                anotherFeedbackId,
+                authorId,
+                authorId,
+                UserRole.ADMIN,
+                "Admin comment"
+        );
+
+        assertEquals(anotherFeedbackId, comment.getFeedbackId());
+        assertEquals(authorId, comment.getAuthorId());
+    }
+
+    @Test
+    void shouldRejectCitizenCreatingCommentOnAnotherUsersFeedback() {
+        UUID anotherFeedbackId = createAndSaveFeedback(otherUserId);
+
+        assertThrows(
+                AccessDeniedException.class,
+                () -> commentService.createCommentAsAuthor(
+                        anotherFeedbackId,
+                        authorId,
+                        authorId,
+                        UserRole.CITIZEN,
+                        "Unauthorized comment"
+                )
+        );
+
+        assertTrue(
+                commentRepository.findByFeedbackId(anotherFeedbackId).isEmpty()
+        );
+    }
+
+    @Test
     void shouldThrowFeedbackNotFoundWhenCreatingCommentForUnknownFeedback() {
         UUID unknownFeedbackId = UUID.randomUUID();
 
@@ -78,6 +133,7 @@ class CommentServiceTest {
                         unknownFeedbackId,
                         authorId,
                         authorId,
+                        UserRole.CITIZEN,
                         "Test comment"
                 )
         );
@@ -91,6 +147,7 @@ class CommentServiceTest {
                         feedbackId,
                         otherUserId,
                         authorId,
+                        UserRole.CITIZEN,
                         "Test comment"
                 )
         );
@@ -104,6 +161,7 @@ class CommentServiceTest {
                         feedbackId,
                         authorId,
                         null,
+                        UserRole.CITIZEN,
                         "Test comment"
                 )
         );
@@ -117,6 +175,21 @@ class CommentServiceTest {
                         feedbackId,
                         null,
                         authorId,
+                        UserRole.CITIZEN,
+                        "Test comment"
+                )
+        );
+    }
+
+    @Test
+    void shouldRejectCreatingCommentWhenUserRoleIsNull() {
+        assertThrows(
+                AccessDeniedException.class,
+                () -> commentService.createCommentAsAuthor(
+                        feedbackId,
+                        authorId,
+                        authorId,
+                        null,
                         "Test comment"
                 )
         );
@@ -132,6 +205,7 @@ class CommentServiceTest {
                 feedbackId,
                 authorId,
                 authorId,
+                UserRole.CITIZEN,
                 "My comment"
         );
 

@@ -27,22 +27,50 @@ public class CommentService {
         this.feedbackRepository = feedbackRepository;
     }
 
+
     public Comment createCommentAsAuthor(
             UUID feedbackId,
             UUID authorId,
             UUID authenticatedUserId,
+            UserRole requestingUserRole,
             String content
     ) {
         if (authenticatedUserId == null
                 || authorId == null
-                || !authenticatedUserId.equals(authorId)) {
+                || !authenticatedUserId.equals(authorId)
+                || requestingUserRole == null) {
             throw new AccessDeniedException(
                     "You are not allowed to post comments as another author"
             );
         }
 
-        return createComment(feedbackId, authorId, content);
+        if (feedbackId == null) {
+            throw new IllegalArgumentException("Feedback ID must not be null");
+        }
+
+        Feedback feedback = feedbackRepository.findById(feedbackId)
+                .orElseThrow(() -> new FeedbackNotFoundException(feedbackId));
+
+        boolean isStaffOrAdmin =
+                requestingUserRole == UserRole.STAFF
+                        || requestingUserRole == UserRole.ADMIN;
+
+        boolean isCitizenOwner =
+                requestingUserRole == UserRole.CITIZEN
+                        && feedback.getCitizenId().equals(authenticatedUserId);
+
+        if (!isStaffOrAdmin && !isCitizenOwner) {
+            throw new AccessDeniedException(
+                    "You are not allowed to comment on this feedback"
+            );
+        }
+
+        Comment comment = new Comment(feedbackId, authorId, content);
+        commentRepository.save(comment);
+
+        return comment;
     }
+
 
     private Comment createComment(
             UUID feedbackId,
