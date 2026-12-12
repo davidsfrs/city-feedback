@@ -1,103 +1,338 @@
 package com.cityfeedback.backend.feedbackmanagement.application;
 
+import com.cityfeedback.backend.feedbackmanagement.application.exception.CommentNotFoundException;
 import com.cityfeedback.backend.feedbackmanagement.application.exception.FeedbackNotFoundException;
 import com.cityfeedback.backend.feedbackmanagement.domain.Comment;
 import com.cityfeedback.backend.feedbackmanagement.domain.CommentRepository;
 import com.cityfeedback.backend.feedbackmanagement.domain.Feedback;
 import com.cityfeedback.backend.feedbackmanagement.domain.FeedbackRepository;
-import com.cityfeedback.backend.feedbackmanagement.infrastructure.persistence.InMemoryCommentRepository;
+import com.cityfeedback.backend.feedbackmanagement.infrastructure.persistence.InMemoryFeedbackRepository;
+import com.cityfeedback.backend.usermanagement.domain.UserRole;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.access.AccessDeniedException;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 class CommentServiceTest {
 
-    private CommentRepository commentRepository;
-    private StubFeedbackRepository feedbackRepository;
     private CommentService commentService;
+    private InMemoryCommentRepository commentRepository;
+    private InMemoryFeedbackRepository feedbackRepository;
+
+    private UUID feedbackId;
+    private UUID authorId;
+    private UUID otherUserId;
 
     @BeforeEach
     void setUp() {
         commentRepository = new InMemoryCommentRepository();
-        feedbackRepository = new StubFeedbackRepository();
-        commentService = new CommentService(commentRepository, feedbackRepository);
+        feedbackRepository = new InMemoryFeedbackRepository();
+
+        commentService = new CommentService(
+                commentRepository,
+                feedbackRepository
+        );
+
+        authorId = UUID.randomUUID();
+        otherUserId = UUID.randomUUID();
+
+        Feedback feedback = createFeedback();
+
+        feedbackId = feedback.getId();
+
+        feedbackRepository.save(feedback);
     }
 
+    // --------------------------------------------------
+    // Comment creation
+    // --------------------------------------------------
+
     @Test
-    void shouldCreateCommentForExistingFeedbackAndRetrieveByFeedbackId() {
-        UUID citizenId = UUID.randomUUID();
-        UUID categoryId = UUID.randomUUID();
-        UUID authorId = UUID.randomUUID();
-        Feedback feedback = new Feedback("Straßenlaterne defekt", "Lampe flackert nachts", citizenId, categoryId);
-        feedbackRepository.save(feedback);
+    void shouldCreateCommentForExistingFeedback() {
+        Comment comment = commentService.createCommentAsAuthor(
+                feedbackId,
+                authorId,
+                authorId,
+                "This is a test comment"
+        );
 
-        Comment created = commentService.createComment(feedback.getId(), authorId, "Wird geprüft.");
+        assertNotNull(comment);
+        assertEquals(feedbackId, comment.getFeedbackId());
+        assertEquals(authorId, comment.getAuthorId());
+        assertEquals("This is a test comment", comment.getContent());
 
-        assertNotNull(created.getId());
-        assertEquals(feedback.getId(), created.getFeedbackId());
-        assertEquals(authorId, created.getAuthorId());
-        assertEquals("Wird geprüft.", created.getContent());
+        List<Comment> comments =
+                commentService.getCommentsByFeedbackId(feedbackId);
 
-        List<Comment> comments = commentService.getCommentsByFeedbackId(feedback.getId());
         assertEquals(1, comments.size());
-        assertEquals(created.getId(), comments.get(0).getId());
+        assertEquals(comment, comments.get(0));
     }
 
     @Test
     void shouldRejectCommentWhenFeedbackDoesNotExist() {
-        UUID nonExistentFeedbackId = UUID.randomUUID();
-        UUID authorId = UUID.randomUUID();
+        UUID unknownFeedbackId = UUID.randomUUID();
 
         assertThrows(
                 FeedbackNotFoundException.class,
-                () -> commentService.createComment(nonExistentFeedbackId, authorId, "Kommentar ohne Feedback")
+                () -> commentService.createCommentAsAuthor(
+                        unknownFeedbackId,
+                        authorId,
+                        authorId,
+                        "This is a test comment"
+                )
+        );
+
+        assertTrue(
+                commentRepository.findByFeedbackId(unknownFeedbackId).isEmpty()
         );
     }
 
     @Test
-    void shouldRejectWhenAuthorDoesNotMatchAuthenticatedUser() {
-        UUID citizenId = UUID.randomUUID();
-        UUID categoryId = UUID.randomUUID();
-        UUID actualAuthorId = UUID.randomUUID();
-        UUID otherUserId = UUID.randomUUID();
-        Feedback feedback = new Feedback("Schlagloch", "Tiefer Riss auf der Fahrbahn", citizenId, categoryId);
-        feedbackRepository.save(feedback);
-
+    void shouldRejectCommentWhenAuthorDoesNotMatchAuthenticatedUser() {
         assertThrows(
                 AccessDeniedException.class,
-                () -> commentService.createCommentAsAuthor(feedback.getId(), actualAuthorId, otherUserId, "Unbefugt")
+                () -> commentService.createCommentAsAuthor(
+                        feedbackId,
+                        authorId,
+                        otherUserId,
+                        "This is a test comment"
+                )
+        );
+
+        assertTrue(commentRepository.findByFeedbackId(feedbackId).isEmpty());
+    }
+
+    @Test
+    void shouldRejectCommentWhenAuthenticatedUserIsNull() {
+        assertThrows(
+                AccessDeniedException.class,
+                () -> commentService.createCommentAsAuthor(
+                        feedbackId,
+                        authorId,
+                        null,
+                        "This is a test comment"
+                )
         );
     }
 
-    private static class StubFeedbackRepository implements FeedbackRepository {
-        private final ConcurrentHashMap<UUID, Feedback> store = new ConcurrentHashMap<>();
+    @Test
+    void shouldRejectCommentWhenAuthorIdIsNull() {
+        assertThrows(
+                AccessDeniedException.class,
+                () -> commentService.createCommentAsAuthor(
+                        feedbackId,
+                        null,
+                        authorId,
+                        "This is a test comment"
+                )
+        );
+    }
+
+    // --------------------------------------------------
+    // Comment retrieval by feedback
+    // --------------------------------------------------
+
+    @Test
+    void shouldRetrieveCommentsByFeedbackId() {
+        commentService.createCommentAsAuthor(
+                feedbackId,
+                authorId,
+                authorId,
+                "First comment"
+        );
+
+        commentService.createCommentAsAuthor(
+                feedbackId,
+                otherUserId,
+                otherUserId,
+                "Second comment"
+        );
+
+        List<Comment> comments =
+                commentService.getCommentsByFeedbackId(feedbackId);
+
+        assertEquals(2, comments.size());
+    }
+
+    @Test
+    void shouldRejectRetrievalWhenFeedbackDoesNotExist() {
+        UUID unknownFeedbackId = UUID.randomUUID();
+
+        assertThrows(
+                FeedbackNotFoundException.class,
+                () -> commentService.getCommentsByFeedbackId(unknownFeedbackId)
+        );
+    }
+
+    // --------------------------------------------------
+    // Comment retrieval by ID: Citizen
+    // --------------------------------------------------
+
+    @Test
+    void shouldAllowCitizenToRetrieveOwnComment() {
+        Comment comment = createComment();
+
+        Comment retrievedComment = commentService.getCommentById(
+                comment.getId(),
+                authorId,
+                UserRole.CITIZEN
+        );
+
+        assertEquals(comment, retrievedComment);
+    }
+
+    @Test
+    void shouldRejectCitizenAccessToAnotherUsersComment() {
+        Comment comment = createComment();
+
+        assertThrows(
+                AccessDeniedException.class,
+                () -> commentService.getCommentById(
+                        comment.getId(),
+                        otherUserId,
+                        UserRole.CITIZEN
+                )
+        );
+    }
+
+    // --------------------------------------------------
+    // Comment retrieval by ID: Staff and Admin
+    // --------------------------------------------------
+
+    @Test
+    void shouldAllowStaffToRetrieveAnotherUsersComment() {
+        Comment comment = createComment();
+
+        Comment retrievedComment = commentService.getCommentById(
+                comment.getId(),
+                otherUserId,
+                UserRole.STAFF
+        );
+
+        assertEquals(comment, retrievedComment);
+    }
+
+    @Test
+    void shouldAllowAdminToRetrieveAnotherUsersComment() {
+        Comment comment = createComment();
+
+        Comment retrievedComment = commentService.getCommentById(
+                comment.getId(),
+                otherUserId,
+                UserRole.ADMIN
+        );
+
+        assertEquals(comment, retrievedComment);
+    }
+
+    // --------------------------------------------------
+    // Authentication and validation
+    // --------------------------------------------------
+
+    @Test
+    void shouldRejectAccessWhenRequestingUserIsNull() {
+        Comment comment = createComment();
+
+        assertThrows(
+                AccessDeniedException.class,
+                () -> commentService.getCommentById(
+                        comment.getId(),
+                        null,
+                        UserRole.STAFF
+                )
+        );
+    }
+
+    @Test
+    void shouldRejectAccessWhenUserRoleIsNull() {
+        Comment comment = createComment();
+
+        assertThrows(
+                AccessDeniedException.class,
+                () -> commentService.getCommentById(
+                        comment.getId(),
+                        authorId,
+                        null
+                )
+        );
+    }
+
+    @Test
+    void shouldThrowIllegalArgumentExceptionWhenCommentIdIsNull() {
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> commentService.getCommentById(
+                        null,
+                        authorId,
+                        UserRole.CITIZEN
+                )
+        );
+    }
+
+    @Test
+    void shouldThrowCommentNotFoundExceptionWhenCommentDoesNotExist() {
+        UUID unknownCommentId = UUID.randomUUID();
+
+        assertThrows(
+                CommentNotFoundException.class,
+                () -> commentService.getCommentById(
+                        unknownCommentId,
+                        authorId,
+                        UserRole.CITIZEN
+                )
+        );
+    }
+
+    // --------------------------------------------------
+    // Test helpers
+    // --------------------------------------------------
+
+    private Comment createComment() {
+        return commentService.createCommentAsAuthor(
+                feedbackId,
+                authorId,
+                authorId,
+                "This is a test comment"
+        );
+    }
+
+    private Feedback createFeedback() {
+        return new Feedback(
+                "Test feedback",
+                "Test description",
+                authorId,
+                UUID.randomUUID()
+        );
+    }
+
+    private static class InMemoryCommentRepository
+            implements CommentRepository {
+
+        private final Map<UUID, Comment> comments = new HashMap<>();
 
         @Override
-        public void save(Feedback feedback) {
-            store.put(feedback.getId(), feedback);
+        public void save(Comment comment) {
+            comments.put(comment.getId(), comment);
         }
 
         @Override
-        public Optional<Feedback> findById(UUID id) {
-            return Optional.ofNullable(store.get(id));
+        public Optional<Comment> findById(UUID id) {
+            return Optional.ofNullable(comments.get(id));
         }
 
         @Override
-        public List<Feedback> findAll() {
-            return List.copyOf(store.values());
-        }
-
-        @Override
-        public List<Feedback> findByCitizenId(UUID citizenId) {
-            return store.values().stream()
-                    .filter(f -> citizenId.equals(f.getCitizenId()))
+        public List<Comment> findByFeedbackId(UUID feedbackId) {
+            return comments.values().stream()
+                    .filter(comment ->
+                            comment.getFeedbackId().equals(feedbackId))
                     .toList();
         }
     }

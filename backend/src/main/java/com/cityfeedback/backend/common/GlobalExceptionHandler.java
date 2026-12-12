@@ -1,9 +1,6 @@
 package com.cityfeedback.backend.common;
 
-import com.cityfeedback.backend.feedbackmanagement.application.exception.CategoryNotFoundException;
-import com.cityfeedback.backend.feedbackmanagement.application.exception.DuplicateCategoryNameException;
-import com.cityfeedback.backend.feedbackmanagement.application.exception.FeedbackNotFoundException;
-import com.cityfeedback.backend.feedbackmanagement.application.exception.InactiveCategoryException;
+import com.cityfeedback.backend.feedbackmanagement.application.exception.*;
 import com.cityfeedback.backend.feedbackmanagement.domain.exception.InvalidFeedbackStatusTransitionException;
 import com.cityfeedback.backend.usermanagement.application.exception.EmailAlreadyRegisteredException;
 import com.cityfeedback.backend.usermanagement.application.exception.InvalidCredentialsException;
@@ -78,6 +75,15 @@ public class GlobalExceptionHandler {
             DuplicateCategoryNameException exception) {
         return ResponseEntity
                 .status(HttpStatus.CONFLICT)
+                .body(new ErrorResponse(exception.getMessage()));
+    }
+
+    @ExceptionHandler(CommentNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleCommentNotFound(
+            CommentNotFoundException exception
+    ) {
+        return ResponseEntity
+                .status(HttpStatus.NOT_FOUND)
                 .body(new ErrorResponse(exception.getMessage()));
     }
 }
