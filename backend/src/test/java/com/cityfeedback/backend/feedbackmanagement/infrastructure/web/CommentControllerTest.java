@@ -78,6 +78,14 @@ class CommentControllerTest {
         return loginUser(registration.email());
     }
 
+    private AuthResponse registerAdmin() throws Exception {
+        AuthResponse registration = registerUser("admin");
+
+        userService.changeUserRole(registration.userId(), UserRole.ADMIN);
+
+        return loginUser(registration.email());
+    }
+
     private AuthResponse registerUser(String prefix) throws Exception {
         String email = prefix + "-" + UUID.randomUUID() + "@example.com";
 
@@ -244,6 +252,66 @@ class CommentControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(createCommentRequestBody("Test comment")))
                 .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void shouldCreateCommentAsAdmin() throws Exception {
+        AuthResponse citizen = registerCitizen();
+        AuthResponse admin = registerAdmin();
+
+        Feedback feedback = createFeedback(citizen);
+
+        mockMvc.perform(post(
+                        "/api/feedbacks/" + feedback.getId() + "/comments")
+                        .header(HttpHeaders.AUTHORIZATION,
+                                authorizationHeader(admin))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(createCommentRequestBody("Admin comment")))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.authorId")
+                        .value(admin.userId().toString()))
+                .andExpect(jsonPath("$.content").value("Admin comment"));
+
+        assertEquals(
+                1,
+                commentRepository.findByFeedbackId(feedback.getId()).size()
+        );
+    }
+
+    @Test
+    void shouldReturnCommentsAsAdmin() throws Exception {
+        AuthResponse citizen = registerCitizen();
+        AuthResponse admin = registerAdmin();
+
+        Feedback feedback = createFeedback(citizen);
+        createComment(feedback, citizen);
+
+        mockMvc.perform(get(
+                        "/api/feedbacks/" + feedback.getId() + "/comments")
+                        .header(HttpHeaders.AUTHORIZATION,
+                                authorizationHeader(admin)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].content")
+                        .value("Existing test comment"));
+    }
+
+    @Test
+    void shouldAllowAdminToAccessComment() throws Exception {
+        AuthResponse citizen = registerCitizen();
+        AuthResponse admin = registerAdmin();
+
+        Feedback feedback = createFeedback(citizen);
+        Comment comment = createComment(feedback, citizen);
+
+        mockMvc.perform(get("/api/comments/" + comment.getId())
+                        .header(HttpHeaders.AUTHORIZATION,
+                                authorizationHeader(admin)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id")
+                        .value(comment.getId().toString()))
+                .andExpect(jsonPath("$.content")
+                        .value("Existing test comment"));
     }
 
     // --------------------------------------------------

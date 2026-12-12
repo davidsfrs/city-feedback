@@ -59,7 +59,7 @@ public class CommentController {
                 feedbackId,
                 userDetails.getUserId(),
                 userDetails.getUserId(),
-                getUserRole(userDetails),
+                userDetails.getUserRole(),
                 request.content()
         );
 
@@ -85,7 +85,7 @@ public class CommentController {
         return commentService.getCommentsByFeedbackId(
                         feedbackId,
                         userDetails.getUserId(),
-                        getUserRole(userDetails)
+                        userDetails.getUserRole()
                 )
                 .stream()
                 .map(CommentResponse::from)
@@ -111,22 +111,9 @@ public class CommentController {
         Comment comment = commentService.getCommentById(
                 commentId,
                 userDetails.getUserId(),
-                getUserRole(userDetails)
+                userDetails.getUserRole()
         );
 
         return CommentResponse.from(comment);
-    }
-
-    private com.cityfeedback.backend.usermanagement.domain.UserRole getUserRole(
-            CustomUserDetails userDetails
-    ) {
-        return com.cityfeedback.backend.usermanagement.domain.UserRole.valueOf(
-                userDetails.getAuthorities()
-                        .stream()
-                        .findFirst()
-                        .orElseThrow()
-                        .getAuthority()
-                        .replace("ROLE_", "")
-        );
     }
 }
