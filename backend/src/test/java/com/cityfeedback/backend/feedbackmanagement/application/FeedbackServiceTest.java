@@ -1,19 +1,20 @@
 package com.cityfeedback.backend.feedbackmanagement.application;
 
 import com.cityfeedback.backend.common.application.ports.DomainEventPublisher;
+import com.cityfeedback.backend.feedbackmanagement.application.commands.SubmitFeedbackCommand;
 import com.cityfeedback.backend.feedbackmanagement.application.exceptions.CategoryNotFoundException;
 import com.cityfeedback.backend.feedbackmanagement.application.exceptions.FeedbackNotFoundException;
-import com.cityfeedback.backend.feedbackmanagement.domain.exceptions.InactiveCategoryException;
 import com.cityfeedback.backend.feedbackmanagement.application.services.FeedbackService;
 import com.cityfeedback.backend.feedbackmanagement.domain.events.FeedbackStatusChangedEvent;
 import com.cityfeedback.backend.feedbackmanagement.domain.events.FeedbackSubmittedEvent;
+import com.cityfeedback.backend.feedbackmanagement.domain.exceptions.InactiveCategoryException;
 import com.cityfeedback.backend.feedbackmanagement.domain.exceptions.InvalidFeedbackStatusTransitionException;
 import com.cityfeedback.backend.feedbackmanagement.domain.model.Feedback;
 import com.cityfeedback.backend.feedbackmanagement.domain.model.FeedbackCategory;
 import com.cityfeedback.backend.feedbackmanagement.domain.model.FeedbackStatus;
 import com.cityfeedback.backend.feedbackmanagement.domain.repositories.FeedbackRepository;
-import com.cityfeedback.backend.feedbackmanagement.infrastructure.persistence.InMemoryFeedbackRepository;
 import com.cityfeedback.backend.feedbackmanagement.infrastructure.persistence.InMemoryFeedbackCategoryRepository;
+import com.cityfeedback.backend.feedbackmanagement.infrastructure.persistence.InMemoryFeedbackRepository;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -46,35 +47,59 @@ class FeedbackServiceTest {
     }
 
     @Test
-    void shouldSubmitFeedbackWhenCategoryExistsAndIsActive() {
-        // Arrange
+    void shouldSubmitFeedbackUsingCommand() {
         UUID citizenId = UUID.randomUUID();
 
         FeedbackCategory category = new FeedbackCategory(
                 "Straßen",
                 "Probleme mit Straßen und Gehwegen"
         );
-
         categoryRepository.save(category);
 
-        // Act
-        Feedback result = feedbackService.submitFeedback(
+        SubmitFeedbackCommand command = new SubmitFeedbackCommand(
                 "Schlagloch",
                 "Großes Schlagloch auf der Hauptstraße",
                 citizenId,
                 category.getCategoryId()
         );
 
-        // Assert
+        Feedback result = feedbackService.submitFeedback(command);
+
         assertNotNull(result);
         assertEquals("Schlagloch", result.getTitle());
         assertEquals(citizenId, result.getCitizenId());
         assertEquals(category.getCategoryId(), result.getCategoryId());
         assertEquals(FeedbackStatus.SUBMITTED, result.getStatus());
 
-        assertTrue(
-                feedbackRepository.findById(result.getId()).isPresent()
+        assertTrue(feedbackRepository.findById(result.getId()).isPresent());
+    }
+
+    @Test
+    void shouldSubmitFeedbackWhenCategoryExistsAndIsActive() {
+        UUID citizenId = UUID.randomUUID();
+
+        FeedbackCategory category = new FeedbackCategory(
+                "Straßen",
+                "Probleme mit Straßen und Gehwegen"
         );
+        categoryRepository.save(category);
+
+        SubmitFeedbackCommand command = new SubmitFeedbackCommand(
+                "Schlagloch",
+                "Großes Schlagloch auf der Hauptstraße",
+                citizenId,
+                category.getCategoryId()
+        );
+
+        Feedback result = feedbackService.submitFeedback(command);
+
+        assertNotNull(result);
+        assertEquals("Schlagloch", result.getTitle());
+        assertEquals(citizenId, result.getCitizenId());
+        assertEquals(category.getCategoryId(), result.getCategoryId());
+        assertEquals(FeedbackStatus.SUBMITTED, result.getStatus());
+
+        assertTrue(feedbackRepository.findById(result.getId()).isPresent());
     }
 
     @Test
@@ -82,13 +107,15 @@ class FeedbackServiceTest {
         UUID citizenId = UUID.randomUUID();
         UUID categoryId = UUID.randomUUID();
 
+        SubmitFeedbackCommand command = new SubmitFeedbackCommand(
+                "Schlagloch",
+                "Großes Schlagloch auf der Hauptstraße",
+                citizenId,
+                categoryId
+        );
+
         assertThrows(CategoryNotFoundException.class, () ->
-                feedbackService.submitFeedback(
-                        "Schlagloch",
-                        "Großes Schlagloch auf der Hauptstraße",
-                        citizenId,
-                        categoryId
-                )
+                feedbackService.submitFeedback(command)
         );
     }
 
@@ -103,13 +130,15 @@ class FeedbackServiceTest {
         category.deactivate();
         categoryRepository.save(category);
 
+        SubmitFeedbackCommand command = new SubmitFeedbackCommand(
+                "Schlagloch",
+                "Großes Schlagloch auf der Hauptstraße",
+                citizenId,
+                category.getCategoryId()
+        );
+
         assertThrows(InactiveCategoryException.class, () ->
-                feedbackService.submitFeedback(
-                        "Schlagloch",
-                        "Großes Schlagloch auf der Hauptstraße",
-                        citizenId,
-                        category.getCategoryId()
-                )
+                feedbackService.submitFeedback(command)
         );
     }
 
@@ -134,13 +163,18 @@ class FeedbackServiceTest {
         categoryRepository.save(category);
 
         Feedback savedFeedback = feedbackService.submitFeedback(
-                "Schlagloch",
-                "Großes Schlagloch auf der Hauptstraße",
-                citizenId,
-                category.getCategoryId()
+                new SubmitFeedbackCommand(
+                        "Schlagloch",
+                        "Großes Schlagloch auf der Hauptstraße",
+                        citizenId,
+                        category.getCategoryId()
+                )
         );
 
-        Feedback result = feedbackService.getFeedbackById(savedFeedback.getId(), citizenId);
+        Feedback result = feedbackService.getFeedbackById(
+                savedFeedback.getId(),
+                citizenId
+        );
 
         assertEquals(savedFeedback, result);
     }
@@ -157,24 +191,30 @@ class FeedbackServiceTest {
         categoryRepository.save(category);
 
         feedbackService.submitFeedback(
-                "Schlagloch",
-                "Schlagloch auf der Hauptstraße",
-                citizenId,
-                category.getCategoryId()
+                new SubmitFeedbackCommand(
+                        "Schlagloch",
+                        "Schlagloch auf der Hauptstraße",
+                        citizenId,
+                        category.getCategoryId()
+                )
         );
 
         feedbackService.submitFeedback(
-                "Defekte Laterne",
-                "Laterne leuchtet nicht",
-                citizenId,
-                category.getCategoryId()
+                new SubmitFeedbackCommand(
+                        "Defekte Laterne",
+                        "Laterne leuchtet nicht",
+                        citizenId,
+                        category.getCategoryId()
+                )
         );
 
         feedbackService.submitFeedback(
-                "Müll",
-                "Müll neben dem Gehweg",
-                anotherCitizenId,
-                category.getCategoryId()
+                new SubmitFeedbackCommand(
+                        "Müll",
+                        "Müll neben dem Gehweg",
+                        anotherCitizenId,
+                        category.getCategoryId()
+                )
         );
 
         var result = feedbackService.getFeedbacksByCitizen(citizenId);
@@ -195,17 +235,21 @@ class FeedbackServiceTest {
         categoryRepository.save(category);
 
         feedbackService.submitFeedback(
-                "Schlagloch",
-                "Schlagloch auf der Hauptstraße",
-                citizenId,
-                category.getCategoryId()
+                new SubmitFeedbackCommand(
+                        "Schlagloch",
+                        "Schlagloch auf der Hauptstraße",
+                        citizenId,
+                        category.getCategoryId()
+                )
         );
 
         feedbackService.submitFeedback(
-                "Defekte Laterne",
-                "Laterne leuchtet nicht",
-                citizenId,
-                category.getCategoryId()
+                new SubmitFeedbackCommand(
+                        "Defekte Laterne",
+                        "Laterne leuchtet nicht",
+                        citizenId,
+                        category.getCategoryId()
+                )
         );
 
         var result = feedbackService.getAllFeedbacks();
@@ -224,10 +268,12 @@ class FeedbackServiceTest {
         categoryRepository.save(category);
 
         Feedback feedback = feedbackService.submitFeedback(
-                "Schlagloch",
-                "Großes Schlagloch auf der Hauptstraße",
-                citizenId,
-                category.getCategoryId()
+                new SubmitFeedbackCommand(
+                        "Schlagloch",
+                        "Großes Schlagloch auf der Hauptstraße",
+                        citizenId,
+                        category.getCategoryId()
+                )
         );
 
         feedbackService.changeFeedbackStatus(
@@ -261,10 +307,12 @@ class FeedbackServiceTest {
         categoryRepository.save(category);
 
         Feedback feedback = feedbackService.submitFeedback(
-                "Schlagloch",
-                "Großes Schlagloch auf der Hauptstraße",
-                citizenId,
-                category.getCategoryId()
+                new SubmitFeedbackCommand(
+                        "Schlagloch",
+                        "Großes Schlagloch auf der Hauptstraße",
+                        citizenId,
+                        category.getCategoryId()
+                )
         );
 
         assertThrows(InvalidFeedbackStatusTransitionException.class, () ->
@@ -289,10 +337,12 @@ class FeedbackServiceTest {
         categoryRepository.save(category);
 
         Feedback feedback = feedbackService.submitFeedback(
-                "Schlagloch",
-                "Großes Schlagloch",
-                ownerId,
-                category.getCategoryId()
+                new SubmitFeedbackCommand(
+                        "Schlagloch",
+                        "Großes Schlagloch",
+                        ownerId,
+                        category.getCategoryId()
+                )
         );
 
         assertThrows(AccessDeniedException.class, () ->
@@ -314,10 +364,12 @@ class FeedbackServiceTest {
         categoryRepository.save(category);
 
         Feedback savedFeedback = feedbackService.submitFeedback(
-                "Schlagloch",
-                "Großes Schlagloch",
-                citizenId,
-                category.getCategoryId()
+                new SubmitFeedbackCommand(
+                        "Schlagloch",
+                        "Großes Schlagloch",
+                        citizenId,
+                        category.getCategoryId()
+                )
         );
 
         Feedback result = feedbackService.getFeedbackById(savedFeedback.getId());
@@ -345,10 +397,12 @@ class FeedbackServiceTest {
         categoryRepository.save(category);
 
         Feedback result = feedbackService.submitFeedback(
-                "Schlagloch",
-                "Großes Schlagloch auf der Hauptstraße",
-                citizenId,
-                category.getCategoryId()
+                new SubmitFeedbackCommand(
+                        "Schlagloch",
+                        "Großes Schlagloch auf der Hauptstraße",
+                        citizenId,
+                        category.getCategoryId()
+                )
         );
 
         assertTrue(feedbackRepository.findById(result.getId()).isPresent());
@@ -372,10 +426,12 @@ class FeedbackServiceTest {
         categoryRepository.save(category);
 
         Feedback feedback = feedbackService.submitFeedback(
-                "Schlagloch",
-                "Großes Schlagloch auf der Hauptstraße",
-                citizenId,
-                category.getCategoryId()
+                new SubmitFeedbackCommand(
+                        "Schlagloch",
+                        "Großes Schlagloch auf der Hauptstraße",
+                        citizenId,
+                        category.getCategoryId()
+                )
         );
 
         reset(domainEventPublisher);
@@ -402,7 +458,6 @@ class FeedbackServiceTest {
 
     @Test
     void shouldNotPublishEventWhenSavingFeedbackFails() {
-        // Arrange
         FeedbackRepository failingRepository = mock(FeedbackRepository.class);
 
         doThrow(new RuntimeException("Database error"))
@@ -419,16 +474,16 @@ class FeedbackServiceTest {
                 "Straßen",
                 "Probleme mit Straßen und Gehwegen"
         );
-
         categoryRepository.save(category);
 
-        // Act & Assert
         assertThrows(RuntimeException.class, () ->
                 service.submitFeedback(
-                        "Schlagloch",
-                        "Großes Schlagloch auf der Hauptstraße",
-                        UUID.randomUUID(),
-                        category.getCategoryId()
+                        new SubmitFeedbackCommand(
+                                "Schlagloch",
+                                "Großes Schlagloch auf der Hauptstraße",
+                                UUID.randomUUID(),
+                                category.getCategoryId()
+                        )
                 )
         );
 

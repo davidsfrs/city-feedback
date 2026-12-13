@@ -1,5 +1,6 @@
 package com.cityfeedback.backend.feedbackmanagement.presentation.controllers;
 
+import com.cityfeedback.backend.feedbackmanagement.application.commands.SubmitFeedbackCommand;
 import com.cityfeedback.backend.feedbackmanagement.application.services.FeedbackService;
 import com.cityfeedback.backend.feedbackmanagement.presentation.responses.FeedbackResponse;
 import com.cityfeedback.backend.feedbackmanagement.presentation.requests.SubmitFeedbackRequest;
@@ -58,10 +59,12 @@ public class FeedbackController {
             @AuthenticationPrincipal AuthenticatedUser userDetails
     ) {
         Feedback feedback = feedbackService.submitFeedback(
-                request.title(),
-                request.description(),
-                userDetails.getUserId(),
-                request.categoryId()
+                new SubmitFeedbackCommand(
+                        request.title(),
+                        request.description(),
+                        userDetails.getUserId(),
+                        request.categoryId()
+                )
         );
 
         return FeedbackResponse.from(feedback);

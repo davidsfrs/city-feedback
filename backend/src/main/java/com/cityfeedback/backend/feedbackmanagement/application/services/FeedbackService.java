@@ -1,6 +1,7 @@
 package com.cityfeedback.backend.feedbackmanagement.application.services;
 
 import com.cityfeedback.backend.common.application.ports.DomainEventPublisher;
+import com.cityfeedback.backend.feedbackmanagement.application.commands.SubmitFeedbackCommand;
 import com.cityfeedback.backend.feedbackmanagement.application.exceptions.CategoryNotFoundException;
 import com.cityfeedback.backend.feedbackmanagement.application.exceptions.FeedbackNotFoundException;
 import com.cityfeedback.backend.feedbackmanagement.domain.model.Feedback;
@@ -31,22 +32,17 @@ public class FeedbackService {
         this.domainEventPublisher = domainEventPublisher;
     }
 
-    public Feedback submitFeedback(
-            String title,
-            String description,
-            UUID citizenId,
-            UUID categoryId
-    ) {
-        FeedbackCategory category = categoryRepository.findById(categoryId)
-                .orElseThrow(() -> new CategoryNotFoundException(categoryId));
+    public Feedback submitFeedback(SubmitFeedbackCommand command) {
+        FeedbackCategory category = categoryRepository.findById(command.categoryId())
+                .orElseThrow(() -> new CategoryNotFoundException(command.categoryId()));
 
         category.validateUsableForNewFeedback();
 
         Feedback feedback = new Feedback(
-                title,
-                description,
-                citizenId,
-                categoryId
+                command.title(),
+                command.description(),
+                command.citizenId(),
+                command.categoryId()
         );
 
         feedbackRepository.save(feedback);
