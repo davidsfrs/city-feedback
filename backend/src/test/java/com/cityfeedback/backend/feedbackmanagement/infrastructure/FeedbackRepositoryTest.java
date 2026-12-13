@@ -1,8 +1,9 @@
-package com.cityfeedback.backend.feedbackmanagement.infrastructure.persistence;
+package com.cityfeedback.backend.feedbackmanagement.infrastructure;
 
 import com.cityfeedback.backend.feedbackmanagement.domain.model.Comment;
 import com.cityfeedback.backend.feedbackmanagement.domain.model.Feedback;
 import com.cityfeedback.backend.feedbackmanagement.domain.model.FeedbackStatus;
+import com.cityfeedback.backend.feedbackmanagement.infrastructure.persistence.InMemoryFeedbackRepository;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;

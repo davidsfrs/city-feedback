@@ -1,8 +1,9 @@
-package com.cityfeedback.backend.feedbackmanagement.infrastructure.persistence;
+package com.cityfeedback.backend.feedbackmanagement.infrastructure;
 
 import com.cityfeedback.backend.feedbackmanagement.domain.exceptions.DuplicateCategoryNameException;
 import com.cityfeedback.backend.feedbackmanagement.domain.model.FeedbackCategory;
 import com.cityfeedback.backend.feedbackmanagement.domain.repositories.FeedbackCategoryRepository;
+import com.cityfeedback.backend.feedbackmanagement.infrastructure.persistence.InMemoryFeedbackCategoryRepository;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
