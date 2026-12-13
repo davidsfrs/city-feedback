@@ -1,7 +1,7 @@
 
 package com.cityfeedback.backend.usermanagement.infrastructure.security;
 
-import com.cityfeedback.backend.usermanagement.domain.UserRole;
+import com.cityfeedback.backend.usermanagement.domain.model.UserRole;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;

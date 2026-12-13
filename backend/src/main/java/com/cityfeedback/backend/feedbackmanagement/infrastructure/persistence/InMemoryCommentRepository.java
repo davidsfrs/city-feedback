@@ -1,7 +1,7 @@
 package com.cityfeedback.backend.feedbackmanagement.infrastructure.persistence;
 
-import com.cityfeedback.backend.feedbackmanagement.domain.Comment;
-import com.cityfeedback.backend.feedbackmanagement.domain.CommentRepository;
+import com.cityfeedback.backend.feedbackmanagement.domain.model.Comment;
+import com.cityfeedback.backend.feedbackmanagement.domain.repositories.CommentRepository;
 import org.springframework.stereotype.Repository;
 
 import java.util.Comparator;

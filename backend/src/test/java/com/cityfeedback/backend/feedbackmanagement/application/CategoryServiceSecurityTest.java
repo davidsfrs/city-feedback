@@ -1,10 +1,11 @@
 package com.cityfeedback.backend.feedbackmanagement.application;
 
-import com.cityfeedback.backend.feedbackmanagement.domain.FeedbackCategory;
-import com.cityfeedback.backend.feedbackmanagement.domain.FeedbackCategoryRepository;
+import com.cityfeedback.backend.feedbackmanagement.application.services.CategoryService;
+import com.cityfeedback.backend.feedbackmanagement.domain.model.FeedbackCategory;
+import com.cityfeedback.backend.feedbackmanagement.domain.repositories.FeedbackCategoryRepository;
 import com.cityfeedback.backend.feedbackmanagement.infrastructure.persistence.InMemoryFeedbackCategoryRepository;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
-import com.cityfeedback.backend.usermanagement.domain.UserRole;
+import com.cityfeedback.backend.usermanagement.domain.model.UserRole;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;

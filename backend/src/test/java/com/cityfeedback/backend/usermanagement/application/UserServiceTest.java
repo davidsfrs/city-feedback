@@ -1,9 +1,14 @@
 package com.cityfeedback.backend.usermanagement.application;
 
-import com.cityfeedback.backend.usermanagement.application.exception.EmailAlreadyRegisteredException;
+import com.cityfeedback.backend.usermanagement.domain.exceptions.EmailAlreadyRegisteredException;
 import com.cityfeedback.backend.usermanagement.application.exception.InvalidCredentialsException;
-import com.cityfeedback.backend.usermanagement.application.exception.UserNotFoundException;
-import com.cityfeedback.backend.usermanagement.domain.*;
+import com.cityfeedback.backend.usermanagement.domain.exceptions.UserNotFoundException;
+import com.cityfeedback.backend.usermanagement.application.ports.PasswordHasher;
+import com.cityfeedback.backend.usermanagement.application.services.UserService;
+import com.cityfeedback.backend.usermanagement.domain.model.AccountStatus;
+import com.cityfeedback.backend.usermanagement.domain.model.User;
+import com.cityfeedback.backend.usermanagement.domain.model.UserRole;
+import com.cityfeedback.backend.usermanagement.domain.valueObjects.EmailAddress;
 import com.cityfeedback.backend.usermanagement.infrastructure.persistence.InMemoryUserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

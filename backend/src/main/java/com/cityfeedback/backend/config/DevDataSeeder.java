@@ -1,11 +1,11 @@
 package com.cityfeedback.backend.config;
 
-import com.cityfeedback.backend.feedbackmanagement.domain.FeedbackCategory;
-import com.cityfeedback.backend.feedbackmanagement.domain.FeedbackCategoryRepository;
-import com.cityfeedback.backend.usermanagement.application.UserService;
-import com.cityfeedback.backend.usermanagement.application.exception.UserNotFoundException;
-import com.cityfeedback.backend.usermanagement.domain.User;
-import com.cityfeedback.backend.usermanagement.domain.UserRole;
+import com.cityfeedback.backend.feedbackmanagement.domain.model.FeedbackCategory;
+import com.cityfeedback.backend.feedbackmanagement.domain.repositories.FeedbackCategoryRepository;
+import com.cityfeedback.backend.usermanagement.application.services.UserService;
+import com.cityfeedback.backend.usermanagement.domain.exceptions.UserNotFoundException;
+import com.cityfeedback.backend.usermanagement.domain.model.User;
+import com.cityfeedback.backend.usermanagement.domain.model.UserRole;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;

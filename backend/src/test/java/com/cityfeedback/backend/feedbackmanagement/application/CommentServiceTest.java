@@ -1,14 +1,15 @@
 package com.cityfeedback.backend.feedbackmanagement.application;
 
-import com.cityfeedback.backend.feedbackmanagement.application.exception.CommentNotFoundException;
-import com.cityfeedback.backend.feedbackmanagement.application.exception.FeedbackNotFoundException;
-import com.cityfeedback.backend.feedbackmanagement.domain.Comment;
-import com.cityfeedback.backend.feedbackmanagement.domain.CommentRepository;
-import com.cityfeedback.backend.feedbackmanagement.domain.Feedback;
-import com.cityfeedback.backend.feedbackmanagement.domain.FeedbackRepository;
+import com.cityfeedback.backend.feedbackmanagement.application.exceptions.CommentNotFoundException;
+import com.cityfeedback.backend.feedbackmanagement.application.exceptions.FeedbackNotFoundException;
+import com.cityfeedback.backend.feedbackmanagement.application.services.CommentService;
+import com.cityfeedback.backend.feedbackmanagement.domain.model.Comment;
+import com.cityfeedback.backend.feedbackmanagement.domain.repositories.CommentRepository;
+import com.cityfeedback.backend.feedbackmanagement.domain.model.Feedback;
+import com.cityfeedback.backend.feedbackmanagement.domain.repositories.FeedbackRepository;
 import com.cityfeedback.backend.feedbackmanagement.infrastructure.persistence.InMemoryCommentRepository;
 import com.cityfeedback.backend.feedbackmanagement.infrastructure.persistence.InMemoryFeedbackRepository;
-import com.cityfeedback.backend.usermanagement.domain.UserRole;
+import com.cityfeedback.backend.usermanagement.domain.model.UserRole;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

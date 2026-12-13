@@ -1,5 +1,6 @@
 package com.cityfeedback.backend.feedbackmanagement.domain;
 
+import com.cityfeedback.backend.feedbackmanagement.domain.model.Comment;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDateTime;

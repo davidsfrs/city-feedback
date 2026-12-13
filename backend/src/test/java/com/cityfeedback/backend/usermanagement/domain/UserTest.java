@@ -1,5 +1,9 @@
 package com.cityfeedback.backend.usermanagement.domain;
 
+import com.cityfeedback.backend.usermanagement.domain.model.AccountStatus;
+import com.cityfeedback.backend.usermanagement.domain.model.User;
+import com.cityfeedback.backend.usermanagement.domain.model.UserRole;
+import com.cityfeedback.backend.usermanagement.domain.valueObjects.EmailAddress;
 import org.junit.jupiter.api.Test;
 
 import java.util.UUID;

@@ -1,6 +1,6 @@
 package com.cityfeedback.backend.usermanagement.infrastructure.security;
 
-import com.cityfeedback.backend.usermanagement.domain.UserRole;
+import com.cityfeedback.backend.usermanagement.domain.model.UserRole;
 
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.GrantedAuthority;

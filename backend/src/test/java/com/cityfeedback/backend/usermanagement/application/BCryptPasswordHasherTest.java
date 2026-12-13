@@ -1,5 +1,6 @@
 package com.cityfeedback.backend.usermanagement.application;
 
+import com.cityfeedback.backend.usermanagement.infrastructure.security.BCryptPasswordHasher;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;

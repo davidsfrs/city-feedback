@@ -1,7 +1,6 @@
 package com.cityfeedback.backend.usermanagement.infrastructure.security;
 
-import com.cityfeedback.backend.usermanagement.application.BCryptPasswordHasher;
-import com.cityfeedback.backend.usermanagement.application.PasswordHasher;
+import com.cityfeedback.backend.usermanagement.application.ports.PasswordHasher;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 

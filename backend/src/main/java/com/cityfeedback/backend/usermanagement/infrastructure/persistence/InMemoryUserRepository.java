@@ -1,8 +1,8 @@
 package com.cityfeedback.backend.usermanagement.infrastructure.persistence;
 
-import com.cityfeedback.backend.usermanagement.domain.EmailAddress;
-import com.cityfeedback.backend.usermanagement.domain.User;
-import com.cityfeedback.backend.usermanagement.domain.UserRepository;
+import com.cityfeedback.backend.usermanagement.domain.valueObjects.EmailAddress;
+import com.cityfeedback.backend.usermanagement.domain.model.User;
+import com.cityfeedback.backend.usermanagement.domain.repositories.UserRepository;
 import org.springframework.stereotype.Repository;
 import java.util.HashMap;
 import java.util.Map;
