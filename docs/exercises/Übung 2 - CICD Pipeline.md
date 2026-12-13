@@ -1,4 +1,4 @@
-# CI/CD Pipeline – CityFeedback
+# Übung 2 - CI/CD Pipeline 
 
 ## Inhaltsverzeichnis
 
