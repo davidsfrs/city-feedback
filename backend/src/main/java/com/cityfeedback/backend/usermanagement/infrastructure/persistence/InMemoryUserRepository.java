@@ -1,5 +1,6 @@
 package com.cityfeedback.backend.usermanagement.infrastructure.persistence;
 
+import com.cityfeedback.backend.usermanagement.domain.exceptions.EmailAlreadyRegisteredException;
 import com.cityfeedback.backend.usermanagement.domain.valueobjects.EmailAddress;
 import com.cityfeedback.backend.usermanagement.domain.model.User;
 import com.cityfeedback.backend.usermanagement.domain.repositories.UserRepository;
@@ -32,9 +33,7 @@ public class InMemoryUserRepository implements UserRepository {
                 );
 
         if (emailAlreadyExists) {
-            throw new IllegalArgumentException(
-                    "Email address is already registered"
-            );
+            throw new EmailAlreadyRegisteredException();
         }
 
         users.put(user.getId(), user);

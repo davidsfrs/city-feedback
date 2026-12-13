@@ -1,5 +1,6 @@
 package com.cityfeedback.backend.usermanagement.infrastructure;
 
+import com.cityfeedback.backend.usermanagement.domain.exceptions.EmailAlreadyRegisteredException;
 import com.cityfeedback.backend.usermanagement.domain.model.User;
 import com.cityfeedback.backend.common.security.UserRole;
 import com.cityfeedback.backend.usermanagement.domain.valueobjects.EmailAddress;
@@ -76,8 +77,10 @@ class InMemoryUserRepositoryTest {
                 UserRole.CITIZEN
         );
 
-        assertThrows(IllegalArgumentException.class,
-                () -> repository.save(anotherUser));
+        assertThrows(
+                EmailAlreadyRegisteredException.class,
+                () -> repository.save(anotherUser)
+        );
     }
 
     @Test
