@@ -1,6 +1,6 @@
 package com.cityfeedback.backend.feedbackmanagement.domain.model;
 
-import com.cityfeedback.backend.feedbackmanagement.domain.events.CommentAddedEvent;
+import com.cityfeedback.backend.feedbackmanagement.domain.events.CommentCreatedEvent;
 import com.cityfeedback.backend.common.domain.events.DomainEvent;
 import lombok.Getter;
 
@@ -80,7 +80,7 @@ public class Comment {
         this.content = normalizedContent;
         this.createdAt = createdAt;
 
-        registerEvent(new CommentAddedEvent(
+        registerEvent(new CommentCreatedEvent(
                 this.id,
                 this.feedbackId,
                 this.authorId,

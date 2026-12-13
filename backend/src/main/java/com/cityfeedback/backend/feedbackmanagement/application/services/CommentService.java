@@ -1,14 +1,15 @@
 package com.cityfeedback.backend.feedbackmanagement.application.services;
 
 import com.cityfeedback.backend.common.application.ports.DomainEventPublisher;
+import com.cityfeedback.backend.common.domain.events.DomainEvent;
+import com.cityfeedback.backend.common.security.UserRole;
+import com.cityfeedback.backend.feedbackmanagement.application.commands.CreateCommentCommand;
 import com.cityfeedback.backend.feedbackmanagement.application.exceptions.CommentNotFoundException;
 import com.cityfeedback.backend.feedbackmanagement.application.exceptions.FeedbackNotFoundException;
-import com.cityfeedback.backend.common.domain.events.DomainEvent;
 import com.cityfeedback.backend.feedbackmanagement.domain.model.Comment;
-import com.cityfeedback.backend.feedbackmanagement.domain.repositories.CommentRepository;
 import com.cityfeedback.backend.feedbackmanagement.domain.model.Feedback;
+import com.cityfeedback.backend.feedbackmanagement.domain.repositories.CommentRepository;
 import com.cityfeedback.backend.feedbackmanagement.domain.repositories.FeedbackRepository;
-import com.cityfeedback.backend.common.security.UserRole;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 
@@ -32,36 +33,30 @@ public class CommentService {
         this.domainEventPublisher = domainEventPublisher;
     }
 
-    public Comment createCommentAsAuthor(
-            UUID feedbackId,
-            UUID authorId,
-            UUID authenticatedUserId,
-            UserRole requestingUserRole,
-            String content
-    ) {
-        if (authenticatedUserId == null
-                || authorId == null
-                || !authenticatedUserId.equals(authorId)
-                || requestingUserRole == null) {
+    public Comment createCommentAsAuthor(CreateCommentCommand command) {
+        if (command.authenticatedUserId() == null
+                || command.authorId() == null
+                || !command.authenticatedUserId().equals(command.authorId())
+                || command.requestingUserRole() == null) {
             throw new AccessDeniedException(
                     "You are not allowed to post comments as another author"
             );
         }
 
-        if (feedbackId == null) {
+        if (command.feedbackId() == null) {
             throw new IllegalArgumentException("Feedback ID must not be null");
         }
 
-        Feedback feedback = feedbackRepository.findById(feedbackId)
-                .orElseThrow(() -> new FeedbackNotFoundException(feedbackId));
+        Feedback feedback = feedbackRepository.findById(command.feedbackId())
+                .orElseThrow(() -> new FeedbackNotFoundException(command.feedbackId()));
 
         boolean isStaffOrAdmin =
-                requestingUserRole == UserRole.STAFF
-                        || requestingUserRole == UserRole.ADMIN;
+                command.requestingUserRole() == UserRole.STAFF
+                        || command.requestingUserRole() == UserRole.ADMIN;
 
         boolean isCitizenOwner =
-                requestingUserRole == UserRole.CITIZEN
-                        && feedback.getCitizenId().equals(authenticatedUserId);
+                command.requestingUserRole() == UserRole.CITIZEN
+                        && feedback.getCitizenId().equals(command.authenticatedUserId());
 
         if (!isStaffOrAdmin && !isCitizenOwner) {
             throw new AccessDeniedException(
@@ -69,7 +64,11 @@ public class CommentService {
             );
         }
 
-        Comment comment = new Comment(feedbackId, authorId, content);
+        Comment comment = new Comment(
+                command.feedbackId(),
+                command.authorId(),
+                command.content()
+        );
 
         commentRepository.save(comment);
 

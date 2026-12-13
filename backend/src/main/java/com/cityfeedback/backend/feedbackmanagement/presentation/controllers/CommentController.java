@@ -1,20 +1,17 @@
 package com.cityfeedback.backend.feedbackmanagement.presentation.controllers;
 
-import com.cityfeedback.backend.feedbackmanagement.application.services.CommentService;
-import com.cityfeedback.backend.feedbackmanagement.presentation.responses.CommentResponse;
-import com.cityfeedback.backend.feedbackmanagement.presentation.requests.CreateCommentRequest;
-import com.cityfeedback.backend.feedbackmanagement.domain.model.Comment;
-
 import com.cityfeedback.backend.common.security.AuthenticatedUser;
-
+import com.cityfeedback.backend.feedbackmanagement.application.commands.CreateCommentCommand;
+import com.cityfeedback.backend.feedbackmanagement.application.services.CommentService;
+import com.cityfeedback.backend.feedbackmanagement.domain.model.Comment;
+import com.cityfeedback.backend.feedbackmanagement.presentation.requests.CreateCommentRequest;
+import com.cityfeedback.backend.feedbackmanagement.presentation.responses.CommentResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
-
 import jakarta.validation.Valid;
-
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -56,13 +53,15 @@ public class CommentController {
             @Valid @RequestBody CreateCommentRequest request,
             @AuthenticationPrincipal AuthenticatedUser userDetails
     ) {
-        Comment comment = commentService.createCommentAsAuthor(
+        CreateCommentCommand command = new CreateCommentCommand(
                 feedbackId,
                 userDetails.getUserId(),
                 userDetails.getUserId(),
                 userDetails.getUserRole(),
                 request.content()
         );
+
+        Comment comment = commentService.createCommentAsAuthor(command);
 
         return CommentResponse.from(comment);
     }

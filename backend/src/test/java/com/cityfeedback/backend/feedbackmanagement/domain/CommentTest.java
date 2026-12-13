@@ -1,7 +1,7 @@
 
 package com.cityfeedback.backend.feedbackmanagement.domain;
 
-import com.cityfeedback.backend.feedbackmanagement.domain.events.CommentAddedEvent;
+import com.cityfeedback.backend.feedbackmanagement.domain.events.CommentCreatedEvent;
 import com.cityfeedback.backend.common.domain.events.DomainEvent;
 import com.cityfeedback.backend.feedbackmanagement.domain.model.Comment;
 import org.junit.jupiter.api.Test;
@@ -144,7 +144,7 @@ class CommentTest {
         List<DomainEvent> events = comment.getDomainEvents();
 
         assertEquals(1, events.size());
-        assertInstanceOf(CommentAddedEvent.class, events.get(0));
+        assertInstanceOf(CommentCreatedEvent.class, events.get(0));
     }
 
     @Test
@@ -158,7 +158,7 @@ class CommentTest {
                 "Das Problem wurde behoben."
         );
 
-        CommentAddedEvent event = (CommentAddedEvent)
+        CommentCreatedEvent event = (CommentCreatedEvent)
                 comment.getDomainEvents().get(0);
 
         assertEquals(comment.getId(), event.commentId());
@@ -178,7 +178,7 @@ class CommentTest {
         List<DomainEvent> pulledEvents = comment.pullDomainEvents();
 
         assertEquals(1, pulledEvents.size());
-        assertInstanceOf(CommentAddedEvent.class, pulledEvents.get(0));
+        assertInstanceOf(CommentCreatedEvent.class, pulledEvents.get(0));
 
         assertTrue(comment.getDomainEvents().isEmpty());
         assertTrue(comment.pullDomainEvents().isEmpty());
