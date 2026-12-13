@@ -1,4 +1,4 @@
-# Git
+# Übung 1 - Git
 
 ## Inhaltsverzeichnis
 
