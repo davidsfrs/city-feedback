@@ -22,7 +22,22 @@ public class InMemoryFeedbackRepository implements FeedbackRepository {
 
     @Override
     public Optional<Feedback> findById(UUID id) {
+        if (id == null) {
+            return Optional.empty();
+        }
+
         return Optional.ofNullable(feedbacks.get(id));
+    }
+
+    @Override
+    public Optional<Feedback> findByCommentId(UUID commentId) {
+        if (commentId == null) {
+            return Optional.empty();
+        }
+
+        return feedbacks.values().stream()
+                .filter(feedback -> feedback.findCommentById(commentId).isPresent())
+                .findFirst();
     }
 
     @Override

@@ -1,7 +1,6 @@
 package com.cityfeedback.backend.feedbackmanagement.presentation;
 
 import com.cityfeedback.backend.feedbackmanagement.domain.model.Comment;
-import com.cityfeedback.backend.feedbackmanagement.domain.repositories.CommentRepository;
 import com.cityfeedback.backend.feedbackmanagement.domain.model.Feedback;
 import com.cityfeedback.backend.feedbackmanagement.domain.model.FeedbackCategory;
 import com.cityfeedback.backend.feedbackmanagement.domain.repositories.FeedbackCategoryRepository;
@@ -40,9 +39,6 @@ class CommentControllerTest {
 
     @Autowired
     private FeedbackCategoryRepository categoryRepository;
-
-    @Autowired
-    private CommentRepository commentRepository;
 
     @Autowired
     private UserService userService;
@@ -154,13 +150,12 @@ class CommentControllerTest {
     }
 
     private Comment createComment(Feedback feedback, AuthResponse author) {
-        Comment comment = new Comment(
-                feedback.getId(),
+        Comment comment = feedback.addComment(
                 author.userId(),
                 "Existing test comment"
         );
 
-        commentRepository.save(comment);
+        feedbackRepository.save(feedback);
 
         return comment;
     }
@@ -190,7 +185,10 @@ class CommentControllerTest {
 
         assertEquals(
                 1,
-                commentRepository.findByFeedbackId(feedback.getId()).size()
+                feedbackRepository.findById(feedback.getId())
+                        .orElseThrow()
+                        .getComments()
+                        .size()
         );
     }
 
@@ -274,7 +272,10 @@ class CommentControllerTest {
 
         assertEquals(
                 1,
-                commentRepository.findByFeedbackId(feedback.getId()).size()
+                feedbackRepository.findById(feedback.getId())
+                        .orElseThrow()
+                        .getComments()
+                        .size()
         );
     }
 
@@ -394,7 +395,10 @@ class CommentControllerTest {
 
         assertEquals(
                 0,
-                commentRepository.findByFeedbackId(feedback.getId()).size()
+                feedbackRepository.findById(feedback.getId())
+                        .orElseThrow()
+                        .getComments()
+                        .size()
         );
     }
 

@@ -1,14 +1,12 @@
 package com.cityfeedback.backend.feedbackmanagement.application.services;
 
 import com.cityfeedback.backend.common.application.ports.DomainEventPublisher;
-import com.cityfeedback.backend.common.domain.events.DomainEvent;
 import com.cityfeedback.backend.common.security.UserRole;
 import com.cityfeedback.backend.feedbackmanagement.application.commands.CreateCommentCommand;
 import com.cityfeedback.backend.feedbackmanagement.application.exceptions.CommentNotFoundException;
 import com.cityfeedback.backend.feedbackmanagement.application.exceptions.FeedbackNotFoundException;
 import com.cityfeedback.backend.feedbackmanagement.domain.model.Comment;
 import com.cityfeedback.backend.feedbackmanagement.domain.model.Feedback;
-import com.cityfeedback.backend.feedbackmanagement.domain.repositories.CommentRepository;
 import com.cityfeedback.backend.feedbackmanagement.domain.repositories.FeedbackRepository;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
@@ -19,16 +17,13 @@ import java.util.UUID;
 @Service
 public class CommentService {
 
-    private final CommentRepository commentRepository;
     private final FeedbackRepository feedbackRepository;
     private final DomainEventPublisher domainEventPublisher;
 
     public CommentService(
-            CommentRepository commentRepository,
             FeedbackRepository feedbackRepository,
             DomainEventPublisher domainEventPublisher
     ) {
-        this.commentRepository = commentRepository;
         this.feedbackRepository = feedbackRepository;
         this.domainEventPublisher = domainEventPublisher;
     }
@@ -50,30 +45,20 @@ public class CommentService {
         Feedback feedback = feedbackRepository.findById(command.feedbackId())
                 .orElseThrow(() -> new FeedbackNotFoundException(command.feedbackId()));
 
-        boolean isStaffOrAdmin =
-                command.requestingUserRole() == UserRole.STAFF
-                        || command.requestingUserRole() == UserRole.ADMIN;
+        ensureUserCanAccessFeedback(
+                feedback,
+                command.authenticatedUserId(),
+                command.requestingUserRole()
+        );
 
-        boolean isCitizenOwner =
-                command.requestingUserRole() == UserRole.CITIZEN
-                        && feedback.getCitizenId().equals(command.authenticatedUserId());
-
-        if (!isStaffOrAdmin && !isCitizenOwner) {
-            throw new AccessDeniedException(
-                    "You are not allowed to comment on this feedback"
-            );
-        }
-
-        Comment comment = new Comment(
-                command.feedbackId(),
+        Comment comment = feedback.addComment(
                 command.authorId(),
                 command.content()
         );
 
-        commentRepository.save(comment);
+        feedbackRepository.save(feedback);
 
-        List<DomainEvent> events = comment.pullDomainEvents();
-        domainEventPublisher.publishAll(events);
+        domainEventPublisher.publishAll(feedback.pullDomainEvents());
 
         return comment;
     }
@@ -96,21 +81,13 @@ public class CommentService {
         Feedback feedback = feedbackRepository.findById(feedbackId)
                 .orElseThrow(() -> new FeedbackNotFoundException(feedbackId));
 
-        boolean isStaffOrAdmin =
-                requestingUserRole == UserRole.STAFF
-                        || requestingUserRole == UserRole.ADMIN;
+        ensureUserCanAccessFeedback(
+                feedback,
+                requestingUserId,
+                requestingUserRole
+        );
 
-        boolean isCitizenOwner =
-                requestingUserRole == UserRole.CITIZEN
-                        && feedback.getCitizenId().equals(requestingUserId);
-
-        if (!isStaffOrAdmin && !isCitizenOwner) {
-            throw new AccessDeniedException(
-                    "You are not allowed to access comments of this feedback"
-            );
-        }
-
-        return commentRepository.findByFeedbackId(feedbackId);
+        return feedback.getComments();
     }
 
     public Comment getCommentById(
@@ -128,12 +105,24 @@ public class CommentService {
             );
         }
 
-        Comment comment = commentRepository.findById(commentId)
+        Feedback feedback = feedbackRepository.findByCommentId(commentId)
                 .orElseThrow(() -> new CommentNotFoundException(commentId));
 
-        Feedback feedback = feedbackRepository.findById(comment.getFeedbackId())
-                .orElseThrow(() -> new FeedbackNotFoundException(comment.getFeedbackId()));
+        ensureUserCanAccessFeedback(
+                feedback,
+                requestingUserId,
+                requestingUserRole
+        );
 
+        return feedback.findCommentById(commentId)
+                .orElseThrow(() -> new CommentNotFoundException(commentId));
+    }
+
+    private void ensureUserCanAccessFeedback(
+            Feedback feedback,
+            UUID requestingUserId,
+            UserRole requestingUserRole
+    ) {
         boolean isStaffOrAdmin =
                 requestingUserRole == UserRole.STAFF
                         || requestingUserRole == UserRole.ADMIN;
@@ -144,10 +133,8 @@ public class CommentService {
 
         if (!isStaffOrAdmin && !isCitizenOwner) {
             throw new AccessDeniedException(
-                    "You are not allowed to access this comment"
+                    "You are not allowed to access this feedback"
             );
         }
-
-        return comment;
     }
 }

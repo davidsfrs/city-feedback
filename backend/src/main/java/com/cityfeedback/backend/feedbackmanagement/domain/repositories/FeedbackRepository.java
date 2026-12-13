@@ -12,6 +12,8 @@ public interface FeedbackRepository {
 
     Optional<Feedback> findById(UUID id);
 
+    Optional<Feedback> findByCommentId(UUID commentId);
+
     List<Feedback> findAll();
 
     List<Feedback> findByCitizenId(UUID citizenId);

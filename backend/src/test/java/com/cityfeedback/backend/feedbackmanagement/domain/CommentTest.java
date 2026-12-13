@@ -1,13 +1,9 @@
-
 package com.cityfeedback.backend.feedbackmanagement.domain;
 
-import com.cityfeedback.backend.feedbackmanagement.domain.events.CommentCreatedEvent;
-import com.cityfeedback.backend.common.domain.events.DomainEvent;
 import com.cityfeedback.backend.feedbackmanagement.domain.model.Comment;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDateTime;
-import java.util.List;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -43,10 +39,12 @@ class CommentTest {
                 IllegalArgumentException.class,
                 () -> new Comment(feedbackId, authorId, null)
         );
+
         assertThrows(
                 IllegalArgumentException.class,
                 () -> new Comment(feedbackId, authorId, "")
         );
+
         assertThrows(
                 IllegalArgumentException.class,
                 () -> new Comment(feedbackId, authorId, "   ")
@@ -73,6 +71,7 @@ class CommentTest {
                 IllegalArgumentException.class,
                 () -> new Comment(null, validId, "Gültiger Kommentar")
         );
+
         assertThrows(
                 IllegalArgumentException.class,
                 () -> new Comment(validId, null, "Gültiger Kommentar")
@@ -126,61 +125,5 @@ class CommentTest {
 
         assertEquals(content, comment.getContent());
         assertEquals(Comment.MAX_CONTENT_LENGTH, comment.getContent().length());
-    }
-
-    // Domain Event Tests
-
-    @Test
-    void shouldRegisterCommentAddedEventWhenCreated() {
-        UUID feedbackId = UUID.randomUUID();
-        UUID authorId = UUID.randomUUID();
-
-        Comment comment = new Comment(
-                feedbackId,
-                authorId,
-                "Das Problem wurde behoben."
-        );
-
-        List<DomainEvent> events = comment.getDomainEvents();
-
-        assertEquals(1, events.size());
-        assertInstanceOf(CommentCreatedEvent.class, events.get(0));
-    }
-
-    @Test
-    void shouldRegisterCommentAddedEventWithCorrectData() {
-        UUID feedbackId = UUID.randomUUID();
-        UUID authorId = UUID.randomUUID();
-
-        Comment comment = new Comment(
-                feedbackId,
-                authorId,
-                "Das Problem wurde behoben."
-        );
-
-        CommentCreatedEvent event = (CommentCreatedEvent)
-                comment.getDomainEvents().get(0);
-
-        assertEquals(comment.getId(), event.commentId());
-        assertEquals(feedbackId, event.feedbackId());
-        assertEquals(authorId, event.authorId());
-        assertNotNull(event.occurredAt());
-    }
-
-    @Test
-    void shouldClearDomainEventsWhenPulled() {
-        Comment comment = new Comment(
-                UUID.randomUUID(),
-                UUID.randomUUID(),
-                "Das Problem wurde behoben."
-        );
-
-        List<DomainEvent> pulledEvents = comment.pullDomainEvents();
-
-        assertEquals(1, pulledEvents.size());
-        assertInstanceOf(CommentCreatedEvent.class, pulledEvents.get(0));
-
-        assertTrue(comment.getDomainEvents().isEmpty());
-        assertTrue(comment.pullDomainEvents().isEmpty());
     }
 }
