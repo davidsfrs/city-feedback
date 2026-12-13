@@ -9,7 +9,7 @@ import com.cityfeedback.backend.usermanagement.application.ports.PasswordHasher;
 import com.cityfeedback.backend.usermanagement.application.services.UserService;
 import com.cityfeedback.backend.usermanagement.domain.model.AccountStatus;
 import com.cityfeedback.backend.usermanagement.domain.model.User;
-import com.cityfeedback.backend.usermanagement.domain.model.UserRole;
+import com.cityfeedback.backend.common.security.UserRole;
 import com.cityfeedback.backend.usermanagement.domain.repositories.UserRepository;
 import com.cityfeedback.backend.usermanagement.domain.valueobjects.EmailAddress;
 import com.cityfeedback.backend.usermanagement.infrastructure.persistence.InMemoryUserRepository;

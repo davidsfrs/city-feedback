@@ -5,7 +5,7 @@ import com.cityfeedback.backend.usermanagement.application.services.UserService;
 import com.cityfeedback.backend.usermanagement.domain.valueobjects.EmailAddress;
 import com.cityfeedback.backend.usermanagement.domain.model.User;
 import com.cityfeedback.backend.usermanagement.domain.repositories.UserRepository;
-import com.cityfeedback.backend.usermanagement.domain.model.UserRole;
+import com.cityfeedback.backend.common.security.UserRole;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;

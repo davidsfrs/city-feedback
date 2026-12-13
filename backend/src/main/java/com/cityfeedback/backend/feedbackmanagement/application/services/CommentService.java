@@ -8,7 +8,7 @@ import com.cityfeedback.backend.feedbackmanagement.domain.model.Comment;
 import com.cityfeedback.backend.feedbackmanagement.domain.repositories.CommentRepository;
 import com.cityfeedback.backend.feedbackmanagement.domain.model.Feedback;
 import com.cityfeedback.backend.feedbackmanagement.domain.repositories.FeedbackRepository;
-import com.cityfeedback.backend.usermanagement.domain.model.UserRole;
+import com.cityfeedback.backend.common.security.UserRole;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 

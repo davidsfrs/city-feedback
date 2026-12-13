@@ -2,7 +2,7 @@ package com.cityfeedback.backend.usermanagement.presentation;
 
 import com.cityfeedback.backend.usermanagement.application.services.UserService;
 import com.cityfeedback.backend.usermanagement.domain.model.User;
-import com.cityfeedback.backend.usermanagement.domain.model.UserRole;
+import com.cityfeedback.backend.common.security.UserRole;
 import com.cityfeedback.backend.usermanagement.infrastructure.security.JwtService;
 import static org.hamcrest.Matchers.hasItems;
 import org.junit.jupiter.api.Test;

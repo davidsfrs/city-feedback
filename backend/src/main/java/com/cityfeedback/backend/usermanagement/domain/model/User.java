@@ -1,6 +1,7 @@
 package com.cityfeedback.backend.usermanagement.domain.model;
 
 import com.cityfeedback.backend.common.domain.events.DomainEvent;
+import com.cityfeedback.backend.common.security.UserRole;
 import com.cityfeedback.backend.usermanagement.domain.events.UserRegisteredEvent;
 import com.cityfeedback.backend.usermanagement.domain.valueobjects.EmailAddress;
 

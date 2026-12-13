@@ -1,6 +1,6 @@
 package com.cityfeedback.backend.usermanagement.application.ports;
 
-import com.cityfeedback.backend.usermanagement.domain.model.UserRole;
+import com.cityfeedback.backend.common.security.UserRole;
 
 public interface TokenGenerator {
 

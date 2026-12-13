@@ -4,7 +4,7 @@ import com.cityfeedback.backend.usermanagement.application.ports.TokenGenerator;
 import com.cityfeedback.backend.usermanagement.application.services.AuthenticationService;
 import com.cityfeedback.backend.usermanagement.application.services.UserService;
 import com.cityfeedback.backend.usermanagement.domain.model.User;
-import com.cityfeedback.backend.usermanagement.domain.model.UserRole;
+import com.cityfeedback.backend.common.security.UserRole;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 

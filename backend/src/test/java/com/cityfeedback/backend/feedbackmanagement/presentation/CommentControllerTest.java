@@ -8,7 +8,7 @@ import com.cityfeedback.backend.feedbackmanagement.domain.repositories.FeedbackC
 import com.cityfeedback.backend.feedbackmanagement.domain.repositories.FeedbackRepository;
 import com.cityfeedback.backend.usermanagement.application.services.UserService;
 import com.cityfeedback.backend.usermanagement.presentation.responses.AuthResponse;
-import com.cityfeedback.backend.usermanagement.domain.model.UserRole;
+import com.cityfeedback.backend.common.security.UserRole;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import org.junit.jupiter.api.BeforeEach;
