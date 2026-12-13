@@ -1,10 +1,18 @@
 package com.cityfeedback.backend.usermanagement.domain.model;
 
+import com.cityfeedback.backend.common.events.DomainEvent;
+import com.cityfeedback.backend.usermanagement.domain.events.UserRegisteredEvent;
 import com.cityfeedback.backend.usermanagement.domain.valueObjects.EmailAddress;
 
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import java.util.UUID;
 
 public class User {
+
+    private static final int MAX_NAME_LENGTH = 100;
 
     private final UUID id;
     private String firstName;
@@ -13,6 +21,8 @@ public class User {
     private final String passwordHash;
     private UserRole role;
     private AccountStatus accountStatus;
+
+    private final List<DomainEvent> domainEvents = new ArrayList<>();
 
     public User(
             UUID id,
@@ -48,6 +58,11 @@ public class User {
         this.passwordHash = passwordHash;
         this.role = role;
         this.accountStatus = AccountStatus.ACTIVE;
+
+        registerEvent(new UserRegisteredEvent(
+                this.id,
+                LocalDateTime.now()
+        ));
     }
 
     public UUID getId() {
@@ -103,12 +118,30 @@ public class User {
     }
 
     private String validateName(String name, String fieldName) {
-        if (name == null || name.isBlank()) {
+        String normalizedName = name.trim();
+
+        if (normalizedName.length() > MAX_NAME_LENGTH) {
             throw new IllegalArgumentException(
-                    fieldName + " must not be empty"
+                    fieldName + " must not exceed "
+                            + MAX_NAME_LENGTH + " characters"
             );
         }
 
-        return name.trim();
+        return normalizedName;
+    }
+
+    private void registerEvent(DomainEvent event) {
+        domainEvents.add(event);
+    }
+
+    public List<DomainEvent> getDomainEvents() {
+        return Collections.unmodifiableList(domainEvents);
+    }
+
+    public List<DomainEvent> pullDomainEvents() {
+        List<DomainEvent> events = List.copyOf(domainEvents);
+        domainEvents.clear();
+
+        return events;
     }
 }

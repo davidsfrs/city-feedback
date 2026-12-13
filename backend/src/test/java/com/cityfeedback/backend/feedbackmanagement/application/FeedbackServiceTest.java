@@ -3,7 +3,7 @@ package com.cityfeedback.backend.feedbackmanagement.application;
 import com.cityfeedback.backend.common.application.ports.DomainEventPublisher;
 import com.cityfeedback.backend.feedbackmanagement.application.exceptions.CategoryNotFoundException;
 import com.cityfeedback.backend.feedbackmanagement.application.exceptions.FeedbackNotFoundException;
-import com.cityfeedback.backend.feedbackmanagement.application.exceptions.InactiveCategoryException;
+import com.cityfeedback.backend.feedbackmanagement.domain.exceptions.InactiveCategoryException;
 import com.cityfeedback.backend.feedbackmanagement.application.services.FeedbackService;
 import com.cityfeedback.backend.feedbackmanagement.domain.events.FeedbackStatusChangedEvent;
 import com.cityfeedback.backend.feedbackmanagement.domain.events.FeedbackSubmittedEvent;

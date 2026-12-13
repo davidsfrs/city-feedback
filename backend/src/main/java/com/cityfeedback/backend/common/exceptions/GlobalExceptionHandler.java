@@ -5,7 +5,7 @@ import com.cityfeedback.backend.feedbackmanagement.application.exceptions.Catego
 import com.cityfeedback.backend.feedbackmanagement.application.exceptions.CommentNotFoundException;
 import com.cityfeedback.backend.feedbackmanagement.application.exceptions.DuplicateCategoryNameException;
 import com.cityfeedback.backend.feedbackmanagement.application.exceptions.FeedbackNotFoundException;
-import com.cityfeedback.backend.feedbackmanagement.application.exceptions.InactiveCategoryException;
+import com.cityfeedback.backend.feedbackmanagement.domain.exceptions.InactiveCategoryException;
 import com.cityfeedback.backend.feedbackmanagement.domain.exceptions.InvalidFeedbackStatusTransitionException;
 import com.cityfeedback.backend.usermanagement.domain.exceptions.EmailAlreadyRegisteredException;
 import com.cityfeedback.backend.usermanagement.application.exception.InvalidCredentialsException;

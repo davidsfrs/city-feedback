@@ -1,5 +1,6 @@
 package com.cityfeedback.backend.config;
 
+import com.cityfeedback.backend.common.application.ports.DomainEventPublisher;
 import com.cityfeedback.backend.feedbackmanagement.domain.model.FeedbackCategory;
 import com.cityfeedback.backend.feedbackmanagement.domain.repositories.FeedbackCategoryRepository;
 import com.cityfeedback.backend.feedbackmanagement.infrastructure.persistence.InMemoryFeedbackCategoryRepository;
@@ -18,6 +19,7 @@ import org.springframework.boot.CommandLineRunner;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.mock;
 
 class DevDataSeederTest {
 
@@ -37,9 +39,12 @@ class DevDataSeederTest {
     void setUp() {
         UserRepository userRepository = new InMemoryUserRepository();
 
+        DomainEventPublisher eventPublisher = mock(DomainEventPublisher.class);
+
         userService = new UserService(
                 userRepository,
-                new BCryptPasswordHasher()
+                new BCryptPasswordHasher(),
+                eventPublisher
         );
 
         categoryRepository = new InMemoryFeedbackCategoryRepository();

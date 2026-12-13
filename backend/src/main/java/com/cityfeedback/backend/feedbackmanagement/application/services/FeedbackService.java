@@ -3,7 +3,6 @@ package com.cityfeedback.backend.feedbackmanagement.application.services;
 import com.cityfeedback.backend.common.application.ports.DomainEventPublisher;
 import com.cityfeedback.backend.feedbackmanagement.application.exceptions.CategoryNotFoundException;
 import com.cityfeedback.backend.feedbackmanagement.application.exceptions.FeedbackNotFoundException;
-import com.cityfeedback.backend.feedbackmanagement.application.exceptions.InactiveCategoryException;
 import com.cityfeedback.backend.feedbackmanagement.domain.model.Feedback;
 import com.cityfeedback.backend.feedbackmanagement.domain.model.FeedbackCategory;
 import com.cityfeedback.backend.feedbackmanagement.domain.repositories.FeedbackCategoryRepository;
@@ -41,9 +40,7 @@ public class FeedbackService {
         FeedbackCategory category = categoryRepository.findById(categoryId)
                 .orElseThrow(() -> new CategoryNotFoundException(categoryId));
 
-        if (!category.isActive()) {
-            throw new InactiveCategoryException(categoryId);
-        }
+        category.validateUsableForNewFeedback();
 
         Feedback feedback = new Feedback(
                 title,

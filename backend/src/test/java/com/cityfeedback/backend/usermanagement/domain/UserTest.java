@@ -1,5 +1,6 @@
 package com.cityfeedback.backend.usermanagement.domain;
 
+import com.cityfeedback.backend.usermanagement.domain.events.UserRegisteredEvent;
 import com.cityfeedback.backend.usermanagement.domain.model.AccountStatus;
 import com.cityfeedback.backend.usermanagement.domain.model.User;
 import com.cityfeedback.backend.usermanagement.domain.model.UserRole;
@@ -210,5 +211,61 @@ class UserTest {
                 IllegalArgumentException.class,
                 () -> user.changeRole(null)
         );
+    }
+
+    @Test
+    void shouldRejectFirstNameLongerThan100Characters() {
+        String firstName = "A".repeat(101);
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> new User(
+                        UUID.randomUUID(),
+                        firstName,
+                        "Mustermann",
+                        new EmailAddress("test@example.com"),
+                        "hashedPassword",
+                        UserRole.CITIZEN
+                )
+        );
+    }
+
+    @Test
+    void shouldRejectLastNameLongerThan100Characters() {
+        String lastName = "B".repeat(101);
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> new User(
+                        UUID.randomUUID(),
+                        "Max",
+                        lastName,
+                        new EmailAddress("test@example.com"),
+                        "hashedPassword",
+                        UserRole.CITIZEN
+                )
+        );
+    }
+
+    @Test
+    void shouldRegisterUserRegisteredEventWhenUserIsCreated() {
+        UUID userId = UUID.randomUUID();
+
+        User user = new User(
+                userId,
+                "Max",
+                "Mustermann",
+                new EmailAddress("max@example.com"),
+                "hashedPassword123",
+                UserRole.CITIZEN
+        );
+
+        assertEquals(1, user.getDomainEvents().size());
+
+        UserRegisteredEvent event = (UserRegisteredEvent)
+                user.getDomainEvents().get(0);
+
+        assertEquals(userId, event.userId());
+        assertNotNull(event.occurredAt());
     }
 }

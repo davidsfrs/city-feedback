@@ -1,5 +1,6 @@
 package com.cityfeedback.backend.usermanagement.application.services;
 
+import com.cityfeedback.backend.common.application.ports.DomainEventPublisher;
 import com.cityfeedback.backend.usermanagement.domain.exceptions.EmailAlreadyRegisteredException;
 import com.cityfeedback.backend.usermanagement.application.exception.InvalidCredentialsException;
 import com.cityfeedback.backend.usermanagement.domain.exceptions.UserNotFoundException;
@@ -11,6 +12,7 @@ import com.cityfeedback.backend.usermanagement.domain.model.UserRole;
 import com.cityfeedback.backend.usermanagement.domain.model.AccountStatus;
 import org.springframework.stereotype.Service;
 
+import java.util.Objects;
 import java.util.UUID;
 import java.util.List;
 
@@ -20,12 +22,16 @@ public class UserService {
     private final UserRepository userRepository;
     private final PasswordHasher passwordHasher;
 
+    private final DomainEventPublisher domainEventPublisher;
+
     public UserService(
             UserRepository userRepository,
-            PasswordHasher passwordHasher
+            PasswordHasher passwordHasher,
+            DomainEventPublisher domainEventPublisher
     ) {
-        this.userRepository = userRepository;
-        this.passwordHasher = passwordHasher;
+        this.userRepository = Objects.requireNonNull(userRepository);
+        this.passwordHasher = Objects.requireNonNull(passwordHasher);
+        this.domainEventPublisher = Objects.requireNonNull(domainEventPublisher);
     }
 
     public User registerCitizen(
@@ -37,6 +43,12 @@ public class UserService {
         if (rawPassword == null || rawPassword.isBlank()) {
             throw new IllegalArgumentException(
                     "Password must not be empty"
+            );
+        }
+
+        if (rawPassword.length() < 8) {
+            throw new IllegalArgumentException(
+                    "Password must contain at least 8 characters"
             );
         }
 
@@ -59,6 +71,8 @@ public class UserService {
 
         userRepository.save(user);
 
+        domainEventPublisher.publishAll(user.pullDomainEvents());
+
         return user;
     }
 
@@ -71,8 +85,13 @@ public class UserService {
             );
         }
 
-        EmailAddress emailAddress = new EmailAddress(email);
+        EmailAddress emailAddress;
 
+        try {
+            emailAddress = new EmailAddress(email);
+        } catch (IllegalArgumentException exception) {
+            throw new InvalidCredentialsException();
+        }
         User user = userRepository.findByEmail(emailAddress)
                 .orElseThrow(InvalidCredentialsException::new);
 

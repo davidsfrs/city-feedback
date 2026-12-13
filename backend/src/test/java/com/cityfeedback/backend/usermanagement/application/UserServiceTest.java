@@ -1,5 +1,7 @@
 package com.cityfeedback.backend.usermanagement.application;
 
+import com.cityfeedback.backend.common.application.ports.DomainEventPublisher;
+import com.cityfeedback.backend.usermanagement.domain.events.UserRegisteredEvent;
 import com.cityfeedback.backend.usermanagement.domain.exceptions.EmailAlreadyRegisteredException;
 import com.cityfeedback.backend.usermanagement.application.exception.InvalidCredentialsException;
 import com.cityfeedback.backend.usermanagement.domain.exceptions.UserNotFoundException;
@@ -8,6 +10,7 @@ import com.cityfeedback.backend.usermanagement.application.services.UserService;
 import com.cityfeedback.backend.usermanagement.domain.model.AccountStatus;
 import com.cityfeedback.backend.usermanagement.domain.model.User;
 import com.cityfeedback.backend.usermanagement.domain.model.UserRole;
+import com.cityfeedback.backend.usermanagement.domain.repositories.UserRepository;
 import com.cityfeedback.backend.usermanagement.domain.valueObjects.EmailAddress;
 import com.cityfeedback.backend.usermanagement.infrastructure.persistence.InMemoryUserRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -15,11 +18,14 @@ import org.junit.jupiter.api.Test;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.argThat;
+import static org.mockito.Mockito.*;
 
 class UserServiceTest {
 
     private InMemoryUserRepository repository;
     private UserService userService;
+    private DomainEventPublisher eventPublisher;
 
     @BeforeEach
     void setUp() {
@@ -38,7 +44,13 @@ class UserServiceTest {
             }
         };
 
-        userService = new UserService(repository, passwordHasher);
+        eventPublisher = mock(DomainEventPublisher.class);
+
+        userService = new UserService(
+                repository,
+                passwordHasher,
+                eventPublisher
+        );
     }
 
     @Test
@@ -176,9 +188,43 @@ class UserServiceTest {
     }
 
     @Test
+    void shouldRejectPasswordShorterThanEightCharacters() {
+        assertThrows(IllegalArgumentException.class, () ->
+                userService.registerCitizen(
+                        "Max",
+                        "Mustermann",
+                        "max@example.com",
+                        "short"
+                )
+        );
+    }
+
+    @Test
+    void shouldAcceptPasswordWithExactlyEightCharacters() {
+        User user = userService.registerCitizen(
+                "Max",
+                "Mustermann",
+                "max@example.com",
+                "12345678"
+        );
+
+        assertNotNull(user.getId());
+    }
+
+    @Test
     void shouldRejectLoginForUnknownEmail() {
         assertThrows(InvalidCredentialsException.class, () ->
                 userService.login("unknown@example.com", "somePassword")
+        );
+    }
+
+    @Test
+    void shouldRejectLoginWithInvalidEmailFormat() {
+        assertThrows(InvalidCredentialsException.class, () ->
+                userService.login(
+                        "invalid-email",
+                        "securePassword123"
+                )
         );
     }
 
@@ -325,5 +371,58 @@ class UserServiceTest {
 
         assertEquals("Maximilian", updatedUser.getFirstName());
         assertEquals("Muster", updatedUser.getLastName());
+    }
+
+    @Test
+    void shouldPublishUserRegisteredEventAfterRegistration() {
+        User user = userService.registerCitizen(
+                "Max",
+                "Mustermann",
+                "max@example.com",
+                "securePassword123"
+        );
+
+        verify(eventPublisher).publishAll(argThat(events ->
+                events.size() == 1
+                        && events.get(0) instanceof UserRegisteredEvent event
+                        && event.userId().equals(user.getId())
+        ));
+    }
+
+    @Test
+    void shouldNotPublishEventWhenSavingUserFails() {
+        UserRepository failingRepository = mock(UserRepository.class);
+
+        PasswordHasher passwordHasher = new PasswordHasher() {
+            @Override
+            public String hash(String rawPassword) {
+                return "hashed-" + rawPassword;
+            }
+
+            @Override
+            public boolean matches(String rawPassword, String passwordHash) {
+                return passwordHash.equals("hashed-" + rawPassword);
+            }
+        };
+
+        UserService failingUserService = new UserService(
+                failingRepository,
+                passwordHasher,
+                eventPublisher
+        );
+
+        doThrow(new RuntimeException("Database error"))
+                .when(failingRepository).save(any(User.class));
+
+        assertThrows(RuntimeException.class, () ->
+                failingUserService.registerCitizen(
+                        "Max",
+                        "Mustermann",
+                        "max@example.com",
+                        "securePassword123"
+                )
+        );
+
+        verify(eventPublisher, never()).publishAll(anyList());
     }
 }

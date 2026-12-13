@@ -1,5 +1,6 @@
 package com.cityfeedback.backend.feedbackmanagement.domain.model;
 
+import com.cityfeedback.backend.feedbackmanagement.domain.exceptions.InactiveCategoryException;
 import lombok.Getter;
 
 import java.util.UUID;
@@ -25,23 +26,32 @@ public class FeedbackCategory {
     }
 
     private void validateDetails(String name, String description) {
-        if (name == null || name.isBlank()) {
-            throw new IllegalArgumentException("Category name must not be blank");
-        }
-
-        if (description == null || description.isBlank()) {
-            throw new IllegalArgumentException("Category description must not be blank");
-        }
-
-        if (name.trim().length() > MAX_NAME_LENGTH) {
+        if (name == null || description == null) {
             throw new IllegalArgumentException(
-                    "Category name must not exceed 100 characters."
+                    "Category name and description must not be null"
             );
         }
 
-        if (description.trim().length() > MAX_DESCRIPTION_LENGTH) {
+        String normalizedName = name.trim();
+        String normalizedDescription = description.trim();
+
+        if (normalizedName.isBlank()) {
+            throw new IllegalArgumentException("Category name must not be blank");
+        }
+
+        if (normalizedDescription.isBlank()) {
+            throw new IllegalArgumentException("Category description must not be blank");
+        }
+
+        if (normalizedName.length() > MAX_NAME_LENGTH) {
             throw new IllegalArgumentException(
-                    "Category description must not exceed 500 characters."
+                    "Category name must not exceed " + MAX_NAME_LENGTH + " characters."
+            );
+        }
+
+        if (normalizedDescription.length() > MAX_DESCRIPTION_LENGTH) {
+            throw new IllegalArgumentException(
+                    "Category description must not exceed " + MAX_DESCRIPTION_LENGTH + " characters."
             );
         }
     }
@@ -56,9 +66,7 @@ public class FeedbackCategory {
 
     public void validateUsableForNewFeedback() {
         if (!active) {
-            throw new IllegalStateException(
-                    "Inactive category cannot be used for new feedback"
-            );
+            throw new InactiveCategoryException(categoryId);
         }
     }
 

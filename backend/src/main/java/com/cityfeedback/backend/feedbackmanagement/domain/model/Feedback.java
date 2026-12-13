@@ -1,6 +1,6 @@
 package com.cityfeedback.backend.feedbackmanagement.domain.model;
 
-import com.cityfeedback.backend.feedbackmanagement.domain.events.DomainEvent;
+import com.cityfeedback.backend.common.events.DomainEvent;
 import com.cityfeedback.backend.feedbackmanagement.domain.events.FeedbackSubmittedEvent;
 import com.cityfeedback.backend.feedbackmanagement.domain.events.FeedbackStatusChangedEvent;
 import com.cityfeedback.backend.feedbackmanagement.domain.exceptions.InvalidFeedbackStatusTransitionException;
@@ -19,8 +19,8 @@ public class Feedback {
         public static final int MAX_DESCRIPTION_LENGTH = 5000;
 
         private final UUID id;
-        private String title;
-        private String description;
+        private final String title;
+        private final String description;
         private final LocalDateTime createdAt;
         private LocalDateTime updatedAt;
         private FeedbackStatus status;

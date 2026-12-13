@@ -1,5 +1,6 @@
 package com.cityfeedback.backend.feedbackmanagement.domain;
 
+import com.cityfeedback.backend.feedbackmanagement.domain.exceptions.InactiveCategoryException;
 import com.cityfeedback.backend.feedbackmanagement.domain.model.FeedbackCategory;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -203,7 +204,7 @@ class FeedbackCategoryTest {
         category.deactivate();
 
         // Act & Assert
-        assertThrows(IllegalStateException.class,
+        assertThrows(InactiveCategoryException.class,
                 category::validateUsableForNewFeedback
         );
     }

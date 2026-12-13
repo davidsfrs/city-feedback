@@ -1,4 +1,4 @@
-package com.cityfeedback.backend.feedbackmanagement.application.exceptions;
+package com.cityfeedback.backend.feedbackmanagement.domain.exceptions;
 
 import java.util.UUID;
 

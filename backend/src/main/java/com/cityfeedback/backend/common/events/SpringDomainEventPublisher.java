@@ -1,7 +1,6 @@
-package com.cityfeedback.backend.common.infrastructure.events;
+package com.cityfeedback.backend.common.events;
 
 import com.cityfeedback.backend.common.application.ports.DomainEventPublisher;
-import com.cityfeedback.backend.feedbackmanagement.domain.events.DomainEvent;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Component;
 

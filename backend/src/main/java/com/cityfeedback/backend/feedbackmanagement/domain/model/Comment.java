@@ -1,7 +1,7 @@
 package com.cityfeedback.backend.feedbackmanagement.domain.model;
 
 import com.cityfeedback.backend.feedbackmanagement.domain.events.CommentAddedEvent;
-import com.cityfeedback.backend.feedbackmanagement.domain.events.DomainEvent;
+import com.cityfeedback.backend.common.events.DomainEvent;
 import lombok.Getter;
 
 import java.time.LocalDateTime;
@@ -53,11 +53,17 @@ public class Comment {
             throw new IllegalArgumentException("Author ID must not be null");
         }
 
-        if (content == null || content.isBlank()) {
-            throw new IllegalArgumentException("Comment content must not be null or blank");
+        if (content == null) {
+            throw new IllegalArgumentException("Comment content must not be null");
         }
 
-        if (content.trim().length() > MAX_CONTENT_LENGTH) {
+        String normalizedContent = content.trim();
+
+        if (normalizedContent.isBlank()) {
+            throw new IllegalArgumentException("Comment content must not be blank");
+        }
+
+        if (normalizedContent.length() > MAX_CONTENT_LENGTH) {
             throw new IllegalArgumentException(
                     "Comment content must not exceed "
                             + MAX_CONTENT_LENGTH + " characters"
@@ -71,7 +77,7 @@ public class Comment {
         this.id = id;
         this.feedbackId = feedbackId;
         this.authorId = authorId;
-        this.content = content.trim();
+        this.content = normalizedContent;
         this.createdAt = createdAt;
 
         registerEvent(new CommentAddedEvent(
