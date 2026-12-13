@@ -76,7 +76,7 @@ public class DevDataSeeder {
 
             userService.changeUserRole(admin.getId(), UserRole.ADMIN);
 
-            System.out.println("Development admin created.");
+            logger.info("Development admin created.");
         }
     }
 
@@ -130,5 +130,6 @@ public class DevDataSeeder {
             }
         }
 
-        logger.info("Development categories are ready.");    }
+        logger.info("Development categories are ready.");
+    }
 }
