@@ -5,26 +5,26 @@
 1. [Event Storming](#1-event-storming)
 2. [Domänenmodell](#2-domänenmodell)
 3. [Bounded Contexts](#3-bounded-contexts)
-    - [3.1 Identifizierte Bounded Contexts](#31-identifizierte-bounded-contexts)
-    - [3.2 Beziehungen zwischen den Bounded Contexts](#32-beziehungen-zwischen-den-bounded-contexts)
-    - [3.3 Context Map](#33-context-map)
-    - [3.4 Begründung der Aufteilung](#34-begründung-der-aufteilung)
+   - [3.1 Identifizierte Bounded Contexts](#31-identifizierte-bounded-contexts)
+   - [3.2 Beziehungen zwischen den Bounded Contexts](#32-beziehungen-zwischen-den-bounded-contexts)
+   - [3.3 Context Map](#33-context-map)
+   - [3.4 Begründung der Aufteilung](#34-begründung-der-aufteilung)
 4. [Entitäten und Aggregates](#4-entitäten-und-aggregates)
-    - [4.1 Aggregates in CityFeedback](#41-aggregates-in-cityfeedback)
-    - [4.2 Aggregate im Detail](#42-aggregate-im-detail)
-    - [4.3 Value Objects](#43-value-objects)
-    - [4.4 Beziehungen zwischen den Aggregates](#44-beziehungen-zwischen-den-aggregates)
-    - [4.5 Begründung des Aggregate-Designs](#45-begründung-des-aggregate-designs)
+   - [4.1 Aggregates in CityFeedback](#41-aggregates-in-cityfeedback)
+   - [4.2 Aggregate im Detail](#42-aggregate-im-detail)
+   - [4.3 Value Objects](#43-value-objects)
+   - [4.4 Beziehungen zwischen den Aggregates](#44-beziehungen-zwischen-den-aggregates)
+   - [4.5 Begründung des Aggregate-Designs](#45-begründung-des-aggregate-designs)
 5. [Domain Services und Repositories](#5-domain-services-und-repositories)
-    - [5.1 Services](#51-services)
-    - [5.2 Repositories](#52-repositories)
-    - [5.3 Zusammenspiel von Services und Repositories](#53-zusammenspiel-von-services-und-repositories)
-    - [5.4 Architektur und Verantwortlichkeiten](#54-architektur-und-verantwortlichkeiten)
+   - [5.1 Services](#51-services)
+   - [5.2 Repositories](#52-repositories)
+   - [5.3 Zusammenspiel von Services und Repositories](#53-zusammenspiel-von-services-und-repositories)
+   - [5.4 Architektur und Verantwortlichkeiten](#54-architektur-und-verantwortlichkeiten)
 6. [Implementierungsstrategie](#6-implementierungsstrategie)
-    - [6.1 Vorgehensweise](#61-vorgehensweise)
-    - [6.2 Paketstruktur](#62-paketstruktur)
-    - [6.3 Beispiel: Domänenmodell im Code](#63-beispiel-domänenmodell-im-code)
-    - [6.4 Zusammenfassung](#64-zusammenfassung)
+   - [6.1 Vorgehensweise](#61-vorgehensweise)
+   - [6.2 Paketstruktur](#62-paketstruktur)
+   - [6.3 Beispiel: Domänenmodell im Code](#63-beispiel-domänenmodell-im-code)
+   - [6.4 Zusammenfassung](#64-zusammenfassung)
 
 ---
 
@@ -44,13 +44,143 @@ Die identifizierten Ereignisse bilden die Grundlage für das anschließende Dom�
 
 ## 2. Domänenmodell
 
-Das UML-Klassendiagramm zeigt die zentralen Domänenobjekte des CityFeedback-Systems und deren Beziehungen zueinander. Es umfasst die Entitäten `User`, `Feedback`, `FeedbackCategory`, `Comment` und `Notification` sowie das Value Object `EmailAddress` und die zugehörigen Enumerationen.
+Das UML-Klassendiagramm zeigt die zentralen Domänenobjekte des CityFeedback-Systems und deren Beziehungen zueinander. Es umfasst die Entitäten `User`, `Feedback`, `FeedbackCategory` und `Comment` sowie das Value Object `EmailAddress` und die zugehörigen Enumerationen. `Comment` ist dabei eine Entity innerhalb des `Feedback`-Aggregates und keine eigenständige Aggregate Root. `Notification` ist weiterhin Teil des konzeptionellen Modells, aber noch nicht implementiert.
 
 Die Beziehungen verdeutlichen, welche Objekte miteinander verknüpft sind und wie sie innerhalb des Systems zusammenhängen.
 
 Das Domänenmodell bildet die Grundlage für die weitere Aufteilung der Anwendung in Bounded Contexts sowie für die Definition der zugehörigen Aggregates, Domain Services und Repositories.
 
-<img src="images/uml-diagram.png" alt="UML-Klassendiagramm des CityFeedback-Domänenmodells" width="600">
+```mermaid
+classDiagram
+direction TB
+
+    class User {
+        <<entity>>
+        -UUID id
+        -String firstName
+        -String lastName
+        -EmailAddress email
+        -String passwordHash
+        -UserRole role
+        -AccountStatus accountStatus
+        +activate()
+        +deactivate()
+        +changeRole(UserRole)
+        +updateName(String, String)
+    }
+
+    class FeedbackCategory {
+        <<entity>>
+        -UUID categoryId
+        -String name
+        -String description
+        -boolean active
+        +activate()
+        +deactivate()
+        +updateDetails(String, String)
+        +validateUsableForNewFeedback()
+    }
+
+    class EmailAddress {
+        <<valueobject>>
+        +String value
+    }
+
+    class UserRole {
+        <<enumeration>>
+        CITIZEN
+        STAFF
+        ADMIN
+    }
+
+    class AccountStatus {
+        <<enumeration>>
+        ACTIVE
+        INACTIVE
+    }
+
+    class Feedback {
+        <<entity / aggregate root>>
+        -UUID id
+        -String title
+        -String description
+        -LocalDateTime createdAt
+        -LocalDateTime updatedAt
+        -FeedbackStatus status
+        -UUID citizenId
+        -UUID categoryId
+        -List~Comment~ comments
+        +addComment(UUID, String) Comment
+        +getComments() List~Comment~
+        +findCommentById(UUID) Optional~Comment~
+        +changeStatus(FeedbackStatus)
+    }
+
+    class FeedbackStatus {
+        <<enumeration>>
+        SUBMITTED
+        UNDER_REVIEW
+        ACCEPTED
+        REJECTED
+        IN_PROGRESS
+        RESOLVED
+    }
+
+    class Comment {
+        <<entity>>
+        -UUID id
+        -UUID feedbackId
+        -UUID authorId
+        -String content
+        -LocalDateTime createdAt
+    }
+
+    class Notification {
+        <<entity / conceptual>>
+        -UUID id
+        -UUID recipientId
+        -UUID feedbackId
+        -NotificationType type
+        -NotificationStatus status
+        -String title
+        -String message
+        -LocalDateTime createdAt
+        -LocalDateTime readAt
+        +markAsRead()
+    }
+
+    class NotificationType {
+        <<enumeration>>
+        FEEDBACK_SUBMITTED
+        COMMENT_CREATED
+        FEEDBACK_REJECTED
+        FEEDBACK_RESOLVED
+        FEEDBACK_STATUS_CHANGED
+    }
+
+    class NotificationStatus {
+        <<enumeration>>
+        UNREAD
+        READ
+    }
+
+    User "1" *-- "1" EmailAddress : email
+    User ..> UserRole : role
+    User ..> AccountStatus : accountStatus
+
+    User "1" --> "0..*" Feedback : citizenId
+    FeedbackCategory "1" --> "0..*" Feedback : categoryId
+    Feedback ..> FeedbackStatus : status
+
+    Feedback "1" *-- "0..*" Comment : comments
+    User "1" --> "0..*" Comment : authorId
+
+    Feedback "1" --> "0..*" Notification : feedbackId
+    User "1" --> "0..*" Notification : recipientId
+
+    Notification ..> NotificationType : type
+    Notification ..> NotificationStatus : status
+```
 
 ---
 
@@ -60,11 +190,11 @@ Das Domänenmodell bildet die Grundlage für die weitere Aufteilung der Anwendun
 
 Für CityFeedback wurden drei Bounded Contexts identifiziert. Jeder Context bildet einen eigenständigen fachlichen Verantwortungsbereich innerhalb der Anwendung ab.
 
-| Bounded Context            | Verantwortung                                                                                                                      | Events                                                         | Aggregates                                |
-| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- | ----------------------------------------- |
-| **UserManagement**         | Registrierung und Verwaltung von Benutzern, Anmeldung sowie Verwaltung von Rollen und Kontostatus.                                 | `UserRegistered`                                               | `User`                                    |
-| **FeedbackManagement**     | Erstellung und Verwaltung von Feedbacks, Zuordnung von Kategorien, Hinzufügen von Kommentaren und Änderung des Bearbeitungsstatus. | `FeedbackSubmitted`, `FeedbackStatusChanged`, `CommentCreated` | `Feedback`, `FeedbackCategory`, `Comment` |
-| **NotificationManagement** | Erstellung und Verwaltung von Benachrichtigungen für Benutzer, beispielsweise bei neuen Kommentaren oder Statusänderungen.         | `NotificationCreated`                                          | `Notification`                            |
+| Bounded Context            | Verantwortung                                                                                                                      | Events                                                         | Aggregates                     |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- | ------------------------------ |
+| **UserManagement**         | Registrierung und Verwaltung von Benutzern, Anmeldung sowie Verwaltung von Rollen und Kontostatus.                                 | `UserRegistered`                                               | `User`                         |
+| **FeedbackManagement**     | Erstellung und Verwaltung von Feedbacks, Zuordnung von Kategorien, Hinzufügen von Kommentaren und Änderung des Bearbeitungsstatus. | `FeedbackSubmitted`, `FeedbackStatusChanged`, `CommentCreated` | `Feedback`, `FeedbackCategory` |
+| **NotificationManagement** | Erstellung und Verwaltung von Benachrichtigungen für Benutzer, beispielsweise bei neuen Kommentaren oder Statusänderungen.         | `NotificationCreated`                                          | `Notification`                 |
 
 ### 3.2 Beziehungen zwischen den Bounded Contexts
 
@@ -110,10 +240,9 @@ Für CityFeedback ergibt sich folgende Zuordnung:
 | User             | `User`             | UserManagement         |
 | Feedback         | `Feedback`         | FeedbackManagement     |
 | FeedbackCategory | `FeedbackCategory` | FeedbackManagement     |
-| Comment          | `Comment`          | FeedbackManagement     |
 | Notification     | `Notification`     | NotificationManagement |
 
-Die Objekte besitzen jeweils eine eigene Identität und werden über eigene Repository-Schnittstellen verwaltet. Beziehungen zwischen ihnen werden über IDs abgebildet.
+`Comment` ist kein eigenständiges Aggregate. Die Entity wird innerhalb des `Feedback`-Aggregates verwaltet und besitzt eine eigene Identität, aber kein eigenes Repository. Die eigenständigen Aggregate werden über ihre jeweiligen Repository-Schnittstellen geladen und gespeichert. Beziehungen zwischen Aggregates werden über IDs abgebildet.
 
 `EmailAddress` ist dagegen ein Value Object und gehört zum User-Aggregate.
 
@@ -121,13 +250,18 @@ Die Objekte besitzen jeweils eine eigene Identität und werden über eigene Repo
 
 Die folgende Tabelle beschreibt die Attribute, Methoden und Invarianten der einzelnen Aggregates.
 
-| Aggregate            | Attribute                                                                                                                                                                                 | Methoden                                                                                              | Invarianten                                                                                               |
-| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| **User**             | `id: UUID`<br>`firstName: String`<br>`lastName: String`<br>`email: EmailAddress`<br>`passwordHash: String`<br>`role: UserRole`<br>`accountStatus: AccountStatus`                          | `activate()`<br>`deactivate()`<br>`changeRole(UserRole)`<br>`updateName(String, String)`              | Die E-Mail-Adresse muss gültig sein und wird normalisiert. E-Mail-Adressen müssen eindeutig sein.         |
-| **Feedback**         | `id: UUID`<br>`title: String`<br>`description: String`<br>`createdAt: LocalDateTime`<br>`updatedAt: LocalDateTime`<br>`status: FeedbackStatus`<br>`citizenId: UUID`<br>`categoryId: UUID` | `changeStatus(FeedbackStatus)`                                                                        | Jedes Feedback besitzt eine eindeutige ID und ist einem Benutzer sowie einer Kategorie zugeordnet.        |
-| **FeedbackCategory** | `categoryId: UUID`<br>`name: String`<br>`description: String`<br>`active: boolean`                                                                                                        | `activate()`<br>`deactivate()`<br>`updateDetails(String, String)`<br>`validateUsableForNewFeedback()` | Nur aktive Kategorien dürfen für neue Feedbacks verwendet werden.                                         |
-| **Comment**          | `id: UUID`<br>`feedbackId: UUID`<br>`authorId: UUID`<br>`content: String`<br>`createdAt: LocalDateTime`                                                                                   | –                                                                                                     | Jeder Kommentar gehört zu einem Feedback und besitzt einen Autor. Der Inhalt darf nicht leer sein.        |
-| **Notification**     | `id: UUID`<br>`recipientId: UUID`<br>`feedbackId: UUID`<br>`type: NotificationType`<br>`title: String`<br>`message: String`<br>`createdAt: LocalDateTime`<br>`readAt: LocalDateTime`      | `markAsRead()`                                                                                        | Jede Benachrichtigung besitzt einen Empfänger. Eine gelesene Benachrichtigung erhält einen Lesezeitpunkt. |
+| Aggregate            | Attribute                                                                                                                                                                                                                                            | Methoden                                                                                                                   | Invarianten                                                                                                                                                    |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **User**             | `id: UUID`<br>`firstName: String`<br>`lastName: String`<br>`email: EmailAddress`<br>`passwordHash: String`<br>`role: UserRole`<br>`accountStatus: AccountStatus`                          | `activate()`<br>`deactivate()`<br>`changeRole(UserRole)`<br>`updateName(String, String)`                                  | Die E-Mail-Adresse muss gültig sein und wird normalisiert. E-Mail-Adressen müssen eindeutig sein.                                                              |
+| **Feedback**         | `id: UUID`<br>`title: String`<br>`description: String`<br>`createdAt: LocalDateTime`<br>`updatedAt: LocalDateTime`<br>`status: FeedbackStatus`<br>`citizenId: UUID`<br>`categoryId: UUID`<br>`comments: List<Comment>` | `addComment(UUID, String)`<br>`getComments()`<br>`findCommentById(UUID)`<br>`changeStatus(FeedbackStatus)` | Jedes Feedback besitzt eine eindeutige ID und ist einem Benutzer sowie einer Kategorie zugeordnet. Kommentare werden innerhalb des Feedback-Aggregates verwaltet. |
+| **FeedbackCategory** | `categoryId: UUID`<br>`name: String`<br>`description: String`<br>`active: boolean`                                                                                                        | `activate()`<br>`deactivate()`<br>`updateDetails(String, String)`<br>`validateUsableForNewFeedback()`                      | Nur aktive Kategorien dürfen für neue Feedbacks verwendet werden.                                                                                              |
+| **Notification**     | `id: UUID`<br>`recipientId: UUID`<br>`feedbackId: UUID`<br>`type: NotificationType`<br>`title: String`<br>`message: String`<br>`createdAt: LocalDateTime`<br>`readAt: LocalDateTime`      | `markAsRead()`                                                                                                             | Jede Benachrichtigung besitzt einen Empfänger. Eine gelesene Benachrichtigung erhält einen Lesezeitpunkt.                                                     |
+
+Die `Comment`-Entity besitzt folgende Attribute und Regeln, wird jedoch nicht als eigenständiges Aggregate geführt:
+
+| Entity    | Attribute                                                                                                                          | Verhalten und Invarianten                                                                                       |
+| --------- | ---------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| **Comment** | `id: UUID`<br>`feedbackId: UUID`<br>`authorId: UUID`<br>`content: String`<br>`createdAt: LocalDateTime`                           | Gehört zu genau einem Feedback und besitzt einen Autor. Der Inhalt darf nach dem Trimmen nicht leer sein und maximal 1.000 Zeichen umfassen. |
 
 **Hinweis:** Die Invarianten sind teilweise fachlich formulierte Regeln. Insbesondere die konkreten Validierungsregeln sollten mit den jeweiligen Tests und Klassen abgeglichen werden. `Notification` ist weiterhin ein konzeptioneller Entwurf und noch nicht implementiert.
 
@@ -141,31 +275,31 @@ Neben den Aggregates gibt es Value Objects. Sie besitzen keine eigene Identität
 
 ### 4.4 Beziehungen zwischen den Aggregates
 
-Die Aggregate sind voneinander unabhängig und referenzieren sich über IDs.
+Die eigenständigen Aggregate referenzieren andere Aggregate über IDs. `Comment` ist dagegen Bestandteil des `Feedback`-Aggregates und wird von diesem verwaltet.
 
 ```mermaid
 flowchart TD
     U["User<br/>Aggregate Root"]
     F["Feedback<br/>Aggregate Root"]
     C["FeedbackCategory<br/>Aggregate Root"]
-    CM["Comment<br/>Aggregate Root"]
-    N["Notification<br/>Aggregate Root"]
+    CM["Comment<br/>Entity innerhalb Feedback"]
+    N["Notification<br/>konzeptionell"]
     E["EmailAddress<br/>Value Object"]
 
     U -->|"email"| E
     F -.->|"citizenId"| U
     F -.->|"categoryId"| C
-    CM -.->|"feedbackId"| F
+    F -->|"enthält 0..* Comments"| CM
     CM -.->|"authorId"| U
     N -.->|"recipientId"| U
     N -.->|"feedbackId"| F
 ```
 
-*Gestrichelte Pfeile kennzeichnen Referenzen über IDs.*
+*Gestrichelte Pfeile kennzeichnen Referenzen über IDs. Der durchgezogene Pfeil von `Feedback` zu `Comment` stellt die Zugehörigkeit der Comment-Entities zum Feedback-Aggregate dar.*
 
 ### 4.5 Begründung des Aggregate-Designs
 
-Die Aufteilung in eigenständige Aggregates ermöglicht es, die einzelnen Domänenobjekte unabhängig voneinander zu verwalten und zu testen. Jedes Aggregate schützt seine eigenen fachlichen Regeln. Durch die Verwendung von IDs anstelle direkter Objektverweise bleiben die Abhängigkeiten zwischen den Aggregates gering.
+Die Aufteilung in eigenständige Aggregates ermöglicht es, die Domänenobjekte unabhängig voneinander zu verwalten und zu testen. Jedes Aggregate schützt seine eigenen fachlichen Regeln. `Feedback` ist für die Konsistenz seiner Kommentare verantwortlich: Neue Kommentare werden über `addComment(...)` hinzugefügt, und der Zugriff erfolgt über `getComments()` beziehungsweise `findCommentById(...)`. Die `Comment`-Entity besitzt zwar eine eigene Identität, kann aber nicht unabhängig vom zugehörigen Feedback gespeichert oder geladen werden.
 
 Das Value Object `EmailAddress` stellt sicher, dass die E-Mail-Adresse innerhalb des User-Aggregates einheitlich und gültig behandelt wird.
 
@@ -186,7 +320,7 @@ In CityFeedback übernehmen die Anwendungsservices die Steuerung der fachlichen 
 | Service             | Art               | Aufgabe                                                                                                                                  | Methoden                                                                                                                                                                                                          |
 | ------------------- | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **UserService**     | Anwendungsservice | Steuert Registrierung, Anmeldung und Verwaltung von Benutzern.                                                                           | `registerCitizen(...)`<br>`login(...)`<br>`activateUser(UUID)`<br>`deactivateUser(UUID)`<br>`changeUserRole(UUID, UserRole)`<br>`getAllUsers()`<br>`findByEmail(String)`<br>`updateOwnName(UUID, String, String)` |
-| **FeedbackService** | Anwendungsservice | Steuert das Erstellen, Abrufen und Ändern von Feedbacks. Prüft dabei unter anderem, ob eine Kategorie existiert und aktiv ist.           | `submitFeedback(...)`<br>`getFeedbackById(UUID, UUID)`<br>`getFeedbackById(UUID)`<br>`getFeedbacksByCitizen(UUID)`<br>`getAllFeedbacks()`<br>`changeFeedbackStatus(UUID, FeedbackStatus)`                         |
+| **FeedbackService** | Anwendungsservice | Steuert das Erstellen, Abrufen und Ändern von Feedbacks. Prüft dabei unter anderem, ob eine Kategorie existiert und aktiv ist.           | `submitFeedback(...)`<br>`getFeedbackById(UUID, UUID)`<br>`getFeedbackById(UUID)`<br>`getFeedbacksByCitizen(UUID)`<br>`getAllFeedbacks()`<br>`changeFeedbackStatus(...)`                                           |
 | **CommentService**  | Anwendungsservice | Steuert das Erstellen und Abrufen von Kommentaren. Berücksichtigt dabei die Berechtigungen der Benutzer.                                 | `createCommentAsAuthor(...)`<br>`getCommentsByFeedbackId(...)`<br>`getCommentById(...)`                                                                                                                           |
 | **CategoryService** | Anwendungsservice | Steuert die Verwaltung von Feedback-Kategorien, einschließlich Erstellung, Aktualisierung und Aktivierung beziehungsweise Deaktivierung. | `createCategory(String, String)`<br>`getCategoryById(UUID)`<br>`getAllCategories()`<br>`getActiveCategories()`<br>`activateCategory(UUID)`<br>`deactivateCategory(UUID)`<br>`updateCategory(...)`                 |
 
@@ -199,9 +333,10 @@ Die Repository-Interfaces gehören zur Domänenschicht und definieren die Method
 | Repository                     | Aggregate        | Methoden                                                                                                                                                                   |
 | ------------------------------ | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **UserRepository**             | User             | `save(User)`<br>`findById(UUID): Optional<User>`<br>`findByEmail(EmailAddress): Optional<User>`<br>`existsByEmail(EmailAddress): boolean`<br>`findAll(): List<User>`       |
-| **FeedbackRepository**         | Feedback         | `save(Feedback)`<br>`findById(UUID): Optional<Feedback>`<br>`findAll(): List<Feedback>`<br>`findByCitizenId(UUID): List<Feedback>`                                         |
+| **FeedbackRepository**         | Feedback         | `save(Feedback)`<br>`findById(UUID): Optional<Feedback>`<br>`findByCommentId(UUID): Optional<Feedback>`<br>`findAll(): List<Feedback>`<br>`findByCitizenId(UUID): List<Feedback>` |
 | **FeedbackCategoryRepository** | FeedbackCategory | `save(FeedbackCategory)`<br>`findById(UUID): Optional<FeedbackCategory>`<br>`findAll(): List<FeedbackCategory>`<br>`existsByNameForAnotherCategory(String, UUID): boolean` |
-| **CommentRepository**          | Comment          | `save(Comment)`<br>`findById(UUID): Optional<Comment>`<br>`findByFeedbackId(UUID): List<Comment>`                                                                          |
+
+Ein eigenes `CommentRepository` ist nicht erforderlich, da Kommentare zusammen mit dem übergeordneten `Feedback`-Aggregate gespeichert und geladen werden. Die Methode `findByCommentId(UUID)` des `FeedbackRepository` ermittelt das Feedback, zu dem ein bestimmter Kommentar gehört.
 
 ### 5.3 Zusammenspiel von Services und Repositories
 
@@ -222,6 +357,8 @@ flowchart TD
 ```
 
 Der `FeedbackService` lädt zunächst die zugehörige Kategorie über das `FeedbackCategoryRepository`. Anschließend wird geprüft, ob die Kategorie aktiv ist. Ist dies der Fall, wird ein neues Feedback erstellt und über das `FeedbackRepository` gespeichert.
+
+Auch Kommentare werden über das `Feedback`-Aggregate verwaltet. Der `CommentService` lädt das Feedback, prüft die Zugriffsberechtigung, fügt den Kommentar mit `feedback.addComment(...)` hinzu und speichert anschließend das aktualisierte Feedback über das `FeedbackRepository`. Für den Abruf eines einzelnen Kommentars kann das Repository mit `findByCommentId(commentId)` zunächst das zugehörige Feedback finden; anschließend wird der Kommentar innerhalb dieses Aggregates mit `findCommentById(commentId)` gesucht.
 
 ### 5.4 Architektur und Verantwortlichkeiten
 
@@ -248,7 +385,7 @@ Die geplante Reihenfolge lautet:
 1. **UserRegistered:** Implementierung der Benutzerregistrierung und Benutzerverwaltung im Bounded Context `UserManagement`.
 2. **FeedbackSubmitted:** Implementierung der Feedback-Erstellung und -Verwaltung im Bounded Context `FeedbackManagement`.
 3. **FeedbackStatusChanged:** Erweiterung um die Verwaltung und Änderung des Bearbeitungsstatus.
-4. **CommentCreated:** Implementierung der Kommentarfunktion für bestehende Feedbacks.
+4. **CommentCreated:** Implementierung der Kommentarfunktion für bestehende Feedbacks. Kommentare werden dabei als Entities innerhalb des `Feedback`-Aggregates verwaltet.
 
 Die Benachrichtigungsfunktionen werden konzeptionell dem Bounded Context `NotificationManagement` zugeordnet, sind jedoch nicht Bestandteil des aktuellen MVP und werden zu einem späteren Zeitpunkt umgesetzt.
 
@@ -283,7 +420,7 @@ Durch dieses Vorgehen werden die fachlichen Anforderungen frühzeitig überprüf
 CityFeedback wird als modularer Monolith umgesetzt. Die fachlichen Bereiche werden in eigenständige Bounded Contexts unterteilt:
 
 - `UserManagement`: Registrierung, Anmeldung und Verwaltung von Benutzern.
-- `FeedbackManagement`: Erstellung und Verwaltung von Feedbacks, Kategorien und Kommentaren.
+- `FeedbackManagement`: Erstellung und Verwaltung von Feedbacks und Kategorien. Kommentare werden als Entities innerhalb des `Feedback`-Aggregates verwaltet.
 - `NotificationManagement`: Konzeptionelle Verwaltung von Benachrichtigungen; Umsetzung außerhalb des aktuellen MVP.
 
 Jeder Bounded Context besitzt eine eigene Paketstruktur und kapselt seine fachliche Logik.
@@ -335,21 +472,21 @@ Ein Beispiel für die Umsetzung eines Value Objects ist `EmailAddress`. Es kapse
 ```java
 public record EmailAddress(String value) {
 
-    public EmailAddress {
-        if (value == null || value.isBlank()) {
-            throw new IllegalArgumentException(
-                "Email address must not be empty"
-            );
-        }
+   public EmailAddress {
+      if (value == null || value.isBlank()) {
+         throw new IllegalArgumentException(
+                 "Email address must not be empty"
+         );
+      }
 
-        value = value.trim().toLowerCase();
+      value = value.trim().toLowerCase();
 
-        if (!value.matches("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+$")) {
-            throw new IllegalArgumentException(
-                "Invalid email address"
-            );
-        }
-    }
+      if (!value.matches("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+$")) {
+         throw new IllegalArgumentException(
+                 "Invalid email address"
+         );
+      }
+   }
 }
 ```
 
