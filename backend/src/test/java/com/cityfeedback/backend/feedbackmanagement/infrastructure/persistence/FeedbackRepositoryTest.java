@@ -1,5 +1,6 @@
 package com.cityfeedback.backend.feedbackmanagement.infrastructure.persistence;
 
+import com.cityfeedback.backend.feedbackmanagement.domain.model.Comment;
 import com.cityfeedback.backend.feedbackmanagement.domain.model.Feedback;
 import com.cityfeedback.backend.feedbackmanagement.domain.model.FeedbackStatus;
 import org.junit.jupiter.api.Test;
@@ -96,8 +97,6 @@ public class FeedbackRepositoryTest {
 
         assertTrue(result.isEmpty());
     }
-
-
 
     @Test
     void shouldFindAllSavedFeedbacks() {
@@ -307,6 +306,51 @@ public class FeedbackRepositoryTest {
     }
 
     @Test
+    void shouldFindFeedbackByCommentId() {
+        InMemoryFeedbackRepository repository = new InMemoryFeedbackRepository();
+
+        Feedback feedback = new Feedback(
+                "Kaputte Straßenlaterne",
+                "Die Laterne ist seit mehreren Wochen defekt.",
+                UUID.randomUUID(),
+                UUID.randomUUID()
+        );
+
+        Comment comment = feedback.addComment(
+                UUID.randomUUID(),
+                "Ich habe das Problem ebenfalls bemerkt."
+        );
+
+        repository.save(feedback);
+
+        Optional<Feedback> result =
+                repository.findByCommentId(comment.getId());
+
+        assertTrue(result.isPresent());
+        assertSame(feedback, result.get());
+    }
+
+    @Test
+    void shouldReturnEmptyWhenCommentIdDoesNotExist() {
+        InMemoryFeedbackRepository repository = new InMemoryFeedbackRepository();
+
+        Optional<Feedback> result =
+                repository.findByCommentId(UUID.randomUUID());
+
+        assertTrue(result.isEmpty());
+    }
+
+    @Test
+    void shouldReturnEmptyWhenSearchingWithNullCommentId() {
+        InMemoryFeedbackRepository repository = new InMemoryFeedbackRepository();
+
+        Optional<Feedback> result =
+                repository.findByCommentId(null);
+
+        assertTrue(result.isEmpty());
+    }
+
+    @Test
     void shouldRejectNullFeedbackWhenSaving() {
         InMemoryFeedbackRepository repository = new InMemoryFeedbackRepository();
 
@@ -317,5 +361,4 @@ public class FeedbackRepositoryTest {
 
         assertTrue(repository.findAll().isEmpty());
     }
-
 }

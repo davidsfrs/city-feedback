@@ -1,15 +1,18 @@
 package com.cityfeedback.backend.feedbackmanagement.domain;
 
 import com.cityfeedback.backend.common.domain.events.DomainEvent;
+import com.cityfeedback.backend.feedbackmanagement.domain.events.CommentCreatedEvent;
 import com.cityfeedback.backend.feedbackmanagement.domain.events.FeedbackStatusChangedEvent;
 import com.cityfeedback.backend.feedbackmanagement.domain.events.FeedbackSubmittedEvent;
 import com.cityfeedback.backend.feedbackmanagement.domain.exceptions.InvalidFeedbackStatusTransitionException;
+import com.cityfeedback.backend.feedbackmanagement.domain.model.Comment;
 import com.cityfeedback.backend.feedbackmanagement.domain.model.Feedback;
 import com.cityfeedback.backend.feedbackmanagement.domain.model.FeedbackStatus;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -318,5 +321,106 @@ class FeedbackTest {
         assertTrue(feedback.getDomainEvents().isEmpty());
         assertTrue(feedback.pullDomainEvents().isEmpty());
     }
-}
 
+    // Comment Tests
+
+    @Test
+    void shouldAddCommentToFeedback() {
+        Feedback feedback = createFeedback();
+        UUID authorId = UUID.randomUUID();
+
+        Comment comment = feedback.addComment(
+                authorId,
+                "Die Straßenlaterne funktioniert weiterhin nicht."
+        );
+
+        assertNotNull(comment);
+        assertEquals(feedback.getId(), comment.getFeedbackId());
+        assertEquals(authorId, comment.getAuthorId());
+        assertEquals(1, feedback.getComments().size());
+        assertEquals(comment, feedback.getComments().get(0));
+    }
+
+    @Test
+    void shouldRegisterCommentCreatedEventWhenCommentIsAdded() {
+        Feedback feedback = createFeedback();
+        feedback.pullDomainEvents();
+
+        UUID authorId = UUID.randomUUID();
+
+        Comment comment = feedback.addComment(
+                authorId,
+                "Die Straßenlaterne funktioniert weiterhin nicht."
+        );
+
+        List<DomainEvent> events = feedback.getDomainEvents();
+
+        assertEquals(1, events.size());
+        assertInstanceOf(CommentCreatedEvent.class, events.get(0));
+
+        CommentCreatedEvent event =
+                (CommentCreatedEvent) events.get(0);
+
+        assertEquals(comment.getId(), event.commentId());
+        assertEquals(feedback.getId(), event.feedbackId());
+        assertEquals(authorId, event.authorId());
+        assertNotNull(event.occurredAt());
+    }
+
+    @Test
+    void shouldReturnUnmodifiableCommentsList() {
+        Feedback feedback = createFeedback();
+
+        feedback.addComment(
+                UUID.randomUUID(),
+                "Ein Testkommentar."
+        );
+
+        assertThrows(
+                UnsupportedOperationException.class,
+                () -> feedback.getComments().add(
+                        new Comment(
+                                feedback.getId(),
+                                UUID.randomUUID(),
+                                "Ein weiterer Kommentar."
+                        )
+                )
+        );
+    }
+
+    @Test
+    void shouldFindCommentById() {
+        Feedback feedback = createFeedback();
+
+        Comment comment = feedback.addComment(
+                UUID.randomUUID(),
+                "Ein Testkommentar."
+        );
+
+        Optional<Comment> result =
+                feedback.findCommentById(comment.getId());
+
+        assertTrue(result.isPresent());
+        assertSame(comment, result.get());
+    }
+
+    @Test
+    void shouldReturnEmptyWhenCommentIdDoesNotExist() {
+        Feedback feedback = createFeedback();
+
+        Optional<Comment> result =
+                feedback.findCommentById(UUID.randomUUID());
+
+        assertTrue(result.isEmpty());
+    }
+
+    @Test
+    void shouldReturnEmptyWhenSearchingCommentWithNullId() {
+        Feedback feedback = createFeedback();
+
+        Optional<Comment> result =
+                feedback.findCommentById(null);
+
+        assertTrue(result.isEmpty());
+    }
+}
