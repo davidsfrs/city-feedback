@@ -1,6 +1,6 @@
 package com.cityfeedback.backend.feedbackmanagement.domain.model;
 
-import com.cityfeedback.backend.common.events.DomainEvent;
+import com.cityfeedback.backend.common.domain.events.DomainEvent;
 import com.cityfeedback.backend.feedbackmanagement.domain.events.FeedbackSubmittedEvent;
 import com.cityfeedback.backend.feedbackmanagement.domain.events.FeedbackStatusChangedEvent;
 import com.cityfeedback.backend.feedbackmanagement.domain.exceptions.InvalidFeedbackStatusTransitionException;

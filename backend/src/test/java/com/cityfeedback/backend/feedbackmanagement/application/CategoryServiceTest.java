@@ -1,7 +1,7 @@
 package com.cityfeedback.backend.feedbackmanagement.application;
 
 import com.cityfeedback.backend.feedbackmanagement.application.exceptions.CategoryNotFoundException;
-import com.cityfeedback.backend.feedbackmanagement.application.exceptions.DuplicateCategoryNameException;
+import com.cityfeedback.backend.feedbackmanagement.domain.exceptions.DuplicateCategoryNameException;
 import com.cityfeedback.backend.feedbackmanagement.application.services.CategoryService;
 import com.cityfeedback.backend.feedbackmanagement.domain.model.FeedbackCategory;
 import com.cityfeedback.backend.feedbackmanagement.domain.repositories.FeedbackCategoryRepository;

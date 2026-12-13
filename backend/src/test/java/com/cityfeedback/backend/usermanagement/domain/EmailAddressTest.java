@@ -1,7 +1,7 @@
 
 package com.cityfeedback.backend.usermanagement.domain;
 
-import com.cityfeedback.backend.usermanagement.domain.valueObjects.EmailAddress;
+import com.cityfeedback.backend.usermanagement.domain.valueobjects.EmailAddress;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;

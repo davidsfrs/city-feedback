@@ -1,6 +1,6 @@
 package com.cityfeedback.backend.common.application.ports;
 
-import com.cityfeedback.backend.common.events.DomainEvent;
+import com.cityfeedback.backend.common.domain.events.DomainEvent;
 
 import java.util.List;
 

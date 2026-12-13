@@ -2,7 +2,7 @@ package com.cityfeedback.backend.usermanagement.application;
 
 import com.cityfeedback.backend.usermanagement.application.ports.PasswordHasher;
 import com.cityfeedback.backend.usermanagement.application.services.UserService;
-import com.cityfeedback.backend.usermanagement.domain.valueObjects.EmailAddress;
+import com.cityfeedback.backend.usermanagement.domain.valueobjects.EmailAddress;
 import com.cityfeedback.backend.usermanagement.domain.model.User;
 import com.cityfeedback.backend.usermanagement.domain.repositories.UserRepository;
 import com.cityfeedback.backend.usermanagement.domain.model.UserRole;

@@ -1,8 +1,8 @@
 package com.cityfeedback.backend.usermanagement.domain.model;
 
-import com.cityfeedback.backend.common.events.DomainEvent;
+import com.cityfeedback.backend.common.domain.events.DomainEvent;
 import com.cityfeedback.backend.usermanagement.domain.events.UserRegisteredEvent;
-import com.cityfeedback.backend.usermanagement.domain.valueObjects.EmailAddress;
+import com.cityfeedback.backend.usermanagement.domain.valueobjects.EmailAddress;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;

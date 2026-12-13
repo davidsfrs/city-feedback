@@ -1,4 +1,4 @@
-package com.cityfeedback.backend.usermanagement.domain.valueObjects;
+package com.cityfeedback.backend.usermanagement.domain.valueobjects;
 
 import java.util.Locale;
 import java.util.regex.Pattern;

@@ -1,4 +1,4 @@
-package com.cityfeedback.backend.usermanagement.application.exception;
+package com.cityfeedback.backend.usermanagement.application.exceptions;
 
 public class InvalidCredentialsException extends RuntimeException {
 

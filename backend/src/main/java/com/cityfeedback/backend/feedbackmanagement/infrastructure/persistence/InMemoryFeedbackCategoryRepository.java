@@ -1,6 +1,6 @@
 package com.cityfeedback.backend.feedbackmanagement.infrastructure.persistence;
 
-import com.cityfeedback.backend.feedbackmanagement.application.exceptions.DuplicateCategoryNameException;
+import com.cityfeedback.backend.feedbackmanagement.domain.exceptions.DuplicateCategoryNameException;
 import com.cityfeedback.backend.feedbackmanagement.domain.model.FeedbackCategory;
 import com.cityfeedback.backend.feedbackmanagement.domain.repositories.FeedbackCategoryRepository;
 import org.springframework.stereotype.Repository;

@@ -1,7 +1,7 @@
 package com.cityfeedback.backend.usermanagement.domain.repositories;
 
 import com.cityfeedback.backend.usermanagement.domain.model.User;
-import com.cityfeedback.backend.usermanagement.domain.valueObjects.EmailAddress;
+import com.cityfeedback.backend.usermanagement.domain.valueobjects.EmailAddress;
 
 import java.util.Optional;
 import java.util.UUID;

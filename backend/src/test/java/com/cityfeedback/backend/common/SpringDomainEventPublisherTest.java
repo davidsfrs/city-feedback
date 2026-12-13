@@ -1,7 +1,7 @@
 package com.cityfeedback.backend.common;
 
-import com.cityfeedback.backend.common.events.SpringDomainEventPublisher;
-import com.cityfeedback.backend.common.events.DomainEvent;
+import com.cityfeedback.backend.common.infrastructure.events.SpringDomainEventPublisher;
+import com.cityfeedback.backend.common.domain.events.DomainEvent;
 import com.cityfeedback.backend.feedbackmanagement.domain.events.FeedbackSubmittedEvent;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

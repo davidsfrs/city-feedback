@@ -2,7 +2,7 @@
 package com.cityfeedback.backend.feedbackmanagement.domain;
 
 import com.cityfeedback.backend.feedbackmanagement.domain.events.CommentAddedEvent;
-import com.cityfeedback.backend.common.events.DomainEvent;
+import com.cityfeedback.backend.common.domain.events.DomainEvent;
 import com.cityfeedback.backend.feedbackmanagement.domain.model.Comment;
 import org.junit.jupiter.api.Test;
 

@@ -1,4 +1,4 @@
-package com.cityfeedback.backend.common.events;
+package com.cityfeedback.backend.common.domain.events;
 
 import java.time.LocalDateTime;
 

@@ -2,7 +2,7 @@
 package com.cityfeedback.backend.usermanagement.infrastructure.security;
 
 import com.cityfeedback.backend.usermanagement.domain.model.AccountStatus;
-import com.cityfeedback.backend.usermanagement.domain.valueObjects.EmailAddress;
+import com.cityfeedback.backend.usermanagement.domain.valueobjects.EmailAddress;
 import com.cityfeedback.backend.usermanagement.domain.model.User;
 import com.cityfeedback.backend.usermanagement.domain.repositories.UserRepository;
 import org.springframework.security.core.userdetails.UserDetails;

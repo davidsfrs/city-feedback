@@ -1,6 +1,6 @@
 package com.cityfeedback.backend.feedbackmanagement.domain.events;
 
-import com.cityfeedback.backend.common.events.DomainEvent;
+import com.cityfeedback.backend.common.domain.events.DomainEvent;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
