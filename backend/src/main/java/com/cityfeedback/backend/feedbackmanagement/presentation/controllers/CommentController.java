@@ -4,7 +4,8 @@ import com.cityfeedback.backend.feedbackmanagement.application.services.CommentS
 import com.cityfeedback.backend.feedbackmanagement.presentation.responses.CommentResponse;
 import com.cityfeedback.backend.feedbackmanagement.presentation.requests.CreateCommentRequest;
 import com.cityfeedback.backend.feedbackmanagement.domain.model.Comment;
-import com.cityfeedback.backend.usermanagement.infrastructure.security.CustomUserDetails;
+
+import com.cityfeedback.backend.common.security.AuthenticatedUser;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -53,7 +54,7 @@ public class CommentController {
     public CommentResponse createComment(
             @PathVariable UUID feedbackId,
             @Valid @RequestBody CreateCommentRequest request,
-            @AuthenticationPrincipal CustomUserDetails userDetails
+            @AuthenticationPrincipal AuthenticatedUser userDetails
     ) {
         Comment comment = commentService.createCommentAsAuthor(
                 feedbackId,
@@ -80,7 +81,7 @@ public class CommentController {
     @PreAuthorize("hasAnyRole('CITIZEN', 'STAFF', 'ADMIN')")
     public List<CommentResponse> getCommentsByFeedbackId(
             @PathVariable UUID feedbackId,
-            @AuthenticationPrincipal CustomUserDetails userDetails
+            @AuthenticationPrincipal AuthenticatedUser userDetails
     ) {
         return commentService.getCommentsByFeedbackId(
                         feedbackId,
@@ -106,7 +107,7 @@ public class CommentController {
     @PreAuthorize("hasAnyRole('CITIZEN', 'STAFF', 'ADMIN')")
     public CommentResponse getCommentById(
             @PathVariable UUID commentId,
-            @AuthenticationPrincipal CustomUserDetails userDetails
+            @AuthenticationPrincipal AuthenticatedUser userDetails
     ) {
         Comment comment = commentService.getCommentById(
                 commentId,

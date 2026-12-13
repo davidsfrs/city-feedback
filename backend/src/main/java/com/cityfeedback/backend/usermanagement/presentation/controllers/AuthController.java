@@ -1,9 +1,8 @@
 package com.cityfeedback.backend.usermanagement.presentation.controllers;
 
-import com.cityfeedback.backend.usermanagement.application.services.UserService;
+import com.cityfeedback.backend.usermanagement.application.services.AuthenticationService;
 import com.cityfeedback.backend.usermanagement.presentation.responses.AuthResponse;
 import com.cityfeedback.backend.usermanagement.presentation.requests.RegisterRequest;
-import com.cityfeedback.backend.usermanagement.infrastructure.security.JwtService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
@@ -21,12 +20,10 @@ import com.cityfeedback.backend.usermanagement.presentation.requests.LoginReques
 @RequestMapping("/api/auth")
 public class AuthController {
 
-    private final UserService userService;
-    private final JwtService jwtService;
+    private final AuthenticationService authenticationService;
 
-    public AuthController(UserService userService, JwtService jwtService) {
-        this.userService = userService;
-        this.jwtService = jwtService;
+    public AuthController(AuthenticationService authenticationService) {
+        this.authenticationService = authenticationService;
     }
 
     @Operation(
@@ -41,20 +38,17 @@ public class AuthController {
     @PostMapping("/register")
     @ResponseStatus(HttpStatus.CREATED)
     public AuthResponse register(@Valid @RequestBody RegisterRequest request) {
-        var user = userService.registerCitizen(
+        var result = authenticationService.registerCitizen(
                 request.firstName(),
                 request.lastName(),
                 request.email(),
                 request.password()
         );
 
-        String token = jwtService.generateToken(
-                user.getEmail().value(),
-                user.getRole()
-        );
+        var user = result.user();
 
         return new AuthResponse(
-                token,
+                result.token(),
                 "Bearer",
                 user.getId(),
                 user.getEmail().value(),
@@ -74,18 +68,15 @@ public class AuthController {
     @PostMapping("/login")
     @ResponseStatus(HttpStatus.OK)
     public AuthResponse login(@Valid @RequestBody LoginRequest request) {
-        var user = userService.login(
+        var result = authenticationService.login(
                 request.email(),
                 request.password()
         );
 
-        String token = jwtService.generateToken(
-                user.getEmail().value(),
-                user.getRole()
-        );
+        var user = result.user();
 
         return new AuthResponse(
-                token,
+                result.token(),
                 "Bearer",
                 user.getId(),
                 user.getEmail().value(),

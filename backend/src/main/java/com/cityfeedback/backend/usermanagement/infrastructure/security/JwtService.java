@@ -1,6 +1,7 @@
 
 package com.cityfeedback.backend.usermanagement.infrastructure.security;
 
+import com.cityfeedback.backend.usermanagement.application.ports.TokenGenerator;
 import com.cityfeedback.backend.usermanagement.domain.model.UserRole;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
@@ -11,7 +12,7 @@ import io.jsonwebtoken.security.Keys;
 import javax.crypto.SecretKey;
 import java.util.Date;
 
-public class JwtService {
+public class JwtService implements TokenGenerator {
 
     private final SecretKey signingKey;
     private final long expirationMillis;
@@ -23,6 +24,7 @@ public class JwtService {
         this.expirationMillis = expirationMillis;
     }
 
+    @Override
     public String generateToken(String email, UserRole role) {
         Date now = new Date();
         Date expiration = new Date(

@@ -4,7 +4,8 @@ import com.cityfeedback.backend.feedbackmanagement.application.services.Feedback
 import com.cityfeedback.backend.feedbackmanagement.presentation.responses.FeedbackResponse;
 import com.cityfeedback.backend.feedbackmanagement.presentation.requests.SubmitFeedbackRequest;
 import com.cityfeedback.backend.feedbackmanagement.domain.model.Feedback;
-import com.cityfeedback.backend.usermanagement.infrastructure.security.CustomUserDetails;
+
+import com.cityfeedback.backend.common.security.AuthenticatedUser;
 
 import jakarta.validation.Valid;
 
@@ -54,7 +55,7 @@ public class FeedbackController {
     @PreAuthorize("hasRole('CITIZEN')")
     public FeedbackResponse submitFeedback(
             @Valid @RequestBody SubmitFeedbackRequest request,
-            @AuthenticationPrincipal CustomUserDetails userDetails
+            @AuthenticationPrincipal AuthenticatedUser userDetails
     ) {
         Feedback feedback = feedbackService.submitFeedback(
                 request.title(),
@@ -78,7 +79,7 @@ public class FeedbackController {
     @GetMapping("/me")
     @PreAuthorize("hasRole('CITIZEN')")
     public List<FeedbackResponse> getMyFeedbacks(
-            @AuthenticationPrincipal CustomUserDetails userDetails
+            @AuthenticationPrincipal AuthenticatedUser userDetails
     ) {
         return feedbackService.getFeedbacksByCitizen(userDetails.getUserId())
                 .stream()
@@ -100,7 +101,7 @@ public class FeedbackController {
     @PreAuthorize("hasRole('CITIZEN')")
     public FeedbackResponse getMyFeedbackById(
             @PathVariable UUID feedbackId,
-            @AuthenticationPrincipal CustomUserDetails userDetails
+            @AuthenticationPrincipal AuthenticatedUser userDetails
     ) {
         Feedback feedback = feedbackService.getFeedbackById(
                 feedbackId,
