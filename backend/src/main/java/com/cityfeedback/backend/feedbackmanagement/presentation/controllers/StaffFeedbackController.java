@@ -1,5 +1,6 @@
 package com.cityfeedback.backend.feedbackmanagement.presentation.controllers;
 
+import com.cityfeedback.backend.feedbackmanagement.application.commands.ChangeFeedbackStatusCommand;
 import com.cityfeedback.backend.feedbackmanagement.application.services.FeedbackService;
 import com.cityfeedback.backend.feedbackmanagement.presentation.requests.ChangeFeedbackStatusRequest;
 import com.cityfeedback.backend.feedbackmanagement.presentation.responses.FeedbackResponse;
@@ -82,7 +83,12 @@ public class StaffFeedbackController {
             @PathVariable UUID feedbackId,
             @Valid @RequestBody ChangeFeedbackStatusRequest request
     ) {
-        feedbackService.changeFeedbackStatus(feedbackId, request.status());
+        feedbackService.changeFeedbackStatus(
+                new ChangeFeedbackStatusCommand(
+                        feedbackId,
+                        request.status()
+                )
+        );
 
         return FeedbackResponse.from(
                 feedbackService.getFeedbackById(feedbackId)

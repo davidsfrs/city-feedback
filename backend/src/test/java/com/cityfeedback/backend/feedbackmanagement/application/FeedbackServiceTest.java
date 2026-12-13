@@ -1,6 +1,7 @@
 package com.cityfeedback.backend.feedbackmanagement.application;
 
 import com.cityfeedback.backend.common.application.ports.DomainEventPublisher;
+import com.cityfeedback.backend.feedbackmanagement.application.commands.ChangeFeedbackStatusCommand;
 import com.cityfeedback.backend.feedbackmanagement.application.commands.SubmitFeedbackCommand;
 import com.cityfeedback.backend.feedbackmanagement.application.exceptions.CategoryNotFoundException;
 import com.cityfeedback.backend.feedbackmanagement.application.exceptions.FeedbackNotFoundException;
@@ -277,8 +278,10 @@ class FeedbackServiceTest {
         );
 
         feedbackService.changeFeedbackStatus(
-                feedback.getId(),
-                FeedbackStatus.UNDER_REVIEW
+                new ChangeFeedbackStatusCommand(
+                        feedback.getId(),
+                        FeedbackStatus.UNDER_REVIEW
+                )
         );
 
         assertEquals(FeedbackStatus.UNDER_REVIEW, feedback.getStatus());
@@ -290,8 +293,10 @@ class FeedbackServiceTest {
 
         assertThrows(FeedbackNotFoundException.class, () ->
                 feedbackService.changeFeedbackStatus(
-                        feedbackId,
-                        FeedbackStatus.UNDER_REVIEW
+                        new ChangeFeedbackStatusCommand(
+                                feedbackId,
+                                FeedbackStatus.UNDER_REVIEW
+                        )
                 )
         );
     }
@@ -317,8 +322,10 @@ class FeedbackServiceTest {
 
         assertThrows(InvalidFeedbackStatusTransitionException.class, () ->
                 feedbackService.changeFeedbackStatus(
-                        feedback.getId(),
-                        FeedbackStatus.RESOLVED
+                        new ChangeFeedbackStatusCommand(
+                                feedback.getId(),
+                                FeedbackStatus.RESOLVED
+                        )
                 )
         );
 
@@ -437,8 +444,10 @@ class FeedbackServiceTest {
         reset(domainEventPublisher);
 
         feedbackService.changeFeedbackStatus(
-                feedback.getId(),
-                FeedbackStatus.UNDER_REVIEW
+                new ChangeFeedbackStatusCommand(
+                        feedback.getId(),
+                        FeedbackStatus.UNDER_REVIEW
+                )
         );
 
         assertEquals(

@@ -1,6 +1,7 @@
 package com.cityfeedback.backend.feedbackmanagement.application.services;
 
 import com.cityfeedback.backend.common.application.ports.DomainEventPublisher;
+import com.cityfeedback.backend.feedbackmanagement.application.commands.ChangeFeedbackStatusCommand;
 import com.cityfeedback.backend.feedbackmanagement.application.commands.SubmitFeedbackCommand;
 import com.cityfeedback.backend.feedbackmanagement.application.exceptions.CategoryNotFoundException;
 import com.cityfeedback.backend.feedbackmanagement.application.exceptions.FeedbackNotFoundException;
@@ -8,7 +9,6 @@ import com.cityfeedback.backend.feedbackmanagement.domain.model.Feedback;
 import com.cityfeedback.backend.feedbackmanagement.domain.model.FeedbackCategory;
 import com.cityfeedback.backend.feedbackmanagement.domain.repositories.FeedbackCategoryRepository;
 import com.cityfeedback.backend.feedbackmanagement.domain.repositories.FeedbackRepository;
-import com.cityfeedback.backend.feedbackmanagement.domain.model.FeedbackStatus;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 
@@ -79,11 +79,11 @@ public class FeedbackService {
         return feedbackRepository.findAll();
     }
 
-    public void changeFeedbackStatus(UUID feedbackId, FeedbackStatus newStatus) {
-        Feedback feedback = feedbackRepository.findById(feedbackId)
-                .orElseThrow(() -> new FeedbackNotFoundException(feedbackId));
+    public void changeFeedbackStatus(ChangeFeedbackStatusCommand command) {
+        Feedback feedback = feedbackRepository.findById(command.feedbackId())
+                .orElseThrow(() -> new FeedbackNotFoundException(command.feedbackId()));
 
-        feedback.changeStatus(newStatus);
+        feedback.changeStatus(command.newStatus());
         feedbackRepository.save(feedback);
         domainEventPublisher.publishAll(feedback.pullDomainEvents());
     }
