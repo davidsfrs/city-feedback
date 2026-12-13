@@ -1,4 +1,3 @@
-
 package com.cityfeedback.backend.config;
 
 import com.cityfeedback.backend.feedbackmanagement.domain.model.FeedbackCategory;
@@ -15,11 +14,17 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import java.util.List;
 
 @Configuration
 @Profile("dev")
 public class DevDataSeeder {
+
+    private static final Logger logger =
+            LoggerFactory.getLogger(DevDataSeeder.class);
 
     private final String adminPassword;
 
@@ -51,7 +56,7 @@ public class DevDataSeeder {
                 userService.changeUserRole(admin.getId(), UserRole.ADMIN);
             }
 
-            System.out.println("Development admin is ready.");
+            logger.info("Development admin is ready.");
 
         } catch (UserNotFoundException exception) {
             if (adminPassword == null || adminPassword.isBlank()) {
@@ -125,6 +130,5 @@ public class DevDataSeeder {
             }
         }
 
-        System.out.println("Development categories are ready.");
-    }
+        logger.info("Development categories are ready.");    }
 }
