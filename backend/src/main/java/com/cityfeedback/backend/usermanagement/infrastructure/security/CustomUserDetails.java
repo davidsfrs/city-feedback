@@ -1,6 +1,7 @@
 package com.cityfeedback.backend.usermanagement.infrastructure.security;
 
-import com.cityfeedback.backend.usermanagement.domain.UserRole;
+import com.cityfeedback.backend.common.security.AuthenticatedUser;
+import com.cityfeedback.backend.common.security.UserRole;
 
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.GrantedAuthority;
@@ -11,7 +12,7 @@ import java.util.EnumSet;
 import java.util.Set;
 import java.util.UUID;
 
-public class CustomUserDetails extends User {
+public class CustomUserDetails extends User implements AuthenticatedUser {
 
     private final UUID userId;
 
@@ -26,10 +27,12 @@ public class CustomUserDetails extends User {
         this.userId = userId;
     }
 
+    @Override
     public UUID getUserId() {
         return userId;
     }
 
+    @Override
     public UserRole getUserRole() {
         Set<UserRole> roles = EnumSet.noneOf(UserRole.class);
 

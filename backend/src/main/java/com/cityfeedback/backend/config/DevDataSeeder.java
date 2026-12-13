@@ -1,12 +1,14 @@
 package com.cityfeedback.backend.config;
 
-import com.cityfeedback.backend.feedbackmanagement.domain.FeedbackCategory;
-import com.cityfeedback.backend.feedbackmanagement.domain.FeedbackCategoryRepository;
-import com.cityfeedback.backend.usermanagement.application.UserService;
-import com.cityfeedback.backend.usermanagement.application.exception.UserNotFoundException;
-import com.cityfeedback.backend.usermanagement.domain.User;
-import com.cityfeedback.backend.usermanagement.domain.UserRole;
-
+import com.cityfeedback.backend.common.security.UserRole;
+import com.cityfeedback.backend.feedbackmanagement.domain.model.FeedbackCategory;
+import com.cityfeedback.backend.feedbackmanagement.domain.repositories.FeedbackCategoryRepository;
+import com.cityfeedback.backend.usermanagement.application.commands.RegisterUserCommand;
+import com.cityfeedback.backend.usermanagement.application.services.UserService;
+import com.cityfeedback.backend.usermanagement.domain.exceptions.UserNotFoundException;
+import com.cityfeedback.backend.usermanagement.domain.model.User;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
@@ -18,6 +20,9 @@ import java.util.List;
 @Configuration
 @Profile("dev")
 public class DevDataSeeder {
+
+    private static final Logger logger =
+            LoggerFactory.getLogger(DevDataSeeder.class);
 
     private final String adminPassword;
 
@@ -46,13 +51,10 @@ public class DevDataSeeder {
             User admin = userService.findByEmail(email);
 
             if (admin.getRole() != UserRole.ADMIN) {
-                userService.changeUserRole(
-                        admin.getId(),
-                        UserRole.ADMIN
-                );
+                userService.changeUserRole(admin.getId(), UserRole.ADMIN);
             }
 
-            System.out.println("Development admin is ready.");
+            logger.info("Development admin is ready.");
 
         } catch (UserNotFoundException exception) {
             if (adminPassword == null || adminPassword.isBlank()) {
@@ -61,19 +63,18 @@ public class DevDataSeeder {
                 );
             }
 
-            User admin = userService.registerCitizen(
+            RegisterUserCommand command = new RegisterUserCommand(
                     "Dev",
                     "Admin",
                     email,
                     adminPassword
             );
 
-            userService.changeUserRole(
-                    admin.getId(),
-                    UserRole.ADMIN
-            );
+            User admin = userService.registerCitizen(command);
 
-            System.out.println("Development admin created.");
+            userService.changeUserRole(admin.getId(), UserRole.ADMIN);
+
+            logger.info("Development admin created.");
         }
     }
 
@@ -127,6 +128,6 @@ public class DevDataSeeder {
             }
         }
 
-        System.out.println("Development categories are ready.");
+        logger.info("Development categories are ready.");
     }
 }

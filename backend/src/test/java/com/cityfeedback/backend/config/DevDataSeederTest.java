@@ -1,16 +1,16 @@
 package com.cityfeedback.backend.config;
 
-import com.cityfeedback.backend.feedbackmanagement.domain.FeedbackCategory;
-import com.cityfeedback.backend.feedbackmanagement.domain.FeedbackCategoryRepository;
+import com.cityfeedback.backend.common.application.ports.DomainEventPublisher;
+import com.cityfeedback.backend.common.security.UserRole;
+import com.cityfeedback.backend.feedbackmanagement.domain.model.FeedbackCategory;
+import com.cityfeedback.backend.feedbackmanagement.domain.repositories.FeedbackCategoryRepository;
 import com.cityfeedback.backend.feedbackmanagement.infrastructure.persistence.InMemoryFeedbackCategoryRepository;
-import com.cityfeedback.backend.usermanagement.application.BCryptPasswordHasher;
-import com.cityfeedback.backend.usermanagement.application.UserService;
-import com.cityfeedback.backend.usermanagement.application.exception.UserNotFoundException;
-import com.cityfeedback.backend.usermanagement.domain.User;
-import com.cityfeedback.backend.usermanagement.domain.UserRepository;
-import com.cityfeedback.backend.usermanagement.domain.UserRole;
+import com.cityfeedback.backend.usermanagement.application.commands.RegisterUserCommand;
+import com.cityfeedback.backend.usermanagement.application.services.UserService;
+import com.cityfeedback.backend.usermanagement.domain.exceptions.UserNotFoundException;
+import com.cityfeedback.backend.usermanagement.domain.model.User;
+import com.cityfeedback.backend.usermanagement.domain.repositories.UserRepository;
 import com.cityfeedback.backend.usermanagement.infrastructure.persistence.InMemoryUserRepository;
-
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.CommandLineRunner;
@@ -18,28 +18,27 @@ import org.springframework.boot.CommandLineRunner;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.mock;
 
 class DevDataSeederTest {
 
-    private static final String ADMIN_EMAIL =
-            "admin@cityfeedback.local";
-
-    private static final String TEST_PASSWORD =
-            "DevAdminTest123!";
+    private static final String ADMIN_EMAIL = "admin@cityfeedback.local";
+    private static final String TEST_PASSWORD = "DevAdminTest123!";
 
     private UserService userService;
-
     private FeedbackCategoryRepository categoryRepository;
-
     private DevDataSeeder devDataSeeder;
 
     @BeforeEach
     void setUp() {
         UserRepository userRepository = new InMemoryUserRepository();
 
+        DomainEventPublisher eventPublisher = mock(DomainEventPublisher.class);
+
         userService = new UserService(
                 userRepository,
-                new BCryptPasswordHasher()
+                new com.cityfeedback.backend.usermanagement.infrastructure.security.BCryptPasswordHasher(),
+                eventPublisher
         );
 
         categoryRepository = new InMemoryFeedbackCategoryRepository();
@@ -47,20 +46,12 @@ class DevDataSeederTest {
         devDataSeeder = new DevDataSeeder(TEST_PASSWORD);
     }
 
-    // --------------------------------------------------
-    // Admin Seeder Tests
-    // --------------------------------------------------
-
     @Test
     void shouldCreateAdminWhenAdminDoesNotExist() throws Exception {
-        // Arrange
-        CommandLineRunner runner =
-                devDataSeeder.seedAdminData(userService);
+        CommandLineRunner runner = devDataSeeder.seedAdminData(userService);
 
-        // Act
         runner.run();
 
-        // Assert
         User admin = userService.findByEmail(ADMIN_EMAIL);
 
         assertNotNull(admin);
@@ -70,28 +61,19 @@ class DevDataSeederTest {
     }
 
     @Test
-    void shouldNotCreateDuplicateAdminWhenAdminAlreadyExists()
-            throws Exception {
-        // Arrange
+    void shouldNotCreateDuplicateAdminWhenAdminAlreadyExists() throws Exception {
         User existingAdmin = userService.registerCitizen(
-                "Dev",
-                "Admin",
-                ADMIN_EMAIL,
-                TEST_PASSWORD
+                new RegisterUserCommand(
+                        "Dev", "Admin", ADMIN_EMAIL, TEST_PASSWORD
+                )
         );
 
-        userService.changeUserRole(
-                existingAdmin.getId(),
-                UserRole.ADMIN
-        );
+        userService.changeUserRole(existingAdmin.getId(), UserRole.ADMIN);
 
-        CommandLineRunner runner =
-                devDataSeeder.seedAdminData(userService);
+        CommandLineRunner runner = devDataSeeder.seedAdminData(userService);
 
-        // Act
         runner.run();
 
-        // Assert
         User admin = userService.findByEmail(ADMIN_EMAIL);
 
         assertEquals(existingAdmin.getId(), admin.getId());
@@ -100,23 +82,18 @@ class DevDataSeederTest {
 
     @Test
     void shouldPromoteExistingUserToAdmin() throws Exception {
-        // Arrange
         User existingUser = userService.registerCitizen(
-                "Existing",
-                "User",
-                ADMIN_EMAIL,
-                TEST_PASSWORD
+                new RegisterUserCommand(
+                        "Existing", "User", ADMIN_EMAIL, TEST_PASSWORD
+                )
         );
 
         assertEquals(UserRole.CITIZEN, existingUser.getRole());
 
-        CommandLineRunner runner =
-                devDataSeeder.seedAdminData(userService);
+        CommandLineRunner runner = devDataSeeder.seedAdminData(userService);
 
-        // Act
         runner.run();
 
-        // Assert
         User updatedUser = userService.findByEmail(ADMIN_EMAIL);
 
         assertEquals(existingUser.getId(), updatedUser.getId());
@@ -125,14 +102,10 @@ class DevDataSeederTest {
 
     @Test
     void shouldThrowExceptionWhenPasswordIsMissingAndAdminDoesNotExist() {
-        // Arrange
-        DevDataSeeder seederWithoutPassword =
-                new DevDataSeeder(null);
+        DevDataSeeder seederWithoutPassword = new DevDataSeeder(null);
 
-        CommandLineRunner runner =
-                seederWithoutPassword.seedAdminData(userService);
+        CommandLineRunner runner = seederWithoutPassword.seedAdminData(userService);
 
-        // Act & Assert
         IllegalStateException exception = assertThrows(
                 IllegalStateException.class,
                 () -> runner.run()
@@ -149,64 +122,42 @@ class DevDataSeederTest {
         );
     }
 
-    // --------------------------------------------------
-    // Category Seeder Tests
-    // --------------------------------------------------
-
     @Test
     void shouldSeedEightDefaultCategories() throws Exception {
-        // Arrange
-        CommandLineRunner runner =
-                devDataSeeder.seedCategoryData(categoryRepository);
+        CommandLineRunner runner = devDataSeeder.seedCategoryData(categoryRepository);
 
-        // Act
         runner.run();
 
-        // Assert
-        List<FeedbackCategory> categories =
-                categoryRepository.findAll();
+        List<FeedbackCategory> categories = categoryRepository.findAll();
 
         assertEquals(8, categories.size());
+        assertTrue(categories.stream().allMatch(FeedbackCategory::isActive));
 
         assertTrue(categories.stream()
-                .allMatch(FeedbackCategory::isActive));
+                .anyMatch(category -> category.getName().equals("Straßen und Verkehr")));
 
         assertTrue(categories.stream()
-                .anyMatch(category ->
-                        category.getName().equals("Straßen und Verkehr")));
+                .anyMatch(category -> category.getName().equals("Müll und Sauberkeit")));
 
         assertTrue(categories.stream()
-                .anyMatch(category ->
-                        category.getName().equals("Müll und Sauberkeit")));
+                .anyMatch(category -> category.getName().equals("Parks und Grünanlagen")));
 
         assertTrue(categories.stream()
-                .anyMatch(category ->
-                        category.getName().equals("Parks und Grünanlagen")));
-
-        assertTrue(categories.stream()
-                .anyMatch(category ->
-                        category.getName().equals("Sonstiges")));
+                .anyMatch(category -> category.getName().equals("Sonstiges")));
     }
 
     @Test
-    void shouldNotCreateDuplicateCategoriesWhenExecutedTwice()
-            throws Exception {
-        // Arrange
-        CommandLineRunner runner =
-                devDataSeeder.seedCategoryData(categoryRepository);
+    void shouldNotCreateDuplicateCategoriesWhenExecutedTwice() throws Exception {
+        CommandLineRunner runner = devDataSeeder.seedCategoryData(categoryRepository);
 
-        // Act
         runner.run();
         runner.run();
 
-        // Assert
         assertEquals(8, categoryRepository.findAll().size());
     }
 
     @Test
-    void shouldKeepExistingCategoriesWithoutCreatingDuplicates()
-            throws Exception {
-        // Arrange
+    void shouldKeepExistingCategoriesWithoutCreatingDuplicates() throws Exception {
         FeedbackCategory existingCategory = new FeedbackCategory(
                 "Straßen und Verkehr",
                 "Meine eigene Beschreibung"
@@ -214,15 +165,11 @@ class DevDataSeederTest {
 
         categoryRepository.save(existingCategory);
 
-        CommandLineRunner runner =
-                devDataSeeder.seedCategoryData(categoryRepository);
+        CommandLineRunner runner = devDataSeeder.seedCategoryData(categoryRepository);
 
-        // Act
         runner.run();
 
-        // Assert
-        List<FeedbackCategory> categories =
-                categoryRepository.findAll();
+        List<FeedbackCategory> categories = categoryRepository.findAll();
 
         assertEquals(8, categories.size());
 
@@ -230,14 +177,7 @@ class DevDataSeederTest {
                 .findById(existingCategory.getCategoryId())
                 .orElseThrow();
 
-        assertEquals(
-                "Straßen und Verkehr",
-                savedCategory.getName()
-        );
-
-        assertEquals(
-                "Meine eigene Beschreibung",
-                savedCategory.getDescription()
-        );
+        assertEquals("Straßen und Verkehr", savedCategory.getName());
+        assertEquals("Meine eigene Beschreibung", savedCategory.getDescription());
     }
 }

@@ -1,7 +1,7 @@
 package com.cityfeedback.backend.feedbackmanagement.infrastructure.persistence;
 
-import com.cityfeedback.backend.feedbackmanagement.domain.Feedback;
-import com.cityfeedback.backend.feedbackmanagement.domain.FeedbackRepository;
+import com.cityfeedback.backend.feedbackmanagement.domain.model.Feedback;
+import com.cityfeedback.backend.feedbackmanagement.domain.repositories.FeedbackRepository;
 import org.springframework.stereotype.Repository;
 
 import java.util.*;
@@ -22,7 +22,22 @@ public class InMemoryFeedbackRepository implements FeedbackRepository {
 
     @Override
     public Optional<Feedback> findById(UUID id) {
+        if (id == null) {
+            return Optional.empty();
+        }
+
         return Optional.ofNullable(feedbacks.get(id));
+    }
+
+    @Override
+    public Optional<Feedback> findByCommentId(UUID commentId) {
+        if (commentId == null) {
+            return Optional.empty();
+        }
+
+        return feedbacks.values().stream()
+                .filter(feedback -> feedback.findCommentById(commentId).isPresent())
+                .findFirst();
     }
 
     @Override
