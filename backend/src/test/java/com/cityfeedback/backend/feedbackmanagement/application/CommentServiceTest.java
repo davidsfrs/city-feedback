@@ -1,8 +1,10 @@
 package com.cityfeedback.backend.feedbackmanagement.application;
 
+import com.cityfeedback.backend.common.application.ports.DomainEventPublisher;
 import com.cityfeedback.backend.feedbackmanagement.application.exceptions.CommentNotFoundException;
 import com.cityfeedback.backend.feedbackmanagement.application.exceptions.FeedbackNotFoundException;
 import com.cityfeedback.backend.feedbackmanagement.application.services.CommentService;
+import com.cityfeedback.backend.feedbackmanagement.domain.events.CommentAddedEvent;
 import com.cityfeedback.backend.feedbackmanagement.domain.model.Comment;
 import com.cityfeedback.backend.feedbackmanagement.domain.repositories.CommentRepository;
 import com.cityfeedback.backend.feedbackmanagement.domain.model.Feedback;
@@ -19,6 +21,8 @@ import java.util.List;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.argThat;
+import static org.mockito.Mockito.*;
 
 class CommentServiceTest {
 
@@ -30,14 +34,18 @@ class CommentServiceTest {
     private UUID otherUserId;
     private UUID feedbackId;
 
+    private DomainEventPublisher domainEventPublisher;
+
     @BeforeEach
     void setUp() {
         commentRepository = new InMemoryCommentRepository();
         feedbackRepository = new InMemoryFeedbackRepository();
+        domainEventPublisher = mock(DomainEventPublisher.class);
 
         commentService = new CommentService(
                 commentRepository,
-                feedbackRepository
+                feedbackRepository,
+                domainEventPublisher
         );
 
         authorId = UUID.randomUUID();
@@ -194,6 +202,56 @@ class CommentServiceTest {
                         "Test comment"
                 )
         );
+    }
+
+    @Test
+    void shouldPublishCommentAddedEventAfterSavingComment() {
+        // Act
+        Comment comment = commentService.createCommentAsAuthor(
+                feedbackId,
+                authorId,
+                authorId,
+                UserRole.CITIZEN,
+                "This is a test comment"
+        );
+
+        // Assert: Comment was saved
+        assertTrue(commentRepository.findById(comment.getId()).isPresent());
+
+        // Assert: CommentAddedEvent was published
+        verify(domainEventPublisher).publishAll(argThat(events ->
+                events.size() == 1
+                        && events.get(0) instanceof CommentAddedEvent
+        ));
+    }
+
+    @Test
+    void shouldNotPublishEventWhenSavingCommentFails() {
+        // Arrange
+        CommentRepository failingRepository = mock(CommentRepository.class);
+
+        doThrow(new RuntimeException("Database error"))
+                .when(failingRepository)
+                .save(any(Comment.class));
+
+        CommentService service = new CommentService(
+                failingRepository,
+                feedbackRepository,
+                domainEventPublisher
+        );
+
+        // Act & Assert
+        assertThrows(RuntimeException.class, () ->
+                service.createCommentAsAuthor(
+                        feedbackId,
+                        authorId,
+                        authorId,
+                        UserRole.CITIZEN,
+                        "This is a test comment"
+                )
+        );
+
+        verifyNoInteractions(domainEventPublisher);
     }
 
     // -------------------------------------------------------------------------

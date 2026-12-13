@@ -1,9 +1,13 @@
 package com.cityfeedback.backend.feedbackmanagement.domain.model;
 
+import com.cityfeedback.backend.feedbackmanagement.domain.events.CommentAddedEvent;
+import com.cityfeedback.backend.feedbackmanagement.domain.events.DomainEvent;
 import lombok.Getter;
 
 import java.time.LocalDateTime;
-import java.util.Objects;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import java.util.UUID;
 
 @Getter
@@ -17,52 +21,79 @@ public class Comment {
     private final String content;
     private final LocalDateTime createdAt;
 
+    private final List<DomainEvent> domainEvents = new ArrayList<>();
+
     public Comment(UUID feedbackId, UUID authorId, String content) {
-        this(UUID.randomUUID(), feedbackId, authorId, content, LocalDateTime.now());
+        this(
+                UUID.randomUUID(),
+                feedbackId,
+                authorId,
+                content,
+                LocalDateTime.now()
+        );
     }
 
-    public Comment(UUID id, UUID feedbackId, UUID authorId, String content, LocalDateTime createdAt) {
+    public Comment(
+            UUID id,
+            UUID feedbackId,
+            UUID authorId,
+            String content,
+            LocalDateTime createdAt
+    ) {
+
         if (id == null) {
             throw new IllegalArgumentException("Comment ID must not be null");
         }
+
         if (feedbackId == null) {
             throw new IllegalArgumentException("Feedback ID must not be null");
         }
+
         if (authorId == null) {
             throw new IllegalArgumentException("Author ID must not be null");
         }
-        if (createdAt == null) {
-            throw new IllegalArgumentException("Created timestamp must not be null");
+
+        if (content == null || content.isBlank()) {
+            throw new IllegalArgumentException("Comment content must not be null or blank");
         }
-        validateContent(content);
+
+        if (content.trim().length() > MAX_CONTENT_LENGTH) {
+            throw new IllegalArgumentException(
+                    "Comment content must not exceed "
+                            + MAX_CONTENT_LENGTH + " characters"
+            );
+        }
+
+        if (createdAt == null) {
+            throw new IllegalArgumentException("Created at must not be null");
+        }
 
         this.id = id;
         this.feedbackId = feedbackId;
         this.authorId = authorId;
         this.content = content.trim();
         this.createdAt = createdAt;
+
+        registerEvent(new CommentAddedEvent(
+                this.id,
+                this.feedbackId,
+                this.authorId,
+                this.createdAt
+        ));
     }
 
-    private void validateContent(String content) {
-        if (content == null || content.isBlank()) {
-            throw new IllegalArgumentException("Comment content must not be null or blank");
-        }
-        if (content.trim().length() > MAX_CONTENT_LENGTH) {
-            throw new IllegalArgumentException(
-                    "Comment content must not exceed " + MAX_CONTENT_LENGTH + " characters"
-            );
-        }
+    private void registerEvent(DomainEvent event) {
+        domainEvents.add(event);
     }
 
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof Comment comment)) return false;
-        return Objects.equals(id, comment.id);
+    public List<DomainEvent> getDomainEvents() {
+        return Collections.unmodifiableList(domainEvents);
     }
 
-    @Override
-    public int hashCode() {
-        return Objects.hash(id);
+    public List<DomainEvent> pullDomainEvents() {
+        List<DomainEvent> events = List.copyOf(domainEvents);
+        domainEvents.clear();
+
+        return events;
     }
 }

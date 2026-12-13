@@ -1,7 +1,9 @@
 package com.cityfeedback.backend.feedbackmanagement.application.services;
 
+import com.cityfeedback.backend.common.application.ports.DomainEventPublisher;
 import com.cityfeedback.backend.feedbackmanagement.application.exceptions.CommentNotFoundException;
 import com.cityfeedback.backend.feedbackmanagement.application.exceptions.FeedbackNotFoundException;
+import com.cityfeedback.backend.feedbackmanagement.domain.events.DomainEvent;
 import com.cityfeedback.backend.feedbackmanagement.domain.model.Comment;
 import com.cityfeedback.backend.feedbackmanagement.domain.repositories.CommentRepository;
 import com.cityfeedback.backend.feedbackmanagement.domain.model.Feedback;
@@ -18,13 +20,16 @@ public class CommentService {
 
     private final CommentRepository commentRepository;
     private final FeedbackRepository feedbackRepository;
+    private final DomainEventPublisher domainEventPublisher;
 
     public CommentService(
             CommentRepository commentRepository,
-            FeedbackRepository feedbackRepository
+            FeedbackRepository feedbackRepository,
+            DomainEventPublisher domainEventPublisher
     ) {
         this.commentRepository = commentRepository;
         this.feedbackRepository = feedbackRepository;
+        this.domainEventPublisher = domainEventPublisher;
     }
 
     public Comment createCommentAsAuthor(
@@ -65,7 +70,11 @@ public class CommentService {
         }
 
         Comment comment = new Comment(feedbackId, authorId, content);
+
         commentRepository.save(comment);
+
+        List<DomainEvent> events = comment.pullDomainEvents();
+        domainEventPublisher.publishAll(events);
 
         return comment;
     }

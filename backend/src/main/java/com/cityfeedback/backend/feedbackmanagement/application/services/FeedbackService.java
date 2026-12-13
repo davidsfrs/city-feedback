@@ -1,5 +1,6 @@
 package com.cityfeedback.backend.feedbackmanagement.application.services;
 
+import com.cityfeedback.backend.common.application.ports.DomainEventPublisher;
 import com.cityfeedback.backend.feedbackmanagement.application.exceptions.CategoryNotFoundException;
 import com.cityfeedback.backend.feedbackmanagement.application.exceptions.FeedbackNotFoundException;
 import com.cityfeedback.backend.feedbackmanagement.application.exceptions.InactiveCategoryException;
@@ -19,13 +20,16 @@ public class FeedbackService {
 
     private final FeedbackRepository feedbackRepository;
     private final FeedbackCategoryRepository categoryRepository;
+    private final DomainEventPublisher domainEventPublisher;
 
     public FeedbackService(
             FeedbackRepository feedbackRepository,
-            FeedbackCategoryRepository categoryRepository
+            FeedbackCategoryRepository categoryRepository,
+            DomainEventPublisher domainEventPublisher
     ) {
         this.feedbackRepository = feedbackRepository;
         this.categoryRepository = categoryRepository;
+        this.domainEventPublisher = domainEventPublisher;
     }
 
     public Feedback submitFeedback(
@@ -49,6 +53,8 @@ public class FeedbackService {
         );
 
         feedbackRepository.save(feedback);
+        domainEventPublisher.publishAll(feedback.pullDomainEvents());
+
         return feedback;
     }
 
@@ -86,5 +92,6 @@ public class FeedbackService {
 
         feedback.changeStatus(newStatus);
         feedbackRepository.save(feedback);
+        domainEventPublisher.publishAll(feedback.pullDomainEvents());
     }
 }

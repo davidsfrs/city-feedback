@@ -1,9 +1,15 @@
 package com.cityfeedback.backend.feedbackmanagement.domain.model;
 
+import com.cityfeedback.backend.feedbackmanagement.domain.events.DomainEvent;
+import com.cityfeedback.backend.feedbackmanagement.domain.events.FeedbackSubmittedEvent;
+import com.cityfeedback.backend.feedbackmanagement.domain.events.FeedbackStatusChangedEvent;
 import com.cityfeedback.backend.feedbackmanagement.domain.exceptions.InvalidFeedbackStatusTransitionException;
 import lombok.Getter;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import java.util.UUID;
 
 @Getter
@@ -21,7 +27,14 @@ public class Feedback {
         private final UUID citizenId;
         private final UUID categoryId;
 
-        public Feedback(String title, String description, UUID citizenId, UUID categoryId) {
+        private final List<DomainEvent> domainEvents = new ArrayList<>();
+
+        public Feedback(
+                String title,
+                String description,
+                UUID citizenId,
+                UUID categoryId
+        ) {
 
                 if (title == null || title.isBlank()) {
                         throw new IllegalArgumentException(
@@ -67,15 +80,49 @@ public class Feedback {
                 this.createdAt = LocalDateTime.now();
                 this.updatedAt = this.createdAt;
                 this.status = FeedbackStatus.SUBMITTED;
+
+                registerEvent(new FeedbackSubmittedEvent(
+                        this.id,
+                        this.citizenId,
+                        this.categoryId,
+                        this.createdAt
+                ));
         }
 
         public void changeStatus(FeedbackStatus newStatus) {
 
-                if (!status.canTransitionTo(newStatus)) {
-                        throw new InvalidFeedbackStatusTransitionException(status, newStatus);
+                FeedbackStatus previousStatus = this.status;
+
+                if (!previousStatus.canTransitionTo(newStatus)) {
+                        throw new InvalidFeedbackStatusTransitionException(
+                                previousStatus,
+                                newStatus
+                        );
                 }
 
                 this.status = newStatus;
                 this.updatedAt = LocalDateTime.now();
+
+                registerEvent(new FeedbackStatusChangedEvent(
+                        this.id,
+                        previousStatus,
+                        newStatus,
+                        this.updatedAt
+                ));
+        }
+
+        private void registerEvent(DomainEvent event) {
+                domainEvents.add(event);
+        }
+
+        public List<DomainEvent> getDomainEvents() {
+                return Collections.unmodifiableList(domainEvents);
+        }
+
+        public List<DomainEvent> pullDomainEvents() {
+                List<DomainEvent> events = List.copyOf(domainEvents);
+                domainEvents.clear();
+
+                return events;
         }
 }

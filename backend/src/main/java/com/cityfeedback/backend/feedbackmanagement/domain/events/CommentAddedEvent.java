@@ -1,0 +1,12 @@
+package com.cityfeedback.backend.feedbackmanagement.domain.events;
+
+import java.time.LocalDateTime;
+import java.util.UUID;
+
+public record CommentAddedEvent(
+        UUID commentId,
+        UUID feedbackId,
+        UUID authorId,
+        LocalDateTime occurredAt
+) implements DomainEvent {
+}

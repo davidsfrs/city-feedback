@@ -1,27 +1,33 @@
 package com.cityfeedback.backend.feedbackmanagement.domain;
 
+import com.cityfeedback.backend.feedbackmanagement.domain.events.DomainEvent;
+import com.cityfeedback.backend.feedbackmanagement.domain.events.FeedbackStatusChangedEvent;
+import com.cityfeedback.backend.feedbackmanagement.domain.events.FeedbackSubmittedEvent;
+import com.cityfeedback.backend.feedbackmanagement.domain.exceptions.InvalidFeedbackStatusTransitionException;
 import com.cityfeedback.backend.feedbackmanagement.domain.model.Feedback;
 import com.cityfeedback.backend.feedbackmanagement.domain.model.FeedbackStatus;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 class FeedbackTest {
 
-    @Test
-    void shouldCreateFeedbackWithValidData() {
-        String title = "Kaputte Straßenlaterne";
-        String description = "Das geht jetzt schon seit Monaten so. Weserstraße, Ecke Pannierstraße.";
-
-        Feedback feedback = new Feedback(
-                title,
-                description,
+    private Feedback createFeedback() {
+        return new Feedback(
+                "Kaputte Straßenlaterne",
+                "Das geht jetzt schon seit Monaten so. Weserstraße, Ecke Pannierstraße.",
                 UUID.randomUUID(),
                 UUID.randomUUID()
         );
+    }
+
+    @Test
+    void shouldCreateFeedbackWithValidData() {
+        Feedback feedback = createFeedback();
 
         assertNotNull(feedback);
     }
@@ -44,15 +50,7 @@ class FeedbackTest {
 
     @Test
     void shouldGenerateUuidAutomatically() {
-        String title = "Kaputte Straßenlaterne";
-        String description = "Das geht jetzt schon seit Monaten so. Weserstraße, Ecke Pannierstraße.";
-
-        Feedback feedback = new Feedback(
-                title,
-                description,
-                UUID.randomUUID(),
-                UUID.randomUUID()
-        );
+        Feedback feedback = createFeedback();
 
         assertNotNull(feedback.getId());
         assertInstanceOf(UUID.class, feedback.getId());
@@ -60,15 +58,7 @@ class FeedbackTest {
 
     @Test
     void shouldHaveSubmittedStatusAfterCreation() {
-        String title = "Kaputte Straßenlaterne";
-        String description = "Das geht jetzt schon seit Monaten so. Weserstraße, Ecke Pannierstraße.";
-
-        Feedback feedback = new Feedback(
-                title,
-                description,
-                UUID.randomUUID(),
-                UUID.randomUUID()
-        );
+        Feedback feedback = createFeedback();
 
         Assertions.assertEquals(
                 FeedbackStatus.SUBMITTED,
@@ -254,4 +244,77 @@ class FeedbackTest {
                 )
         );
     }
+
+    // Domain Event Tests
+
+    @Test
+    void shouldRegisterFeedbackSubmittedEventWhenCreated() {
+        Feedback feedback = createFeedback();
+
+        List<DomainEvent> events = feedback.getDomainEvents();
+
+        assertEquals(1, events.size());
+        assertInstanceOf(FeedbackSubmittedEvent.class, events.get(0));
+
+        FeedbackSubmittedEvent event =
+                (FeedbackSubmittedEvent) events.get(0);
+
+        assertEquals(feedback.getId(), event.feedbackId());
+        assertEquals(feedback.getCitizenId(), event.citizenId());
+        assertEquals(feedback.getCategoryId(), event.categoryId());
+        assertNotNull(event.occurredAt());
+    }
+
+    @Test
+    void shouldRegisterStatusChangedEventWhenStatusChanges() {
+        Feedback feedback = createFeedback();
+
+        FeedbackStatus previousStatus = feedback.getStatus();
+        FeedbackStatus newStatus = FeedbackStatus.UNDER_REVIEW;
+
+        feedback.changeStatus(newStatus);
+
+        List<DomainEvent> events = feedback.getDomainEvents();
+
+        assertEquals(2, events.size());
+
+        FeedbackStatusChangedEvent event = events.stream()
+                .filter(FeedbackStatusChangedEvent.class::isInstance)
+                .map(FeedbackStatusChangedEvent.class::cast)
+                .findFirst()
+                .orElseThrow();
+
+        assertEquals(feedback.getId(), event.feedbackId());
+        assertEquals(previousStatus, event.previousStatus());
+        assertEquals(newStatus, event.newStatus());
+        assertNotNull(event.occurredAt());
+    }
+
+    @Test
+    void shouldNotRegisterEventWhenStatusTransitionIsInvalid() {
+        Feedback feedback = createFeedback();
+
+        int eventsBefore = feedback.getDomainEvents().size();
+
+        assertThrows(
+                InvalidFeedbackStatusTransitionException.class,
+                () -> feedback.changeStatus(FeedbackStatus.RESOLVED)
+        );
+
+        assertEquals(eventsBefore, feedback.getDomainEvents().size());
+    }
+
+    @Test
+    void shouldClearDomainEventsWhenPulled() {
+        Feedback feedback = createFeedback();
+
+        List<DomainEvent> pulledEvents = feedback.pullDomainEvents();
+
+        assertEquals(1, pulledEvents.size());
+        assertInstanceOf(FeedbackSubmittedEvent.class, pulledEvents.get(0));
+
+        assertTrue(feedback.getDomainEvents().isEmpty());
+        assertTrue(feedback.pullDomainEvents().isEmpty());
+    }
 }
+
