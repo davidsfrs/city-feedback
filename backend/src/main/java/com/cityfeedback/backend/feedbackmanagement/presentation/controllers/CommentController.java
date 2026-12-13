@@ -21,7 +21,7 @@ import java.util.List;
 import java.util.UUID;
 
 @Tag(
-        name = "Comments",
+        name = "Feedback Comments",
         description = "Endpoints for creating and retrieving feedback comments"
 )
 @SecurityRequirement(name = "bearerAuth")
