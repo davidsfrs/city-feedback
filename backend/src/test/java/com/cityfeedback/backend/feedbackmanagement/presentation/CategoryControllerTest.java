@@ -2,6 +2,7 @@ package com.cityfeedback.backend.feedbackmanagement.presentation;
 
 import com.cityfeedback.backend.feedbackmanagement.domain.model.FeedbackCategory;
 import com.cityfeedback.backend.feedbackmanagement.domain.repositories.FeedbackCategoryRepository;
+import com.cityfeedback.backend.usermanagement.application.commands.RegisterUserCommand;
 import com.cityfeedback.backend.usermanagement.application.services.UserService;
 import com.cityfeedback.backend.usermanagement.presentation.responses.AuthResponse;
 import com.cityfeedback.backend.common.security.UserRole;
@@ -432,10 +433,12 @@ class CategoryControllerTest {
         String password = "SecurePassword123";
 
         var user = userService.registerCitizen(
-                "Test",
-                role.name(),
-                email,
-                password
+                new RegisterUserCommand(
+                        "Test",
+                        role.name(),
+                        email,
+                        password
+                )
         );
 
         if (role != UserRole.CITIZEN) {

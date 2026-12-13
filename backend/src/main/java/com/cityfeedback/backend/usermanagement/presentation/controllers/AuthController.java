@@ -1,8 +1,10 @@
 package com.cityfeedback.backend.usermanagement.presentation.controllers;
 
+import com.cityfeedback.backend.usermanagement.application.commands.RegisterUserCommand;
 import com.cityfeedback.backend.usermanagement.application.services.AuthenticationService;
-import com.cityfeedback.backend.usermanagement.presentation.responses.AuthResponse;
+import com.cityfeedback.backend.usermanagement.presentation.requests.LoginRequest;
 import com.cityfeedback.backend.usermanagement.presentation.requests.RegisterRequest;
+import com.cityfeedback.backend.usermanagement.presentation.responses.AuthResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
@@ -10,7 +12,6 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
-import com.cityfeedback.backend.usermanagement.presentation.requests.LoginRequest;
 
 @Tag(
         name = "Authentication",
@@ -38,13 +39,14 @@ public class AuthController {
     @PostMapping("/register")
     @ResponseStatus(HttpStatus.CREATED)
     public AuthResponse register(@Valid @RequestBody RegisterRequest request) {
-        var result = authenticationService.registerCitizen(
+        RegisterUserCommand command = new RegisterUserCommand(
                 request.firstName(),
                 request.lastName(),
                 request.email(),
                 request.password()
         );
 
+        var result = authenticationService.registerCitizen(command);
         var user = result.user();
 
         return new AuthResponse(

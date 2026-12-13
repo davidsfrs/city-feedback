@@ -1,27 +1,27 @@
 package com.cityfeedback.backend.usermanagement.application.services;
 
 import com.cityfeedback.backend.common.application.ports.DomainEventPublisher;
-import com.cityfeedback.backend.usermanagement.domain.exceptions.EmailAlreadyRegisteredException;
+import com.cityfeedback.backend.common.security.UserRole;
+import com.cityfeedback.backend.usermanagement.application.commands.RegisterUserCommand;
 import com.cityfeedback.backend.usermanagement.application.exceptions.InvalidCredentialsException;
-import com.cityfeedback.backend.usermanagement.domain.exceptions.UserNotFoundException;
 import com.cityfeedback.backend.usermanagement.application.ports.PasswordHasher;
-import com.cityfeedback.backend.usermanagement.domain.valueobjects.EmailAddress;
+import com.cityfeedback.backend.usermanagement.domain.exceptions.EmailAlreadyRegisteredException;
+import com.cityfeedback.backend.usermanagement.domain.exceptions.UserNotFoundException;
+import com.cityfeedback.backend.usermanagement.domain.model.AccountStatus;
 import com.cityfeedback.backend.usermanagement.domain.model.User;
 import com.cityfeedback.backend.usermanagement.domain.repositories.UserRepository;
-import com.cityfeedback.backend.common.security.UserRole;
-import com.cityfeedback.backend.usermanagement.domain.model.AccountStatus;
+import com.cityfeedback.backend.usermanagement.domain.valueobjects.EmailAddress;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
-import java.util.List;
 
 @Service
 public class UserService {
 
     private final UserRepository userRepository;
     private final PasswordHasher passwordHasher;
-
     private final DomainEventPublisher domainEventPublisher;
 
     public UserService(
@@ -34,16 +34,11 @@ public class UserService {
         this.domainEventPublisher = Objects.requireNonNull(domainEventPublisher);
     }
 
-    public User registerCitizen(
-            String firstName,
-            String lastName,
-            String email,
-            String rawPassword
-    ) {
+    public User registerCitizen(RegisterUserCommand command) {
+        String rawPassword = command.password();
+
         if (rawPassword == null || rawPassword.isBlank()) {
-            throw new IllegalArgumentException(
-                    "Password must not be empty"
-            );
+            throw new IllegalArgumentException("Password must not be empty");
         }
 
         if (rawPassword.length() < 8) {
@@ -52,7 +47,7 @@ public class UserService {
             );
         }
 
-        EmailAddress emailAddress = new EmailAddress(email);
+        EmailAddress emailAddress = new EmailAddress(command.email());
 
         if (userRepository.existsByEmail(emailAddress)) {
             throw new EmailAlreadyRegisteredException();
@@ -62,8 +57,8 @@ public class UserService {
 
         User user = new User(
                 UUID.randomUUID(),
-                firstName,
-                lastName,
+                command.firstName(),
+                command.lastName(),
                 emailAddress,
                 passwordHash,
                 UserRole.CITIZEN
@@ -77,7 +72,6 @@ public class UserService {
     }
 
     public User login(String email, String rawPassword) {
-
         if (email == null || email.isBlank()
                 || rawPassword == null || rawPassword.isBlank()) {
             throw new IllegalArgumentException(
@@ -92,6 +86,7 @@ public class UserService {
         } catch (IllegalArgumentException exception) {
             throw new InvalidCredentialsException();
         }
+
         User user = userRepository.findByEmail(emailAddress)
                 .orElseThrow(InvalidCredentialsException::new);
 
@@ -100,8 +95,7 @@ public class UserService {
                 user.getPasswordHash()
         );
 
-        if (!passwordMatches
-                || user.getAccountStatus() != AccountStatus.ACTIVE) {
+        if (!passwordMatches || user.getAccountStatus() != AccountStatus.ACTIVE) {
             throw new InvalidCredentialsException();
         }
 
@@ -110,25 +104,19 @@ public class UserService {
 
     public void deactivateUser(UUID userId) {
         User user = findUserOrThrow(userId);
-
         user.deactivate();
-
         userRepository.save(user);
     }
 
     public void activateUser(UUID userId) {
         User user = findUserOrThrow(userId);
-
         user.activate();
-
         userRepository.save(user);
     }
 
     public void changeUserRole(UUID userId, UserRole newRole) {
         User user = findUserOrThrow(userId);
-
         user.changeRole(newRole);
-
         userRepository.save(user);
     }
 
@@ -145,9 +133,7 @@ public class UserService {
 
     public void updateOwnName(UUID userId, String firstName, String lastName) {
         User user = findUserOrThrow(userId);
-
         user.updateName(firstName, lastName);
-
         userRepository.save(user);
     }
 

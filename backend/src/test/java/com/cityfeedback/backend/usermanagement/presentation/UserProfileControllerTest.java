@@ -1,21 +1,21 @@
 package com.cityfeedback.backend.usermanagement.presentation;
 
+import com.cityfeedback.backend.usermanagement.application.commands.RegisterUserCommand;
 import com.cityfeedback.backend.usermanagement.application.services.UserService;
 import com.cityfeedback.backend.usermanagement.domain.model.User;
 import com.cityfeedback.backend.usermanagement.infrastructure.security.JwtService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
-import org.springframework.http.MediaType;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -30,18 +30,20 @@ class UserProfileControllerTest {
     @Autowired
     private JwtService jwtService;
 
+    private User registerUser(String firstName, String lastName, String email) {
+        return userService.registerCitizen(new RegisterUserCommand(
+                firstName, lastName, email, "password123"
+        ));
+    }
+
     @Test
     void shouldReturnOwnProfileWhenAuthenticated() throws Exception {
-        User user = userService.registerCitizen(
-                "Max",
-                "Mustermann",
-                "max.profile@example.com",
-                "password123"
+        User user = registerUser(
+                "Max", "Mustermann", "max.profile@example.com"
         );
 
         String token = jwtService.generateToken(
-                user.getEmail().value(),
-                user.getRole()
+                user.getEmail().value(), user.getRole()
         );
 
         mockMvc.perform(get("/api/users/me")
@@ -62,23 +64,14 @@ class UserProfileControllerTest {
 
     @Test
     void shouldReturnOnlyAuthenticatedUsersOwnProfile() throws Exception {
-        User userA = userService.registerCitizen(
-                "Max",
-                "Mustermann",
-                "max.usera@example.com",
-                "password123"
+        User userA = registerUser(
+                "Max", "Mustermann", "max.usera@example.com"
         );
 
-        userService.registerCitizen(
-                "Anna",
-                "Beispiel",
-                "anna.userb@example.com",
-                "password123"
-        );
+        registerUser("Anna", "Beispiel", "anna.userb@example.com");
 
         String token = jwtService.generateToken(
-                userA.getEmail().value(),
-                userA.getRole()
+                userA.getEmail().value(), userA.getRole()
         );
 
         mockMvc.perform(get("/api/users/me")
@@ -92,16 +85,12 @@ class UserProfileControllerTest {
 
     @Test
     void shouldAllowUserToUpdateOwnName() throws Exception {
-        User user = userService.registerCitizen(
-                "Max",
-                "Mustermann",
-                "max.update@example.com",
-                "password123"
+        User user = registerUser(
+                "Max", "Mustermann", "max.update@example.com"
         );
 
         String token = jwtService.generateToken(
-                user.getEmail().value(),
-                user.getRole()
+                user.getEmail().value(), user.getRole()
         );
 
         mockMvc.perform(patch("/api/users/me")
@@ -121,16 +110,12 @@ class UserProfileControllerTest {
 
     @Test
     void shouldRejectUpdateWhenFirstNameIsBlank() throws Exception {
-        User user = userService.registerCitizen(
-                "Max",
-                "Mustermann",
-                "max.blank-test@example.com",
-                "password123"
+        User user = registerUser(
+                "Max", "Mustermann", "max.blank-test@example.com"
         );
 
         String token = jwtService.generateToken(
-                user.getEmail().value(),
-                user.getRole()
+                user.getEmail().value(), user.getRole()
         );
 
         mockMvc.perform(patch("/api/users/me")
@@ -147,16 +132,12 @@ class UserProfileControllerTest {
 
     @Test
     void shouldRejectUpdateWhenLastNameIsBlank() throws Exception {
-        User user = userService.registerCitizen(
-                "Max",
-                "Mustermann",
-                "max.blank-lastname@example.com",
-                "password123"
+        User user = registerUser(
+                "Max", "Mustermann", "max.blank-lastname@example.com"
         );
 
         String token = jwtService.generateToken(
-                user.getEmail().value(),
-                user.getRole()
+                user.getEmail().value(), user.getRole()
         );
 
         mockMvc.perform(patch("/api/users/me")
@@ -173,16 +154,12 @@ class UserProfileControllerTest {
 
     @Test
     void shouldKeepOriginalNameWhenUpdateIsInvalid() throws Exception {
-        User user = userService.registerCitizen(
-                "Max",
-                "Mustermann",
-                "max.invalid-update@example.com",
-                "password123"
+        User user = registerUser(
+                "Max", "Mustermann", "max.invalid-update@example.com"
         );
 
         String token = jwtService.generateToken(
-                user.getEmail().value(),
-                user.getRole()
+                user.getEmail().value(), user.getRole()
         );
 
         mockMvc.perform(patch("/api/users/me")

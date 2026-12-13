@@ -1,5 +1,6 @@
 package com.cityfeedback.backend.usermanagement.application.services;
 
+import com.cityfeedback.backend.usermanagement.application.commands.RegisterUserCommand;
 import com.cityfeedback.backend.usermanagement.application.ports.TokenGenerator;
 import com.cityfeedback.backend.usermanagement.domain.model.User;
 
@@ -18,15 +19,8 @@ public class AuthenticationService {
         this.tokenGenerator = Objects.requireNonNull(tokenGenerator);
     }
 
-    public AuthenticationResult registerCitizen(
-            String firstName,
-            String lastName,
-            String email,
-            String password
-    ) {
-        User user = userService.registerCitizen(
-                firstName, lastName, email, password
-        );
+    public AuthenticationResult registerCitizen(RegisterUserCommand command) {
+        User user = userService.registerCitizen(command);
 
         return generateAuthenticationResult(user);
     }

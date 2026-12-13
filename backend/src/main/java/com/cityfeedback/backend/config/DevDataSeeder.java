@@ -1,7 +1,9 @@
+
 package com.cityfeedback.backend.config;
 
 import com.cityfeedback.backend.feedbackmanagement.domain.model.FeedbackCategory;
 import com.cityfeedback.backend.feedbackmanagement.domain.repositories.FeedbackCategoryRepository;
+import com.cityfeedback.backend.usermanagement.application.commands.RegisterUserCommand;
 import com.cityfeedback.backend.usermanagement.application.services.UserService;
 import com.cityfeedback.backend.usermanagement.domain.exceptions.UserNotFoundException;
 import com.cityfeedback.backend.usermanagement.domain.model.User;
@@ -46,10 +48,7 @@ public class DevDataSeeder {
             User admin = userService.findByEmail(email);
 
             if (admin.getRole() != UserRole.ADMIN) {
-                userService.changeUserRole(
-                        admin.getId(),
-                        UserRole.ADMIN
-                );
+                userService.changeUserRole(admin.getId(), UserRole.ADMIN);
             }
 
             System.out.println("Development admin is ready.");
@@ -61,17 +60,16 @@ public class DevDataSeeder {
                 );
             }
 
-            User admin = userService.registerCitizen(
+            RegisterUserCommand command = new RegisterUserCommand(
                     "Dev",
                     "Admin",
                     email,
                     adminPassword
             );
 
-            userService.changeUserRole(
-                    admin.getId(),
-                    UserRole.ADMIN
-            );
+            User admin = userService.registerCitizen(command);
+
+            userService.changeUserRole(admin.getId(), UserRole.ADMIN);
 
             System.out.println("Development admin created.");
         }

@@ -1,6 +1,7 @@
 package com.cityfeedback.backend.usermanagement.application;
 
 import com.cityfeedback.backend.common.application.ports.DomainEventPublisher;
+import com.cityfeedback.backend.usermanagement.application.commands.RegisterUserCommand;
 import com.cityfeedback.backend.usermanagement.domain.events.UserRegisteredEvent;
 import com.cityfeedback.backend.usermanagement.domain.exceptions.EmailAlreadyRegisteredException;
 import com.cityfeedback.backend.usermanagement.application.exceptions.InvalidCredentialsException;
@@ -15,6 +16,7 @@ import com.cityfeedback.backend.usermanagement.domain.valueobjects.EmailAddress;
 import com.cityfeedback.backend.usermanagement.infrastructure.persistence.InMemoryUserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -32,7 +34,6 @@ class UserServiceTest {
         repository = new InMemoryUserRepository();
 
         PasswordHasher passwordHasher = new PasswordHasher() {
-
             @Override
             public String hash(String rawPassword) {
                 return "hashed-" + rawPassword;
@@ -53,68 +54,58 @@ class UserServiceTest {
         );
     }
 
+    private RegisterUserCommand registrationCommand(
+            String firstName,
+            String lastName,
+            String email,
+            String password
+    ) {
+        return new RegisterUserCommand(firstName, lastName, email, password);
+    }
+
     @Test
     void shouldRegisterCitizenSuccessfully() {
-        User user = userService.registerCitizen(
-                "Max",
-                "Mustermann",
-                "max@example.com",
-                "securePassword123"
-        );
+        User user = userService.registerCitizen(registrationCommand(
+                "Max", "Mustermann", "max@example.com", "securePassword123"
+        ));
 
         assertNotNull(user.getId());
         assertEquals("Max", user.getFirstName());
         assertEquals("Mustermann", user.getLastName());
-        assertEquals(
-                new EmailAddress("max@example.com"),
-                user.getEmail()
-        );
+        assertEquals(new EmailAddress("max@example.com"), user.getEmail());
         assertEquals(UserRole.CITIZEN, user.getRole());
         assertEquals(AccountStatus.ACTIVE, user.getAccountStatus());
         assertEquals("hashed-securePassword123", user.getPasswordHash());
-
         assertTrue(repository.findById(user.getId()).isPresent());
     }
 
     @Test
     void shouldRejectRegistrationWithDuplicateEmail() {
-        userService.registerCitizen(
-                "Max",
-                "Mustermann",
-                "max@example.com",
-                "securePassword123"
-        );
+        userService.registerCitizen(registrationCommand(
+                "Max", "Mustermann", "max@example.com", "securePassword123"
+        ));
 
         assertThrows(EmailAlreadyRegisteredException.class, () ->
-                userService.registerCitizen(
-                        "Anna",
-                        "Musterfrau",
-                        "max@example.com",
-                        "anotherPassword123"
-                )
+                userService.registerCitizen(registrationCommand(
+                        "Anna", "Musterfrau", "max@example.com", "anotherPassword123"
+                ))
         );
     }
 
     @Test
     void shouldRejectBlankPassword() {
         assertThrows(IllegalArgumentException.class, () ->
-                userService.registerCitizen(
-                        "Max",
-                        "Mustermann",
-                        "max@example.com",
-                        " "
-                )
+                userService.registerCitizen(registrationCommand(
+                        "Max", "Mustermann", "max@example.com", " "
+                ))
         );
     }
 
     @Test
     void shouldDeactivateUserSuccessfully() {
-        User user = userService.registerCitizen(
-                "Max",
-                "Mustermann",
-                "max@example.com",
-                "securePassword123"
-        );
+        User user = userService.registerCitizen(registrationCommand(
+                "Max", "Mustermann", "max@example.com", "securePassword123"
+        ));
 
         userService.deactivateUser(user.getId());
 
@@ -123,24 +114,18 @@ class UserServiceTest {
 
     @Test
     void shouldThrowExceptionWhenDeactivatingUnknownUser() {
-        UUID unknownUserId = UUID.randomUUID();
-
         assertThrows(UserNotFoundException.class, () ->
-                userService.deactivateUser(unknownUserId)
+                userService.deactivateUser(UUID.randomUUID())
         );
     }
 
     @Test
     void shouldActivateUserSuccessfully() {
-        User user = userService.registerCitizen(
-                "Max",
-                "Mustermann",
-                "max@example.com",
-                "securePassword123"
-        );
+        User user = userService.registerCitizen(registrationCommand(
+                "Max", "Mustermann", "max@example.com", "securePassword123"
+        ));
 
         userService.deactivateUser(user.getId());
-
         userService.activateUser(user.getId());
 
         assertEquals(AccountStatus.ACTIVE, user.getAccountStatus());
@@ -148,25 +133,19 @@ class UserServiceTest {
 
     @Test
     void shouldThrowExceptionWhenActivatingUnknownUser() {
-        UUID unknownUserId = UUID.randomUUID();
-
         assertThrows(UserNotFoundException.class, () ->
-                userService.activateUser(unknownUserId)
+                userService.activateUser(UUID.randomUUID())
         );
     }
 
     @Test
     void shouldLoginSuccessfully() {
-        userService.registerCitizen(
-                "Max",
-                "Mustermann",
-                "max@example.com",
-                "securePassword123"
-        );
+        userService.registerCitizen(registrationCommand(
+                "Max", "Mustermann", "max@example.com", "securePassword123"
+        ));
 
         User loggedInUser = userService.login(
-                "max@example.com",
-                "securePassword123"
+                "max@example.com", "securePassword123"
         );
 
         assertEquals("max@example.com", loggedInUser.getEmail().value());
@@ -175,12 +154,9 @@ class UserServiceTest {
 
     @Test
     void shouldRejectLoginWithWrongPassword() {
-        userService.registerCitizen(
-                "Max",
-                "Mustermann",
-                "max@example.com",
-                "securePassword123"
-        );
+        userService.registerCitizen(registrationCommand(
+                "Max", "Mustermann", "max@example.com", "securePassword123"
+        ));
 
         assertThrows(InvalidCredentialsException.class, () ->
                 userService.login("max@example.com", "wrongPassword")
@@ -190,23 +166,17 @@ class UserServiceTest {
     @Test
     void shouldRejectPasswordShorterThanEightCharacters() {
         assertThrows(IllegalArgumentException.class, () ->
-                userService.registerCitizen(
-                        "Max",
-                        "Mustermann",
-                        "max@example.com",
-                        "short"
-                )
+                userService.registerCitizen(registrationCommand(
+                        "Max", "Mustermann", "max@example.com", "short"
+                ))
         );
     }
 
     @Test
     void shouldAcceptPasswordWithExactlyEightCharacters() {
-        User user = userService.registerCitizen(
-                "Max",
-                "Mustermann",
-                "max@example.com",
-                "12345678"
-        );
+        User user = userService.registerCitizen(registrationCommand(
+                "Max", "Mustermann", "max@example.com", "12345678"
+        ));
 
         assertNotNull(user.getId());
     }
@@ -221,29 +191,20 @@ class UserServiceTest {
     @Test
     void shouldRejectLoginWithInvalidEmailFormat() {
         assertThrows(InvalidCredentialsException.class, () ->
-                userService.login(
-                        "invalid-email",
-                        "securePassword123"
-                )
+                userService.login("invalid-email", "securePassword123")
         );
     }
 
     @Test
     void shouldRejectLoginForInactiveUser() {
-        User user = userService.registerCitizen(
-                "Max",
-                "Mustermann",
-                "max@example.com",
-                "securePassword123"
-        );
+        User user = userService.registerCitizen(registrationCommand(
+                "Max", "Mustermann", "max@example.com", "securePassword123"
+        ));
 
         userService.deactivateUser(user.getId());
 
         assertThrows(InvalidCredentialsException.class, () ->
-                userService.login(
-                        "max@example.com",
-                        "securePassword123"
-                )
+                userService.login("max@example.com", "securePassword123")
         );
     }
 
@@ -256,76 +217,50 @@ class UserServiceTest {
 
     @Test
     void shouldReturnSameErrorForInactiveAccount() {
-        User user = userService.registerCitizen(
-                "Max",
-                "Mustermann",
-                "max@example.com",
-                "securePassword123"
-        );
+        User user = userService.registerCitizen(registrationCommand(
+                "Max", "Mustermann", "max@example.com", "securePassword123"
+        ));
 
         userService.deactivateUser(user.getId());
 
         InvalidCredentialsException exception = assertThrows(
                 InvalidCredentialsException.class,
-                () -> userService.login(
-                        "max@example.com",
-                        "securePassword123"
-                )
+                () -> userService.login("max@example.com", "securePassword123")
         );
 
-        assertEquals(
-                "Invalid email or password",
-                exception.getMessage()
-        );
+        assertEquals("Invalid email or password", exception.getMessage());
     }
 
     @Test
     void shouldChangeUserRoleSuccessfully() {
-        User user = userService.registerCitizen(
-                "Max",
-                "Mustermann",
-                "max@example.com",
-                "securePassword123"
-        );
+        User user = userService.registerCitizen(registrationCommand(
+                "Max", "Mustermann", "max@example.com", "securePassword123"
+        ));
 
         userService.changeUserRole(user.getId(), UserRole.STAFF);
 
         assertEquals(UserRole.STAFF, user.getRole());
 
-        User updatedUser = repository.findById(user.getId())
-                .orElseThrow();
-
+        User updatedUser = repository.findById(user.getId()).orElseThrow();
         assertEquals(UserRole.STAFF, updatedUser.getRole());
     }
 
     @Test
     void shouldRejectRoleChangeForUnknownUser() {
-        UUID unknownUserId = UUID.randomUUID();
-
-        assertThrows(
-                UserNotFoundException.class,
-                () -> userService.changeUserRole(
-                        unknownUserId,
-                        UserRole.STAFF
-                )
+        assertThrows(UserNotFoundException.class, () ->
+                userService.changeUserRole(UUID.randomUUID(), UserRole.STAFF)
         );
     }
 
     @Test
     void shouldReturnAllRegisteredUsers() {
-        User firstUser = userService.registerCitizen(
-                "Max",
-                "Mustermann",
-                "max@example.com",
-                "securePassword123"
-        );
+        User firstUser = userService.registerCitizen(registrationCommand(
+                "Max", "Mustermann", "max@example.com", "securePassword123"
+        ));
 
-        User secondUser = userService.registerCitizen(
-                "Lisa",
-                "Musterfrau",
-                "lisa@example.com",
-                "securePassword123"
-        );
+        User secondUser = userService.registerCitizen(registrationCommand(
+                "Lisa", "Musterfrau", "lisa@example.com", "securePassword123"
+        ));
 
         var users = userService.getAllUsers();
 
@@ -336,38 +271,24 @@ class UserServiceTest {
 
     @Test
     void shouldFindUserByEmail() {
-        User registeredUser = userService.registerCitizen(
-                "Max",
-                "Mustermann",
-                "max.find@example.com",
-                "password123"
-        );
+        User registeredUser = userService.registerCitizen(registrationCommand(
+                "Max", "Mustermann", "max.find@example.com", "password123"
+        ));
 
-        User foundUser = userService.findByEmail(
-                "max.find@example.com"
-        );
+        User foundUser = userService.findByEmail("max.find@example.com");
 
         assertEquals(registeredUser.getId(), foundUser.getId());
     }
 
     @Test
     void shouldUpdateOwnName() {
-        User user = userService.registerCitizen(
-                "Max",
-                "Mustermann",
-                "max.service-update@example.com",
-                "password123"
-        );
+        User user = userService.registerCitizen(registrationCommand(
+                "Max", "Mustermann", "max.service-update@example.com", "password123"
+        ));
 
-        userService.updateOwnName(
-                user.getId(),
-                "Maximilian",
-                "Muster"
-        );
+        userService.updateOwnName(user.getId(), "Maximilian", "Muster");
 
-        User updatedUser = repository
-                .findById(user.getId())
-                .orElseThrow();
+        User updatedUser = repository.findById(user.getId()).orElseThrow();
 
         assertEquals("Maximilian", updatedUser.getFirstName());
         assertEquals("Muster", updatedUser.getLastName());
@@ -375,12 +296,9 @@ class UserServiceTest {
 
     @Test
     void shouldPublishUserRegisteredEventAfterRegistration() {
-        User user = userService.registerCitizen(
-                "Max",
-                "Mustermann",
-                "max@example.com",
-                "securePassword123"
-        );
+        User user = userService.registerCitizen(registrationCommand(
+                "Max", "Mustermann", "max@example.com", "securePassword123"
+        ));
 
         verify(eventPublisher).publishAll(argThat(events ->
                 events.size() == 1
@@ -415,12 +333,9 @@ class UserServiceTest {
                 .when(failingRepository).save(any(User.class));
 
         assertThrows(RuntimeException.class, () ->
-                failingUserService.registerCitizen(
-                        "Max",
-                        "Mustermann",
-                        "max@example.com",
-                        "securePassword123"
-                )
+                failingUserService.registerCitizen(registrationCommand(
+                        "Max", "Mustermann", "max@example.com", "securePassword123"
+                ))
         );
 
         verify(eventPublisher, never()).publishAll(anyList());

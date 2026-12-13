@@ -1,5 +1,6 @@
 package com.cityfeedback.backend.usermanagement.presentation;
 
+import com.cityfeedback.backend.usermanagement.application.commands.RegisterUserCommand;
 import com.cityfeedback.backend.usermanagement.application.services.UserService;
 import com.cityfeedback.backend.usermanagement.domain.model.User;
 import com.cityfeedback.backend.common.security.UserRole;
@@ -9,12 +10,14 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
+
 import java.util.UUID;
+
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest
@@ -30,35 +33,25 @@ class AdminUserControllerTest {
     @Autowired
     private JwtService jwtService;
 
+    private User registerUser(String firstName, String lastName, String email) {
+        return userService.registerCitizen(new RegisterUserCommand(
+                firstName, lastName, email, "securePassword123"
+        ));
+    }
+
+    private String adminToken(User admin) {
+        return jwtService.generateToken(admin.getEmail().value(), UserRole.ADMIN);
+    }
+
     @Test
     void shouldAllowAdminToChangeUserRole() throws Exception {
-        // Einen Bürger registrieren
-        User citizen = userService.registerCitizen(
-                "Max",
-                "Mustermann",
-                "role-target@example.com",
-                "securePassword123"
-        );
-
-        // Einen zweiten Benutzer als Administrator vorbereiten
-        User admin = userService.registerCitizen(
-                "Admin",
-                "User",
-                "role-admin@example.com",
-                "securePassword123"
-        );
+        User citizen = registerUser("Max", "Mustermann", "role-target@example.com");
+        User admin = registerUser("Admin", "User", "role-admin@example.com");
 
         userService.changeUserRole(admin.getId(), UserRole.ADMIN);
 
-        // JWT für den Administrator erzeugen
-        String token = jwtService.generateToken(
-                admin.getEmail().value(),
-                admin.getRole()
-        );
-
-        // Rolle des Bürgers ändern
         mockMvc.perform(patch("/api/admin/users/" + citizen.getId() + "/role")
-                        .header("Authorization", "Bearer " + token)
+                        .header("Authorization", "Bearer " + adminToken(admin))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
@@ -70,25 +63,11 @@ class AdminUserControllerTest {
 
     @Test
     void shouldForbidCitizenFromChangingUserRole() throws Exception {
-        // Bürger, dessen Rolle geändert werden soll
-        User targetUser = userService.registerCitizen(
-                "Lisa",
-                "Musterfrau",
-                "lisa@example.com",
-                "securePassword123"
-        );
-
-        // Ein normaler Bürger als angemeldeter Benutzer
-        User citizen = userService.registerCitizen(
-                "Max",
-                "Mustermann",
-                "max@example.com",
-                "securePassword123"
-        );
+        User targetUser = registerUser("Lisa", "Musterfrau", "lisa@example.com");
+        User citizen = registerUser("Max", "Mustermann", "max@example.com");
 
         String token = jwtService.generateToken(
-                citizen.getEmail().value(),
-                citizen.getRole()
+                citizen.getEmail().value(), citizen.getRole()
         );
 
         mockMvc.perform(patch("/api/admin/users/" + targetUser.getId() + "/role")
@@ -104,59 +83,34 @@ class AdminUserControllerTest {
 
     @Test
     void shouldReturnNotFoundWhenChangingRoleOfUnknownUser() throws Exception {
-        User admin = userService.registerCitizen(
-                "Admin",
-                "User",
-                "unknown-test-admin@example.com",
-                "securePassword123"
+        User admin = registerUser(
+                "Admin", "User", "unknown-test-admin@example.com"
         );
 
         userService.changeUserRole(admin.getId(), UserRole.ADMIN);
 
-        String token = jwtService.generateToken(
-                admin.getEmail().value(),
-                admin.getRole()
-        );
-
-        UUID unknownUserId = UUID.randomUUID();
-
-        mockMvc.perform(patch("/api/admin/users/" + unknownUserId + "/role")
-                        .header("Authorization", "Bearer " + token)
+        mockMvc.perform(patch(
+                        "/api/admin/users/" + UUID.randomUUID() + "/role")
+                        .header("Authorization", "Bearer " + adminToken(admin))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                    {
-                        "role": "STAFF"
-                    }
-                    """))
+                            {
+                                "role": "STAFF"
+                            }
+                            """))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.message").isNotEmpty());
     }
 
     @Test
     void shouldReturnAllUsersWithoutPasswordHashes() throws Exception {
-        User citizen = userService.registerCitizen(
-                "Max",
-                "Mustermann",
-                "overview-max@example.com",
-                "securePassword123"
-        );
-
-        User admin = userService.registerCitizen(
-                "Admin",
-                "User",
-                "overview-admin@example.com",
-                "securePassword123"
-        );
+        registerUser("Max", "Mustermann", "overview-max@example.com");
+        User admin = registerUser("Admin", "User", "overview-admin@example.com");
 
         userService.changeUserRole(admin.getId(), UserRole.ADMIN);
 
-        String token = jwtService.generateToken(
-                admin.getEmail().value(),
-                admin.getRole()
-        );
-
         mockMvc.perform(get("/api/admin/users")
-                        .header("Authorization", "Bearer " + token))
+                        .header("Authorization", "Bearer " + adminToken(admin)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[*].email",
                         hasItems("overview-max@example.com", "overview-admin@example.com")))
@@ -165,16 +119,12 @@ class AdminUserControllerTest {
 
     @Test
     void shouldForbidCitizenFromViewingAllUsers() throws Exception {
-        User citizen = userService.registerCitizen(
-                "Max",
-                "Mustermann",
-                "overview-access-citizen@example.com",
-                "securePassword123"
+        User citizen = registerUser(
+                "Max", "Mustermann", "overview-access-citizen@example.com"
         );
 
         String token = jwtService.generateToken(
-                citizen.getEmail().value(),
-                citizen.getRole()
+                citizen.getEmail().value(), citizen.getRole()
         );
 
         mockMvc.perform(get("/api/admin/users")
@@ -190,83 +140,52 @@ class AdminUserControllerTest {
 
     @Test
     void shouldAllowAdminToDeactivateUser() throws Exception {
-        User citizen = userService.registerCitizen(
-                "Max",
-                "Mustermann",
-                "deactivate-target@example.com",
-                "securePassword123"
+        User citizen = registerUser(
+                "Max", "Mustermann", "deactivate-target@example.com"
         );
-
-        User admin = userService.registerCitizen(
-                "Admin",
-                "User",
-                "deactivate-admin@example.com",
-                "securePassword123"
+        User admin = registerUser(
+                "Admin", "User", "deactivate-admin@example.com"
         );
 
         userService.changeUserRole(admin.getId(), UserRole.ADMIN);
 
-        String token = jwtService.generateToken(
-                admin.getEmail().value(),
-                UserRole.ADMIN
-        );
-
         mockMvc.perform(patch(
                         "/api/admin/users/" + citizen.getId() + "/deactivate")
-                        .header("Authorization", "Bearer " + token))
+                        .header("Authorization", "Bearer " + adminToken(admin)))
                 .andExpect(status().isNoContent());
     }
 
     @Test
     void shouldAllowAdminToActivateUser() throws Exception {
-        User citizen = userService.registerCitizen(
-                "Max",
-                "Mustermann",
-                "activate-target@example.com",
-                "securePassword123"
+        User citizen = registerUser(
+                "Max", "Mustermann", "activate-target@example.com"
         );
 
         userService.deactivateUser(citizen.getId());
 
-        User admin = userService.registerCitizen(
-                "Admin",
-                "User",
-                "activate-admin@example.com",
-                "securePassword123"
+        User admin = registerUser(
+                "Admin", "User", "activate-admin@example.com"
         );
 
         userService.changeUserRole(admin.getId(), UserRole.ADMIN);
 
-        String token = jwtService.generateToken(
-                admin.getEmail().value(),
-                UserRole.ADMIN
-        );
-
         mockMvc.perform(patch(
                         "/api/admin/users/" + citizen.getId() + "/activate")
-                        .header("Authorization", "Bearer " + token))
+                        .header("Authorization", "Bearer " + adminToken(admin)))
                 .andExpect(status().isNoContent());
     }
 
     @Test
     void shouldForbidCitizenFromDeactivatingUser() throws Exception {
-        User citizen = userService.registerCitizen(
-                "Max",
-                "Mustermann",
-                "deactivate-forbidden@example.com",
-                "securePassword123"
+        User citizen = registerUser(
+                "Max", "Mustermann", "deactivate-forbidden@example.com"
         );
-
-        User target = userService.registerCitizen(
-                "Lisa",
-                "Musterfrau",
-                "deactivate-target-citizen@example.com",
-                "securePassword123"
+        User target = registerUser(
+                "Lisa", "Musterfrau", "deactivate-target-citizen@example.com"
         );
 
         String token = jwtService.generateToken(
-                citizen.getEmail().value(),
-                citizen.getRole()
+                citizen.getEmail().value(), citizen.getRole()
         );
 
         mockMvc.perform(patch(
@@ -277,23 +196,15 @@ class AdminUserControllerTest {
 
     @Test
     void shouldForbidCitizenFromActivatingUser() throws Exception {
-        User citizen = userService.registerCitizen(
-                "Max",
-                "Mustermann",
-                "activate-forbidden-citizen@example.com",
-                "securePassword123"
+        User citizen = registerUser(
+                "Max", "Mustermann", "activate-forbidden-citizen@example.com"
         );
-
-        User target = userService.registerCitizen(
-                "Lisa",
-                "Musterfrau",
-                "activate-forbidden-target@example.com",
-                "securePassword123"
+        User target = registerUser(
+                "Lisa", "Musterfrau", "activate-forbidden-target@example.com"
         );
 
         String token = jwtService.generateToken(
-                citizen.getEmail().value(),
-                citizen.getRole()
+                citizen.getEmail().value(), citizen.getRole()
         );
 
         mockMvc.perform(patch(
