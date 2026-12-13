@@ -105,6 +105,7 @@ public class Feedback {
 
                 registerEvent(new FeedbackStatusChangedEvent(
                         this.id,
+                        this.citizenId,
                         previousStatus,
                         newStatus,
                         this.updatedAt

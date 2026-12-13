@@ -8,6 +8,7 @@ import java.util.UUID;
 
 public record FeedbackStatusChangedEvent(
         UUID feedbackId,
+        UUID citizenId,
         FeedbackStatus previousStatus,
         FeedbackStatus newStatus,
         LocalDateTime occurredAt

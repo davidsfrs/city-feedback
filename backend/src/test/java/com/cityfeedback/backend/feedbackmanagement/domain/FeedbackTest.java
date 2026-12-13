@@ -269,6 +269,7 @@ class FeedbackTest {
     void shouldRegisterStatusChangedEventWhenStatusChanges() {
         Feedback feedback = createFeedback();
 
+        UUID citizenId = feedback.getCitizenId();
         FeedbackStatus previousStatus = feedback.getStatus();
         FeedbackStatus newStatus = FeedbackStatus.UNDER_REVIEW;
 
@@ -285,6 +286,7 @@ class FeedbackTest {
                 .orElseThrow();
 
         assertEquals(feedback.getId(), event.feedbackId());
+        assertEquals(citizenId, event.citizenId());
         assertEquals(previousStatus, event.previousStatus());
         assertEquals(newStatus, event.newStatus());
         assertNotNull(event.occurredAt());
