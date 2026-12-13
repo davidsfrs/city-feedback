@@ -1,14 +1,13 @@
 package com.cityfeedback.backend.feedbackmanagement.presentation;
 
+import com.cityfeedback.backend.common.security.UserRole;
 import com.cityfeedback.backend.feedbackmanagement.domain.model.FeedbackCategory;
+import com.cityfeedback.backend.feedbackmanagement.domain.model.FeedbackStatus;
 import com.cityfeedback.backend.feedbackmanagement.domain.repositories.FeedbackCategoryRepository;
 import com.cityfeedback.backend.feedbackmanagement.domain.repositories.FeedbackRepository;
-import com.cityfeedback.backend.feedbackmanagement.domain.model.FeedbackStatus;
 import com.cityfeedback.backend.usermanagement.application.services.UserService;
 import com.cityfeedback.backend.usermanagement.presentation.responses.AuthResponse;
-import com.cityfeedback.backend.common.security.UserRole;
 import com.fasterxml.jackson.databind.ObjectMapper;
-
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,9 +20,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 

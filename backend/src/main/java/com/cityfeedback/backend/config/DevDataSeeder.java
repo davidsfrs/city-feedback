@@ -1,21 +1,19 @@
 package com.cityfeedback.backend.config;
 
+import com.cityfeedback.backend.common.security.UserRole;
 import com.cityfeedback.backend.feedbackmanagement.domain.model.FeedbackCategory;
 import com.cityfeedback.backend.feedbackmanagement.domain.repositories.FeedbackCategoryRepository;
 import com.cityfeedback.backend.usermanagement.application.commands.RegisterUserCommand;
 import com.cityfeedback.backend.usermanagement.application.services.UserService;
 import com.cityfeedback.backend.usermanagement.domain.exceptions.UserNotFoundException;
 import com.cityfeedback.backend.usermanagement.domain.model.User;
-import com.cityfeedback.backend.common.security.UserRole;
-
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
-
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import java.util.List;
 

@@ -1,4 +1,3 @@
-
 package com.cityfeedback.backend.usermanagement.infrastructure;
 
 import com.cityfeedback.backend.common.security.UserRole;

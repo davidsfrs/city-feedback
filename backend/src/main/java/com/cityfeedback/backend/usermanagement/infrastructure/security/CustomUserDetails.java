@@ -21,7 +21,7 @@ public class CustomUserDetails extends User implements AuthenticatedUser {
             String username,
             String password,
             Collection<? extends GrantedAuthority> authorities,
-    boolean enabled
+            boolean enabled
     ) {
         super(username, password, enabled, true, true, true, authorities);
         this.userId = userId;

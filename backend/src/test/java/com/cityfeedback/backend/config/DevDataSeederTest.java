@@ -1,6 +1,7 @@
 package com.cityfeedback.backend.config;
 
 import com.cityfeedback.backend.common.application.ports.DomainEventPublisher;
+import com.cityfeedback.backend.common.security.UserRole;
 import com.cityfeedback.backend.feedbackmanagement.domain.model.FeedbackCategory;
 import com.cityfeedback.backend.feedbackmanagement.domain.repositories.FeedbackCategoryRepository;
 import com.cityfeedback.backend.feedbackmanagement.infrastructure.persistence.InMemoryFeedbackCategoryRepository;
@@ -9,9 +10,7 @@ import com.cityfeedback.backend.usermanagement.application.services.UserService;
 import com.cityfeedback.backend.usermanagement.domain.exceptions.UserNotFoundException;
 import com.cityfeedback.backend.usermanagement.domain.model.User;
 import com.cityfeedback.backend.usermanagement.domain.repositories.UserRepository;
-import com.cityfeedback.backend.common.security.UserRole;
 import com.cityfeedback.backend.usermanagement.infrastructure.persistence.InMemoryUserRepository;
-
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.CommandLineRunner;

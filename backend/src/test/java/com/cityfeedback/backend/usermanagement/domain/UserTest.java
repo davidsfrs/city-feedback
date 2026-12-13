@@ -1,9 +1,9 @@
 package com.cityfeedback.backend.usermanagement.domain;
 
+import com.cityfeedback.backend.common.security.UserRole;
 import com.cityfeedback.backend.usermanagement.domain.events.UserRegisteredEvent;
 import com.cityfeedback.backend.usermanagement.domain.model.AccountStatus;
 import com.cityfeedback.backend.usermanagement.domain.model.User;
-import com.cityfeedback.backend.common.security.UserRole;
 import com.cityfeedback.backend.usermanagement.domain.valueobjects.EmailAddress;
 import org.junit.jupiter.api.Test;
 

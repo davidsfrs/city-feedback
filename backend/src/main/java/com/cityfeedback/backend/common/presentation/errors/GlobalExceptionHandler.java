@@ -1,6 +1,4 @@
-package com.cityfeedback.backend.common.exceptions;
-
-import com.cityfeedback.backend.common.presentation.ErrorResponse;
+package com.cityfeedback.backend.common.presentation.errors;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;

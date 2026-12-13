@@ -1,11 +1,10 @@
 package com.cityfeedback.backend.usermanagement.presentation;
 
+import com.cityfeedback.backend.common.security.UserRole;
 import com.cityfeedback.backend.usermanagement.application.commands.RegisterUserCommand;
 import com.cityfeedback.backend.usermanagement.application.services.UserService;
 import com.cityfeedback.backend.usermanagement.domain.model.User;
-import com.cityfeedback.backend.common.security.UserRole;
 import com.cityfeedback.backend.usermanagement.infrastructure.security.JwtService;
-import static org.hamcrest.Matchers.hasItems;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -15,6 +14,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.UUID;
 
+import static org.hamcrest.Matchers.hasItems;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -74,10 +74,10 @@ class AdminUserControllerTest {
                         .header("Authorization", "Bearer " + token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                            {
-                                "role": "STAFF"
-                            }
-                            """))
+                                {
+                                    "role": "STAFF"
+                                }
+                                """))
                 .andExpect(status().isForbidden());
     }
 
@@ -94,10 +94,10 @@ class AdminUserControllerTest {
                         .header("Authorization", "Bearer " + adminToken(admin))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                            {
-                                "role": "STAFF"
-                            }
-                            """))
+                                {
+                                    "role": "STAFF"
+                                }
+                                """))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.message").isNotEmpty());
     }

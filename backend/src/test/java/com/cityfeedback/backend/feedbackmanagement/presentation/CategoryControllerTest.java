@@ -1,14 +1,13 @@
 package com.cityfeedback.backend.feedbackmanagement.presentation;
 
+import com.cityfeedback.backend.common.security.UserRole;
 import com.cityfeedback.backend.feedbackmanagement.domain.model.FeedbackCategory;
 import com.cityfeedback.backend.feedbackmanagement.domain.repositories.FeedbackCategoryRepository;
 import com.cityfeedback.backend.usermanagement.application.commands.RegisterUserCommand;
 import com.cityfeedback.backend.usermanagement.application.services.UserService;
 import com.cityfeedback.backend.usermanagement.presentation.responses.AuthResponse;
-import com.cityfeedback.backend.common.security.UserRole;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,12 +19,8 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.UUID;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -390,10 +385,10 @@ class CategoryControllerTest {
         AuthResponse admin = createUserAndLogin(UserRole.ADMIN);
 
         String requestBody = """
-            {
-                "description": "   "
-            }
-            """;
+                {
+                    "description": "   "
+                }
+                """;
 
         mockMvc.perform(patch("/api/admin/categories/" + category.getCategoryId())
                         .header(HttpHeaders.AUTHORIZATION, authorizationHeader(admin))
@@ -504,10 +499,10 @@ class CategoryControllerTest {
         AuthResponse admin = createUserAndLogin(UserRole.ADMIN);
 
         String requestBody = """
-            {
-                "description": "Neue Beschreibung"
-            }
-            """;
+                {
+                    "description": "Neue Beschreibung"
+                }
+                """;
 
         mockMvc.perform(patch("/api/admin/categories/" + category.getCategoryId())
                         .header(HttpHeaders.AUTHORIZATION, authorizationHeader(admin))
@@ -532,11 +527,11 @@ class CategoryControllerTest {
         AuthResponse admin = createUserAndLogin(UserRole.ADMIN);
 
         String requestBody = """
-            {
-                "name": "%s",
-                "description": "Eine gültige Beschreibung"
-            }
-            """.formatted("A".repeat(101));
+                {
+                    "name": "%s",
+                    "description": "Eine gültige Beschreibung"
+                }
+                """.formatted("A".repeat(101));
 
         mockMvc.perform(post("/api/admin/categories")
                         .header(HttpHeaders.AUTHORIZATION, authorizationHeader(admin))
@@ -550,11 +545,11 @@ class CategoryControllerTest {
         AuthResponse admin = createUserAndLogin(UserRole.ADMIN);
 
         String requestBody = """
-            {
-                "name": "Gültige Kategorie",
-                "description": "%s"
-            }
-            """.formatted("A".repeat(501));
+                {
+                    "name": "Gültige Kategorie",
+                    "description": "%s"
+                }
+                """.formatted("A".repeat(501));
 
         mockMvc.perform(post("/api/admin/categories")
                         .header(HttpHeaders.AUTHORIZATION, authorizationHeader(admin))
@@ -574,10 +569,10 @@ class CategoryControllerTest {
         AuthResponse admin = createUserAndLogin(UserRole.ADMIN);
 
         String requestBody = """
-            {
-                "name": "%s"
-            }
-            """.formatted("A".repeat(101));
+                {
+                    "name": "%s"
+                }
+                """.formatted("A".repeat(101));
 
         mockMvc.perform(patch("/api/admin/categories/" + category.getCategoryId())
                         .header(HttpHeaders.AUTHORIZATION, authorizationHeader(admin))
@@ -597,10 +592,10 @@ class CategoryControllerTest {
         AuthResponse admin = createUserAndLogin(UserRole.ADMIN);
 
         String requestBody = """
-            {
-                "description": "%s"
-            }
-            """.formatted("A".repeat(501));
+                {
+                    "description": "%s"
+                }
+                """.formatted("A".repeat(501));
 
         mockMvc.perform(patch("/api/admin/categories/" + category.getCategoryId())
                         .header(HttpHeaders.AUTHORIZATION, authorizationHeader(admin))

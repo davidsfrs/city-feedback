@@ -1,6 +1,6 @@
 package com.cityfeedback.backend.usermanagement.presentation.exceptionhandling;
 
-import com.cityfeedback.backend.common.presentation.ErrorResponse;
+import com.cityfeedback.backend.common.presentation.errors.ErrorResponse;
 import com.cityfeedback.backend.usermanagement.application.exceptions.InvalidCredentialsException;
 import com.cityfeedback.backend.usermanagement.domain.exceptions.EmailAlreadyRegisteredException;
 import com.cityfeedback.backend.usermanagement.domain.exceptions.UserNotFoundException;

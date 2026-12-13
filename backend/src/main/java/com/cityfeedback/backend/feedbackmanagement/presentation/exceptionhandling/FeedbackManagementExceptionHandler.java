@@ -1,7 +1,6 @@
-
 package com.cityfeedback.backend.feedbackmanagement.presentation.exceptionhandling;
 
-import com.cityfeedback.backend.common.presentation.ErrorResponse;
+import com.cityfeedback.backend.common.presentation.errors.ErrorResponse;
 import com.cityfeedback.backend.feedbackmanagement.application.exceptions.CategoryNotFoundException;
 import com.cityfeedback.backend.feedbackmanagement.application.exceptions.CommentNotFoundException;
 import com.cityfeedback.backend.feedbackmanagement.application.exceptions.FeedbackNotFoundException;
