@@ -48,7 +48,7 @@ public class JwtService implements TokenGenerator {
             Claims claims = extractClaims(token);
 
             return claims.getSubject().equals(email)
-                    && claims.getExpiration().after(new Date());
+                    && claims.getExpiration() != null;
 
         } catch (JwtException | IllegalArgumentException exception) {
             return false;
