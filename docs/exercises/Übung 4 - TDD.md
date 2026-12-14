@@ -138,4 +138,13 @@ Das Repository-Interface ist in [`UserRepository.java`](https://github.com/david
 
 ## 6. Kritische Reflexion zu TDD, DDD und LLM-gestützter Entwicklung
 
-TDD führte dazu, dass die erwarteten Regeln für E-Mail-Adressen und User bereits vor beziehungsweise während der Implementierung konkret formuliert wurden. Die Tests gaben schnelles Feedback und halfen, Fehler bei ungültigen Eingaben früh zu erkennen. Besonders hilfreich war die Trennung zwischen Value Object, Aggregate und Anwendungsservice, weil jede Klasse eine klar umrissene Verantwortung erhielt. DDD erforderte zunächst mehr Planung, machte aber nachvollziehbar, wo Validierung und Registrierungsablauf hingehören. Das LLM war nützlich, um Testideen zu sammeln, Regex-Varianten zu diskutieren und Java-Code erklären zu lassen. Die Vorschläge waren jedoch nicht immer vollständig oder optimal auf die vorhandene Architektur abgestimmt. Deshalb wurden Tests und Implementierungen kritisch geprüft und nicht ungeprüft übernommen. Durch das schrittweise Vorgehen und das Erklären der Codeentscheidungen wurde sichergestellt, dass die Implementierung verstanden und nicht nur kopiert wurde. Für Testideen und kleinere Implementierungsalternativen eignet sich ein LLM gut; fachliche Entscheidungen und die abschließende Qualitätskontrolle bleiben Aufgabe des Entwicklers.
+TDD führte dazu, dass die erwarteten Regeln für E-Mail-Adressen und User bereits vor beziehungsweise während der Implementierung konkret formuliert wurden. 
+Die Tests gaben schnelles Feedback und halfen, Fehler bei ungültigen Eingaben früh zu erkennen. 
+Besonders hilfreich war die Trennung zwischen Value Object, Aggregate und Anwendungsservice, weil jede Klasse eine klar umrissene Verantwortung erhielt. 
+
+DDD erforderte zunächst mehr Planung, machte aber nachvollziehbar, wo Validierung und Registrierungsablauf hingehören. 
+
+Das LLM war nützlich, um Testideen zu sammeln, Regex-Varianten zu diskutieren und Java-Code erklären zu lassen. 
+Die Vorschläge waren jedoch nicht immer vollständig oder optimal auf die vorhandene Architektur abgestimmt. Deshalb wurden Tests und Implementierungen kritisch geprüft und nicht ungeprüft übernommen. 
+Durch das schrittweise Vorgehen und das Erklären der Codeentscheidungen wurde sichergestellt, dass die Implementierung verstanden und nicht nur kopiert wurde. 
+Für Testideen und kleinere Implementierungsalternativen eignet sich ein LLM gut; fachliche Entscheidungen und die abschließende Qualitätskontrolle bleiben Aufgabe des Entwicklers.
