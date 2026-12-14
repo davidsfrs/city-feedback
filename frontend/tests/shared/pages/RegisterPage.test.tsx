@@ -1,0 +1,183 @@
+import { render, screen, fireEvent, waitFor } from '@testing-library/react'
+import { describe, expect, it, afterEach, vi } from 'vitest'
+import RegisterPage from '../../../src/features/usermanagement/pages/RegisterPage'
+import { apiClient } from '../../../src/shared/api/apiClient'
+import { ApiError } from '../../../src/shared/api/apiError'
+import { AuthProvider } from '../../../src/shared/auth/AuthProvider'
+import { useAuth } from '../../../src/shared/auth/useAuth'
+
+function AuthStateProbe() {
+    const { user } = useAuth()
+
+    return <p>{user?.email ?? 'Not authenticated'}</p>
+}
+
+describe('RegisterPage', () => {
+    afterEach(() => {
+        vi.restoreAllMocks()
+    })
+
+    it('renders first name and last name fields', () => {
+        render(<RegisterPage />, { wrapper: AuthProvider })
+
+        expect(screen.getByLabelText('Vorname')).toHaveAttribute('type', 'text')
+        expect(screen.getByLabelText('Nachname')).toHaveAttribute('type', 'text')
+    })
+
+    it('renders email and password fields', () => {
+        render(<RegisterPage />, { wrapper: AuthProvider })
+
+        expect(screen.getByLabelText('E-Mail-Adresse')).toHaveAttribute('type', 'email')
+        expect(screen.getByLabelText('Passwort')).toHaveAttribute('type', 'password')
+    })
+
+    it('requires all registration fields', () => {
+        render(<RegisterPage />, { wrapper: AuthProvider })
+
+        expect(screen.getByLabelText('Vorname')).toBeRequired()
+        expect(screen.getByLabelText('Nachname')).toBeRequired()
+        expect(screen.getByLabelText('E-Mail-Adresse')).toBeRequired()
+        expect(screen.getByLabelText('Passwort')).toBeRequired()
+    })
+
+    it('requires a password with at least eight characters', () => {
+        render(<RegisterPage />, { wrapper: AuthProvider })
+
+        expect(screen.getByLabelText('Passwort'))
+            .toHaveAttribute('minlength', '8')
+    })
+
+    it('renders a registration submit button', () => {
+        render(<RegisterPage />, { wrapper: AuthProvider })
+
+        expect(
+            screen.getByRole('button', { name: 'Registrieren' }),
+        ).toHaveAttribute('type', 'submit')
+    })
+
+    it('does not allow users to select a role during registration', () => {
+        render(<RegisterPage />, { wrapper: AuthProvider })
+
+        expect(screen.queryByLabelText(/rolle/i)).not.toBeInTheDocument()
+        expect(screen.queryByRole('combobox')).not.toBeInTheDocument()
+        expect(screen.queryByRole('radio')).not.toBeInTheDocument()
+    })
+
+    it('submits registration data without a user role', async () => {
+        const postSpy = vi.spyOn(apiClient, 'post').mockResolvedValue(null)
+
+        render(<RegisterPage />, { wrapper: AuthProvider })
+
+        fireEvent.change(screen.getByLabelText('Vorname'), {
+            target: { value: 'Anna' },
+        })
+        fireEvent.change(screen.getByLabelText('Nachname'), {
+            target: { value: 'Weber' },
+        })
+        fireEvent.change(screen.getByLabelText('E-Mail-Adresse'), {
+            target: { value: 'anna.weber@example.de' },
+        })
+        fireEvent.change(screen.getByLabelText('Passwort'), {
+            target: { value: 'secure-password' },
+        })
+
+        fireEvent.click(screen.getByRole('button', { name: 'Registrieren' }))
+
+        await waitFor(() => {
+            expect(postSpy).toHaveBeenCalledWith('/api/auth/register', {
+                firstName: 'Anna',
+                lastName: 'Weber',
+                email: 'anna.weber@example.de',
+                password: 'secure-password',
+            })
+        })
+    })
+
+    it('shows an error when the email is already registered', async () => {
+        vi.spyOn(apiClient, 'post').mockRejectedValue(
+            new ApiError('Email already registered', 409),
+        )
+
+        render(<RegisterPage />, { wrapper: AuthProvider })
+
+        fireEvent.change(screen.getByLabelText('Vorname'), {
+            target: { value: 'Anna' },
+        })
+        fireEvent.change(screen.getByLabelText('Nachname'), {
+            target: { value: 'Weber' },
+        })
+        fireEvent.change(screen.getByLabelText('E-Mail-Adresse'), {
+            target: { value: 'anna.weber@example.de' },
+        })
+        fireEvent.change(screen.getByLabelText('Passwort'), {
+            target: { value: 'secure-password' },
+        })
+
+        fireEvent.click(screen.getByRole('button', { name: 'Registrieren' }))
+
+        expect(await screen.findByRole('alert')).toHaveTextContent(
+            'Diese E-Mail-Adresse ist bereits registriert',
+        )
+    })
+
+    it('shows a generic error when registration fails', async () => {
+        vi.spyOn(apiClient, 'post').mockRejectedValue(
+            new ApiError('Network request failed'),
+        )
+
+        render(<RegisterPage />, { wrapper: AuthProvider })
+
+        fireEvent.change(screen.getByLabelText('Vorname'), {
+            target: { value: 'Anna' },
+        })
+        fireEvent.change(screen.getByLabelText('Nachname'), {
+            target: { value: 'Weber' },
+        })
+        fireEvent.change(screen.getByLabelText('E-Mail-Adresse'), {
+            target: { value: 'anna.weber@example.de' },
+        })
+        fireEvent.change(screen.getByLabelText('Passwort'), {
+            target: { value: 'secure-password' },
+        })
+
+        fireEvent.click(screen.getByRole('button', { name: 'Registrieren' }))
+
+        expect(await screen.findByRole('alert')).toHaveTextContent(
+            'Registrierung fehlgeschlagen',
+        )
+    })
+
+    it('updates the authentication context after successful registration', async () => {
+        vi.spyOn(apiClient, 'post').mockResolvedValue({
+            token: 'jwt-test-token',
+            tokenType: 'Bearer',
+            userId: 'citizen-123',
+            email: 'anna.weber@example.de',
+            role: 'CITIZEN',
+        })
+
+        render(
+            <AuthProvider>
+                <RegisterPage />
+                <AuthStateProbe />
+            </AuthProvider>,
+        )
+
+        fireEvent.change(screen.getByLabelText('Vorname'), {
+            target: { value: 'Anna' },
+        })
+        fireEvent.change(screen.getByLabelText('Nachname'), {
+            target: { value: 'Weber' },
+        })
+        fireEvent.change(screen.getByLabelText('E-Mail-Adresse'), {
+            target: { value: 'anna.weber@example.de' },
+        })
+        fireEvent.change(screen.getByLabelText('Passwort'), {
+            target: { value: 'secure-password' },
+        })
+
+        fireEvent.click(screen.getByRole('button', { name: 'Registrieren' }))
+
+        expect(await screen.findByText('anna.weber@example.de')).toBeInTheDocument()
+    })
+})

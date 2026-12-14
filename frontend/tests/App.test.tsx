@@ -33,7 +33,7 @@ describe('App', () => {
         )
 
         expect(
-            screen.getByRole('heading', { name: 'Login' }),
+            screen.getByRole('heading', { name: 'Willkommen zurück' }),
         ).toBeInTheDocument()
     })
 
