@@ -16,6 +16,9 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
 
 import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Configuration
 @Profile("dev")
@@ -116,17 +119,16 @@ public class DevDataSeeder {
                 )
         );
 
-        for (FeedbackCategory category : defaultCategories) {
-            boolean alreadyExists = categoryRepository.findAll()
-                    .stream()
-                    .anyMatch(existing ->
-                            existing.getName().equalsIgnoreCase(category.getName())
-                    );
+        Set<String> existingCategoryNames = categoryRepository.findAll()
+                .stream()
+                .map(category -> category.getName().toLowerCase(Locale.ROOT))
+                .collect(Collectors.toSet());
 
-            if (!alreadyExists) {
-                categoryRepository.save(category);
-            }
-        }
+        defaultCategories.stream()
+                .filter(category -> !existingCategoryNames.contains(
+                        category.getName().toLowerCase(Locale.ROOT)
+                ))
+                .forEach(categoryRepository::save);
 
         logger.info("Development categories are ready.");
     }
