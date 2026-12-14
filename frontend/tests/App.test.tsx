@@ -1,5 +1,5 @@
 import { beforeEach, describe, it, expect } from 'vitest'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter, useLocation } from 'react-router'
 import App from '../src/App'
 
@@ -35,16 +35,16 @@ describe('App', () => {
         sessionStorage.clear()
     })
 
-    it('renders the home page by default', () => {
+    it('redirects unauthenticated users from root to login', () => {
         render(
-            <MemoryRouter>
+            <MemoryRouter initialEntries={['/']}>
                 <App />
             </MemoryRouter>,
         )
 
         expect(
             screen.getByRole('heading', {
-                name: 'Welcome to CityFeedback',
+                name: 'Willkommen zurück',
             }),
         ).toBeInTheDocument()
     })
@@ -133,4 +133,20 @@ describe('App', () => {
             }),
         ).toBeInTheDocument()
     })
+
+    it.each([
+        ['CITIZEN', '/citizen'],
+        ['STAFF', '/staff'],
+        ['ADMIN', '/admin'],
+    ] as const)(
+        'redirects %s from root to its dashboard',
+        async (role, expectedPath) => {
+            renderAppAsRole('/', role)
+
+            await waitFor(() => {
+                expect(screen.getByTestId('current-path'))
+                    .toHaveTextContent(expectedPath)
+            })
+        },
+    )
 })

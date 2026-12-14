@@ -8,9 +8,9 @@ import ProfilePage from './features/usermanagement/pages/ProfilePage'
 import AdminDashboard from './features/usermanagement/pages/AdminDashboard'
 import CitizenDashboard from './features/feedbackmanagement/pages/CitizenDashboard'
 import StaffDashboard from './features/feedbackmanagement/pages/StaffDashboard'
-import HomePage from './shared/pages/HomePage'
 import NotFoundPage from './shared/pages/NotFoundPage'
 import ProtectedRoute from './shared/auth/ProtectedRoute'
+import RootRedirect from './shared/auth/RootRedirect'
 
 export default function App() {
     return (
@@ -22,9 +22,11 @@ export default function App() {
                     <Route path="/register" element={<RegisterPage />} />
                 </Route>
 
-                {/* Bestehender Anwendungsbereich */}
+                {/* Einstiegspunkt */}
+                <Route path="/" element={<RootRedirect />} />
+
+                {/* Dashboard */}
                 <Route element={<DashboardLayout />}>
-                    <Route path="/" element={<HomePage />} />
 
                     {/* Profil: für alle angemeldeten Benutzer */}
                     <Route
