@@ -1,4 +1,5 @@
 import { Routes, Route } from 'react-router'
+import { AuthProvider } from './shared/auth/AuthContext'
 
 import LoginPage from './features/usermanagement/pages/LoginPage'
 import RegisterPage from './features/usermanagement/pages/RegisterPage'
@@ -15,17 +16,19 @@ import MainLayout from './layouts/MainLayout'
 
 export default function App() {
     return (
-        <Routes>
-            <Route element={<MainLayout />}>
-                <Route path="/" element={<HomePage />} />
-                <Route path="/login" element={<LoginPage />} />
-                <Route path="/register" element={<RegisterPage />} />
-                <Route path="/profile" element={<ProfilePage />} />
-                <Route path="/admin" element={<AdminDashboard />} />
-                <Route path="/citizen" element={<CitizenDashboard />} />
-                <Route path="/staff" element={<StaffDashboard />} />
-                <Route path="*" element={<NotFoundPage />} />
-            </Route>
-        </Routes>
+        <AuthProvider>
+            <Routes>
+                <Route element={<MainLayout />}>
+                    <Route path="/" element={<HomePage />} />
+                    <Route path="/login" element={<LoginPage />} />
+                    <Route path="/register" element={<RegisterPage />} />
+                    <Route path="/profile" element={<ProfilePage />} />
+                    <Route path="/admin" element={<AdminDashboard />} />
+                    <Route path="/citizen" element={<CitizenDashboard />} />
+                    <Route path="/staff" element={<StaffDashboard />} />
+                    <Route path="*" element={<NotFoundPage />} />
+                </Route>
+            </Routes>
+        </AuthProvider>
     )
 }

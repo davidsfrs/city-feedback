@@ -1,6 +1,7 @@
 import styled from 'styled-components'
 import { useState, type SyntheticEvent } from 'react'
 import {apiClient} from "../../../shared/api/apiClient.ts";
+import { useAuth, type AuthResponse } from '../../../shared/auth/AuthContext'
 
 const Page = styled.main`
   width: min(100% - 2rem, 32rem);
@@ -52,6 +53,7 @@ const SubmitButton = styled.button`
 `
 
 export default function LoginPage() {
+    const { login } = useAuth()
     const [email, setEmail] = useState('')
     const [password, setPassword] = useState('')
     const [loginError, setLoginError] = useState<string | null>(null)
@@ -61,7 +63,14 @@ export default function LoginPage() {
         setLoginError(null)
 
         try {
-            await apiClient.post('/api/auth/login', { email, password })
+            const response = await apiClient.post<AuthResponse>(
+                '/api/auth/login',
+                { email, password },
+            )
+
+            if (response) {
+                login(response)
+            }
         } catch {
             setLoginError('Anmeldung fehlgeschlagen')
         }

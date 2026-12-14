@@ -1,6 +1,6 @@
 import { createContext, useContext, useState, type ReactNode } from 'react'
 
-type AuthResponse = {
+export type AuthResponse = {
     token: string
     tokenType: string
     userId: string
