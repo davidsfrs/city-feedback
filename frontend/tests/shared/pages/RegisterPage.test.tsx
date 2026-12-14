@@ -1,8 +1,14 @@
-import { render, screen } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { render, screen, fireEvent, waitFor } from '@testing-library/react'
+import { describe, expect, it, afterEach, vi } from 'vitest'
 import RegisterPage from '../../../src/features/usermanagement/pages/RegisterPage'
+import { apiClient } from '../../../src/shared/api/apiClient'
+import { ApiError } from '../../../src/shared/api/apiError'
 
 describe('RegisterPage', () => {
+    afterEach(() => {
+        vi.restoreAllMocks()
+    })
+
     it('renders first name and last name fields', () => {
         render(<RegisterPage />)
 
@@ -39,5 +45,70 @@ describe('RegisterPage', () => {
         expect(
             screen.getByRole('button', { name: 'Registrieren' }),
         ).toHaveAttribute('type', 'submit')
+    })
+
+    it('does not allow users to select a role during registration', () => {
+        render(<RegisterPage />)
+
+        expect(screen.queryByLabelText(/rolle/i)).not.toBeInTheDocument()
+        expect(screen.queryByRole('combobox')).not.toBeInTheDocument()
+        expect(screen.queryByRole('radio')).not.toBeInTheDocument()
+    })
+
+    it('submits registration data without a user role', async () => {
+        const postSpy = vi.spyOn(apiClient, 'post').mockResolvedValue(null)
+
+        render(<RegisterPage />)
+
+        fireEvent.change(screen.getByLabelText('Vorname'), {
+            target: { value: 'Anna' },
+        })
+        fireEvent.change(screen.getByLabelText('Nachname'), {
+            target: { value: 'Weber' },
+        })
+        fireEvent.change(screen.getByLabelText('E-Mail-Adresse'), {
+            target: { value: 'anna.weber@example.de' },
+        })
+        fireEvent.change(screen.getByLabelText('Passwort'), {
+            target: { value: 'secure-password' },
+        })
+
+        fireEvent.click(screen.getByRole('button', { name: 'Registrieren' }))
+
+        await waitFor(() => {
+            expect(postSpy).toHaveBeenCalledWith('/api/auth/register', {
+                firstName: 'Anna',
+                lastName: 'Weber',
+                email: 'anna.weber@example.de',
+                password: 'secure-password',
+            })
+        })
+    })
+
+    it('shows an error when the email is already registered', async () => {
+        vi.spyOn(apiClient, 'post').mockRejectedValue(
+            new ApiError('Email already registered', 409),
+        )
+
+        render(<RegisterPage />)
+
+        fireEvent.change(screen.getByLabelText('Vorname'), {
+            target: { value: 'Anna' },
+        })
+        fireEvent.change(screen.getByLabelText('Nachname'), {
+            target: { value: 'Weber' },
+        })
+        fireEvent.change(screen.getByLabelText('E-Mail-Adresse'), {
+            target: { value: 'anna.weber@example.de' },
+        })
+        fireEvent.change(screen.getByLabelText('Passwort'), {
+            target: { value: 'secure-password' },
+        })
+
+        fireEvent.click(screen.getByRole('button', { name: 'Registrieren' }))
+
+        expect(await screen.findByRole('alert')).toHaveTextContent(
+            'Diese E-Mail-Adresse ist bereits registriert',
+        )
     })
 })
