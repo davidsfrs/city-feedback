@@ -2,10 +2,15 @@ package com.cityfeedback.backend.usermanagement.infrastructure;
 
 import com.cityfeedback.backend.common.security.UserRole;
 import com.cityfeedback.backend.usermanagement.infrastructure.security.JwtService;
+import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.io.Decoders;
+import io.jsonwebtoken.security.Keys;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import javax.crypto.SecretKey;
 import java.util.Base64;
+import java.util.Date;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -80,4 +85,35 @@ class JwtServiceTest {
                 token, "admin@example.com"
         ));
     }
+
+    @Test
+    void shouldRejectNullToken() {
+        assertFalse(jwtService.isTokenValid(
+                null,
+                "citizen@example.com"
+        ));
+    }
+
+    @Test
+    void shouldRejectTokenWithoutExpiration() {
+        SecretKey signingKey = Keys.hmacShaKeyFor(
+                Decoders.BASE64.decode(SECRET)
+        );
+
+        String token = Jwts.builder()
+                .subject("citizen@example.com")
+                .issuedAt(new Date())
+                .signWith(signingKey)
+                .compact();
+
+        assertFalse(jwtService.isTokenValid(
+                token,
+                "citizen@example.com"
+        ));
+    }
+
+    private static final String SECRET = Base64.getEncoder().encodeToString(
+            "this-is-a-very-long-secret-key-for-cityfeedback-123456"
+                    .getBytes()
+    );
 }
