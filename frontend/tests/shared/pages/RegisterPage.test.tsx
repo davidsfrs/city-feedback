@@ -5,7 +5,7 @@ import { apiClient } from '../../../src/shared/api/apiClient'
 import { ApiError } from '../../../src/shared/api/apiError'
 import { AuthProvider } from '../../../src/shared/auth/AuthProvider'
 import { useAuth } from '../../../src/shared/auth/useAuth'
-import { MemoryRouter } from 'react-router'
+import { MemoryRouter, useLocation } from 'react-router'
 import type { PropsWithChildren } from 'react'
 
 function TestProviders({ children }: PropsWithChildren) {
@@ -22,6 +22,12 @@ function AuthStateProbe() {
     const { user } = useAuth()
 
     return <p>{user?.email ?? 'Not authenticated'}</p>
+}
+
+function LocationProbe() {
+    const { pathname } = useLocation()
+
+    return <p data-testid="current-path">{pathname}</p>
 }
 
 describe('RegisterPage', () => {
@@ -182,6 +188,7 @@ describe('RegisterPage', () => {
             <>
                 <RegisterPage />
                 <AuthStateProbe />
+                <LocationProbe />
             </>,
             { wrapper: TestProviders },
         )
@@ -205,5 +212,9 @@ describe('RegisterPage', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Jetzt registrieren' }))
 
         expect(await screen.findByText('anna.weber@example.de')).toBeInTheDocument()
+        await waitFor(() => {
+            expect(screen.getByTestId('current-path'))
+                .toHaveTextContent('/citizen')
+        })
     })
 })
