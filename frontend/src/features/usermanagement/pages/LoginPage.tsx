@@ -1,6 +1,5 @@
-
 import { useState, type FormEvent } from 'react'
-import { Link } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { ArrowRight, Eye, EyeOff } from 'lucide-react'
 
 import { apiClient } from '../../../shared/api/apiClient'
@@ -11,8 +10,15 @@ import type {
 } from '../../../shared/auth/authTypes'
 import AuthFormField from '../components/AuthFormField'
 
+const dashboardPaths: Record<string, string> = {
+    CITIZEN: '/citizen',
+    STAFF: '/staff',
+    ADMIN: '/admin',
+}
+
 export default function LoginPage() {
     const { login } = useAuth()
+    const navigate = useNavigate()
 
     const [email, setEmail] = useState('')
     const [password, setPassword] = useState('')
@@ -35,7 +41,15 @@ export default function LoginPage() {
             )
 
             if (response) {
+                const dashboardPath = dashboardPaths[response.role]
+
+                if (!dashboardPath) {
+                    setLoginError('Unbekannte Benutzerrolle')
+                    return
+                }
+
                 login(response)
+                navigate(dashboardPath, { replace: true })
             }
         } catch {
             setLoginError('Anmeldung fehlgeschlagen')

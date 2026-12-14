@@ -4,7 +4,7 @@ import LoginPage from '../../../src/features/usermanagement/pages/LoginPage'
 import {apiClient} from "../../../src/shared/api/apiClient.ts";
 import { AuthProvider } from '../../../src/shared/auth/AuthProvider'
 import { useAuth } from '../../../src/shared/auth/useAuth'
-import { MemoryRouter } from 'react-router'
+import { MemoryRouter, useLocation } from 'react-router'
 import type { PropsWithChildren } from 'react'
 
 function TestProviders({ children }: PropsWithChildren) {
@@ -15,6 +15,12 @@ function TestProviders({ children }: PropsWithChildren) {
             </AuthProvider>
         </MemoryRouter>
     )
+}
+
+function LocationProbe() {
+    const { pathname } = useLocation()
+
+    return <p data-testid="current-path">{pathname}</p>
 }
 
 function AuthStateProbe() {
@@ -127,4 +133,70 @@ describe('LoginPage', () => {
 
         expect(await screen.findByText('anna.weber@example.de')).toBeInTheDocument()
     })
+
+    it('submits the credentials to the login endpoint', async () => {
+        const postSpy = vi.spyOn(apiClient, 'post').mockResolvedValue(null)
+
+        render(<LoginPage />, { wrapper: TestProviders })
+
+        fireEvent.change(screen.getByLabelText('E-Mail-Adresse'), {
+            target: { value: 'anna.weber@example.de' },
+        })
+        fireEvent.change(screen.getByLabelText('Passwort'), {
+            target: { value: 'secure-password' },
+        })
+
+        fireEvent.submit(
+            screen.getByRole('button', { name: 'Sicher anmelden' }).closest('form')!,
+        )
+
+        await waitFor(() => {
+            expect(postSpy).toHaveBeenCalledWith('/api/auth/login', {
+                email: 'anna.weber@example.de',
+                password: 'secure-password',
+            })
+        })
+    })
+
+    it.each([
+        ['CITIZEN', '/citizen'],
+        ['STAFF', '/staff'],
+        ['ADMIN', '/admin'],
+    ] as const)(
+        'redirects %s to its dashboard after successful login',
+        async (role, expectedPath) => {
+            vi.spyOn(apiClient, 'post').mockResolvedValue({
+                token: 'jwt-test-token',
+                tokenType: 'Bearer',
+                userId: 'test-user',
+                email: 'test@example.de',
+                role,
+            })
+
+            render(
+                <>
+                    <LoginPage />
+                    <LocationProbe />
+                </>,
+                { wrapper: TestProviders },
+            )
+
+            fireEvent.change(screen.getByLabelText('E-Mail-Adresse'), {
+                target: { value: 'test@example.de' },
+            })
+
+            fireEvent.change(screen.getByLabelText('Passwort'), {
+                target: { value: 'secure-password' },
+            })
+
+            fireEvent.click(
+                screen.getByRole('button', { name: 'Sicher anmelden' }),
+            )
+
+            await waitFor(() => {
+                expect(screen.getByTestId('current-path'))
+                    .toHaveTextContent(expectedPath)
+            })
+        },
+    )
 })
