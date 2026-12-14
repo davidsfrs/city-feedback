@@ -1,14 +1,6 @@
-import { createContext, useContext, useState, type ReactNode } from 'react'
-import type { AuthResponse, AuthUser } from './authTypes'
-
-type AuthContextValue = {
-    token: string | null
-    user: AuthUser | null
-    login: (response: AuthResponse) => void
-    logout: () => void
-}
-
-const AuthContext = createContext<AuthContextValue | undefined>(undefined)
+import { useState, type ReactNode } from 'react'
+import { AuthContext } from './AuthContext'
+import type { AuthResponse } from './authTypes'
 
 export function AuthProvider({ children }: { children: ReactNode }) {
     const [session, setSession] = useState<AuthResponse | null>(null)
@@ -36,14 +28,4 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             {children}
         </AuthContext.Provider>
     )
-}
-
-export function useAuth() {
-    const context = useContext(AuthContext)
-
-    if (!context) {
-        throw new Error('useAuth must be used within an AuthProvider')
-    }
-
-    return context
 }

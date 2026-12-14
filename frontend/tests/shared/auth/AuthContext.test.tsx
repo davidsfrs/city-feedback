@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import { AuthProvider, useAuth } from '../../../src/shared/auth/AuthContext'
+import { AuthProvider } from '../../../src/shared/auth/AuthProvider'
+import { useAuth } from '../../../src/shared/auth/useAuth'
 
 const loginResponse = {
     token: 'jwt-test-token',

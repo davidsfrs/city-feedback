@@ -3,7 +3,8 @@ import { describe, expect, it, afterEach, vi } from 'vitest'
 import RegisterPage from '../../../src/features/usermanagement/pages/RegisterPage'
 import { apiClient } from '../../../src/shared/api/apiClient'
 import { ApiError } from '../../../src/shared/api/apiError'
-import { AuthProvider, useAuth } from '../../../src/shared/auth/AuthContext'
+import { AuthProvider } from '../../../src/shared/auth/AuthProvider'
+import { useAuth } from '../../../src/shared/auth/useAuth'
 
 function AuthStateProbe() {
     const { user } = useAuth()

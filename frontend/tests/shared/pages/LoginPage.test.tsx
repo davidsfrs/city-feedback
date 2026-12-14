@@ -2,7 +2,8 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import LoginPage from '../../../src/features/usermanagement/pages/LoginPage'
 import {apiClient} from "../../../src/shared/api/apiClient.ts";
-import { AuthProvider, useAuth } from '../../../src/shared/auth/AuthContext'
+import { AuthProvider } from '../../../src/shared/auth/AuthProvider'
+import { useAuth } from '../../../src/shared/auth/useAuth'
 
 function AuthStateProbe() {
     const { user } = useAuth()

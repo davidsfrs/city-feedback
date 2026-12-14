@@ -3,7 +3,7 @@ import AuthFormField from '../components/AuthFormField'
 import { useState, type SyntheticEvent } from 'react'
 import { apiClient } from '../../../shared/api/apiClient'
 import { ApiError } from '../../../shared/api/apiError'
-import { useAuth } from '../../../shared/auth/AuthContext'
+import { useAuth } from '../../../shared/auth/useAuth'
 import type { AuthResponse } from '../../../shared/auth/authTypes'
 
 export default function RegisterPage() {

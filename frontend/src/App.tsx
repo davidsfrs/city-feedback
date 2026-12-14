@@ -1,5 +1,5 @@
 import { Routes, Route } from 'react-router'
-import { AuthProvider } from './shared/auth/AuthContext'
+import { AuthProvider } from './shared/auth/AuthProvider'
 
 import LoginPage from './features/usermanagement/pages/LoginPage'
 import RegisterPage from './features/usermanagement/pages/RegisterPage'

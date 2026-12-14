@@ -1,9 +1,10 @@
 import { Page, Form, SubmitButton } from '../components/AuthForm.styles'
 import { useState, type SyntheticEvent } from 'react'
-import {apiClient} from "../../../shared/api/apiClient.ts";
-import { useAuth } from '../../../shared/auth/AuthContext'
+import {apiClient} from "../../../shared/api/apiClient.ts"
+import { useAuth } from '../../../shared/auth/useAuth'
 import type { AuthResponse } from '../../../shared/auth/authTypes'
 import AuthFormField from '../components/AuthFormField'
+
 
 export default function LoginPage() {
     const { login } = useAuth()
