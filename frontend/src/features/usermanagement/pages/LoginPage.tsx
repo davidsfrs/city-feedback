@@ -3,7 +3,7 @@ import { useState, type SyntheticEvent } from 'react'
 import {apiClient} from "../../../shared/api/apiClient.ts";
 import { useAuth, type AuthResponse } from '../../../shared/auth/AuthContext'
 
-const Page = styled.main`
+const Page = styled.div`
   width: min(100% - 2rem, 32rem);
   margin: 4rem auto;
   color: #1d2d49;
