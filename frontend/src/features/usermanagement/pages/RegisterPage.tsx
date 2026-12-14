@@ -1,8 +1,10 @@
 import { useState, type SyntheticEvent } from 'react'
 import { apiClient } from '../../../shared/api/apiClient'
 import { ApiError } from '../../../shared/api/apiError'
+import { useAuth, type AuthResponse } from '../../../shared/auth/AuthContext'
 
 export default function RegisterPage() {
+    const { login } = useAuth()
     const [firstName, setFirstName] = useState('')
     const [lastName, setLastName] = useState('')
     const [email, setEmail] = useState('')
@@ -13,15 +15,21 @@ export default function RegisterPage() {
         event.preventDefault()
         setRegisterError(null)
 
-        try{
-            await apiClient.post('/api/auth/register', {
-            firstName,
-            lastName,
-            email,
-            password,
-        })
-        }
-        catch (error) {
+        try {
+            const response = await apiClient.post<AuthResponse>(
+                '/api/auth/register',
+                {
+                    firstName,
+                    lastName,
+                    email,
+                    password,
+                },
+            )
+
+            if (response) {
+                login(response)
+            }
+        } catch (error) {
             if (error instanceof ApiError && error.status === 409) {
                 setRegisterError('Diese E-Mail-Adresse ist bereits registriert')
             } else {
