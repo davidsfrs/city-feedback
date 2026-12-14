@@ -1,3 +1,12 @@
+import {
+    Page,
+    Form,
+    Field,
+    Label,
+    Input,
+    SubmitButton,
+} from '../components/AuthForm.styles'
+import AuthFormField from '../components/AuthFormField'
 import { useState, type SyntheticEvent } from 'react'
 import { apiClient } from '../../../shared/api/apiClient'
 import { ApiError } from '../../../shared/api/apiError'
@@ -39,64 +48,58 @@ export default function RegisterPage() {
     }
 
     return (
-        <div>
+        <Page>
             <h2>Register</h2>
-            <form onSubmit={handleSubmit}>
-                <div>
-                    <label htmlFor="firstName">Vorname</label>
-                    <input
-                        id="firstName"
-                        name="firstName"
-                        type="text"
-                        autoComplete="given-name"
-                        value={firstName}
-                        onChange={(event) => setFirstName(event.target.value)}
-                        required
-                    />
-                </div>
+            <Form onSubmit={handleSubmit}>
+                <AuthFormField
+                    id="firstName"
+                    label="Vorname"
+                    name="firstName"
+                    type="text"
+                    autoComplete="given-name"
+                    value={firstName}
+                    onChange={(event) => setFirstName(event.target.value)}
+                    required
+                />
 
-                <div>
-                    <label htmlFor="lastName">Nachname</label>
-                    <input
-                        id="lastName"
-                        name="lastName"
-                        type="text"
-                        autoComplete="family-name"
-                        value={lastName}
-                        onChange={(event) => setLastName(event.target.value)}
-                        required
-                    />
-                </div>
+                <AuthFormField
+                    id="lastName"
+                    label="Nachname"
+                    name="lastName"
+                    type="text"
+                    autoComplete="family-name"
+                    value={lastName}
+                    onChange={(event) => setLastName(event.target.value)}
+                    required
+                />
 
-                <div>
-                    <label htmlFor="email">E-Mail-Adresse</label>
-                    <input
-                        id="email"
-                        name="email"
-                        type="email"
-                        autoComplete="email"
-                        value={email}
-                        onChange={(event) => setEmail(event.target.value)}
-                        required
-                    />
-                </div>
+                <AuthFormField
+                    id="email"
+                    label="E-Mail-Adresse"
+                    name="email"
+                    type="email"
+                    autoComplete="email"
+                    value={email}
+                    onChange={(event) => setEmail(event.target.value)}
+                    required
+                />
 
-                <div>
-                    <label htmlFor="password">Passwort</label>
-                    <input
-                        id="password"
-                        name="password"
-                        type="password"
-                        autoComplete="new-password"
-                        minLength={8}
-                        value={password}
-                        onChange={(event) => setPassword(event.target.value)}
-                        required
-                    />
-                </div>
+                <AuthFormField
+                    id="password"
+                    label="Passwort"
+                    name="password"
+                    type="password"
+                    autoComplete="new-password"
+                    minLength={8}
+                    value={password}
+                    onChange={(event) => setPassword(event.target.value)}
+                    required
+                />
+
                 {registerError && <p role="alert">{registerError}</p>}
-                <button type="submit">Registrieren</button>
-            </form>
-        </div>
+
+                <SubmitButton type="submit">Registrieren</SubmitButton>
+            </Form>
+        </Page>
     )
 }
