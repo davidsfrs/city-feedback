@@ -1,10 +1,10 @@
-
 package com.cityfeedback.backend.usermanagement.domain;
 
 import com.cityfeedback.backend.usermanagement.domain.valueobjects.EmailAddress;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class EmailAddressTest {
 
@@ -114,6 +114,26 @@ class EmailAddressTest {
         assertThrows(
                 IllegalArgumentException.class,
                 () -> new EmailAddress("max..test@example.com")
+        );
+    }
+
+    @Test
+    void shouldRejectEmailLongerThan254Characters() {
+        String email = "a".repeat(244) + "@example.com";
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> new EmailAddress(email)
+        );
+    }
+
+    @Test
+    void shouldRejectLocalPartLongerThan64Characters() {
+        String email = "a".repeat(65) + "@example.com";
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> new EmailAddress(email)
         );
     }
 }
