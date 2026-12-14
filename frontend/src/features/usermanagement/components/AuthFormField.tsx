@@ -1,5 +1,4 @@
 import type { ComponentProps } from 'react'
-import { Field, Label, Input } from './AuthForm.styles'
 
 type AuthFormFieldProps = ComponentProps<'input'> & {
     id: string
@@ -7,14 +6,23 @@ type AuthFormFieldProps = ComponentProps<'input'> & {
 }
 
 export default function AuthFormField({
-                                          id,
-                                          label,
-                                          ...inputProps
-                                      }: AuthFormFieldProps) {
+    id,
+    label,
+    className = '',
+    ...inputProps
+}: AuthFormFieldProps) {
     return (
-        <Field>
-            <Label htmlFor={id}>{label}</Label>
-            <Input id={id} {...inputProps} />
-        </Field>
+        <label
+            htmlFor={id}
+            className="block text-sm font-semibold text-slate-700"
+        >
+            {label}
+
+            <input
+                id={id}
+                {...inputProps}
+                className={`mt-1.5 h-11 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-[#2457A6] focus:ring-3 focus:ring-blue-100 ${className}`}
+            />
+        </label>
     )
 }
