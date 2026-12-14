@@ -4,7 +4,7 @@ import { useState, type SyntheticEvent } from 'react'
 import { apiClient } from '../../../shared/api/apiClient'
 import { ApiError } from '../../../shared/api/apiError'
 import { useAuth } from '../../../shared/auth/useAuth'
-import type { AuthResponse } from '../../../shared/auth/authTypes'
+import type { AuthResponse, RegisterRequest } from '../../../shared/auth/authTypes'
 
 export default function RegisterPage() {
     const { login } = useAuth()
@@ -19,14 +19,16 @@ export default function RegisterPage() {
         setRegisterError(null)
 
         try {
+            const request: RegisterRequest = {
+                firstName,
+                lastName,
+                email,
+                password,
+            }
+
             const response = await apiClient.post<AuthResponse>(
                 '/api/auth/register',
-                {
-                    firstName,
-                    lastName,
-                    email,
-                    password,
-                },
+                request,
             )
 
             if (response) {

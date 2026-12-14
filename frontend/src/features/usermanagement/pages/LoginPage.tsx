@@ -2,8 +2,12 @@ import { Page, Form, SubmitButton } from '../components/AuthForm.styles'
 import { useState, type SyntheticEvent } from 'react'
 import {apiClient} from "../../../shared/api/apiClient.ts"
 import { useAuth } from '../../../shared/auth/useAuth'
-import type { AuthResponse } from '../../../shared/auth/authTypes'
+import type {
+    AuthResponse,
+    LoginRequest,
+} from '../../../shared/auth/authTypes'
 import AuthFormField from '../components/AuthFormField'
+
 
 
 export default function LoginPage() {
@@ -17,9 +21,14 @@ export default function LoginPage() {
         setLoginError(null)
 
         try {
+            const request: LoginRequest = {
+                email,
+                password,
+            }
+
             const response = await apiClient.post<AuthResponse>(
                 '/api/auth/login',
-                { email, password },
+                request,
             )
 
             if (response) {
