@@ -1,18 +1,5 @@
 import { createContext, useContext, useState, type ReactNode } from 'react'
-
-export type AuthResponse = {
-    token: string
-    tokenType: string
-    userId: string
-    email: string
-    role: string
-}
-
-type AuthUser = {
-    userId: string
-    email: string
-    role: string
-}
+import type { AuthResponse, AuthUser } from './authTypes'
 
 type AuthContextValue = {
     token: string | null

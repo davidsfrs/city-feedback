@@ -1,14 +1,8 @@
-import {
-    Page,
-    Form,
-    Field,
-    Label,
-    Input,
-    SubmitButton,
-} from '../components/AuthForm.styles'
+import { Page, Form, SubmitButton } from '../components/AuthForm.styles'
 import { useState, type SyntheticEvent } from 'react'
 import {apiClient} from "../../../shared/api/apiClient.ts";
-import { useAuth, type AuthResponse } from '../../../shared/auth/AuthContext'
+import { useAuth } from '../../../shared/auth/AuthContext'
+import type { AuthResponse } from '../../../shared/auth/authTypes'
 import AuthFormField from '../components/AuthFormField'
 
 export default function LoginPage() {

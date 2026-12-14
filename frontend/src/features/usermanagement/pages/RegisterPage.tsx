@@ -1,16 +1,10 @@
-import {
-    Page,
-    Form,
-    Field,
-    Label,
-    Input,
-    SubmitButton,
-} from '../components/AuthForm.styles'
+import { Page, Form, SubmitButton } from '../components/AuthForm.styles'
 import AuthFormField from '../components/AuthFormField'
 import { useState, type SyntheticEvent } from 'react'
 import { apiClient } from '../../../shared/api/apiClient'
 import { ApiError } from '../../../shared/api/apiError'
-import { useAuth, type AuthResponse } from '../../../shared/auth/AuthContext'
+import { useAuth } from '../../../shared/auth/AuthContext'
+import type { AuthResponse } from '../../../shared/auth/authTypes'
 
 export default function RegisterPage() {
     const { login } = useAuth()
