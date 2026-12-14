@@ -2,15 +2,15 @@ package com.cityfeedback.backend.usermanagement.infrastructure.security;
 
 import com.cityfeedback.backend.common.security.AuthenticatedUser;
 import com.cityfeedback.backend.common.security.UserRole;
-
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.User;
 
+import java.util.Arrays;
 import java.util.Collection;
-import java.util.EnumSet;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 public class CustomUserDetails extends User implements AuthenticatedUser {
 
@@ -34,15 +34,12 @@ public class CustomUserDetails extends User implements AuthenticatedUser {
 
     @Override
     public UserRole getUserRole() {
-        Set<UserRole> roles = EnumSet.noneOf(UserRole.class);
-
-        for (GrantedAuthority authority : getAuthorities()) {
-            for (UserRole role : UserRole.values()) {
-                if (authority.getAuthority().equals("ROLE_" + role.name())) {
-                    roles.add(role);
-                }
-            }
-        }
+        Set<UserRole> roles = Arrays.stream(UserRole.values())
+                .filter(role -> getAuthorities().stream()
+                        .anyMatch(authority ->
+                                authority.getAuthority().equals("ROLE_" + role.name())
+                        ))
+                .collect(Collectors.toSet());
 
         if (roles.size() != 1) {
             throw new AccessDeniedException(
