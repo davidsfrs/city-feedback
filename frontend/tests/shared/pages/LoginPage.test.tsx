@@ -58,4 +58,24 @@ describe('LoginPage', () => {
             })
         })
     })
+
+    it('shows an error when login fails', async () => {
+        vi.spyOn(apiClient, 'post').mockRejectedValue(new Error('Unauthorized'))
+
+        render(<LoginPage />)
+
+        fireEvent.change(screen.getByLabelText('E-Mail-Adresse'), {
+            target: { value: 'anna.weber@example.de' },
+        })
+        fireEvent.change(screen.getByLabelText('Passwort'), {
+            target: { value: 'secure-password' },
+        })
+        fireEvent.submit(
+            screen.getByRole('button', { name: 'Sicher anmelden' }).closest('form')!,
+        )
+
+        expect(await screen.findByRole('alert')).toHaveTextContent(
+            'Anmeldung fehlgeschlagen',
+        )
+    })
 })

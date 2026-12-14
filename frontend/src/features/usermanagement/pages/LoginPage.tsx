@@ -54,11 +54,17 @@ const SubmitButton = styled.button`
 export default function LoginPage() {
     const [email, setEmail] = useState('')
     const [password, setPassword] = useState('')
+    const [loginError, setLoginError] = useState<string | null>(null)
 
     const handleSubmit = async (event: SyntheticEvent<HTMLFormElement>) => {
         event.preventDefault()
+        setLoginError(null)
 
-        await apiClient.post('/api/auth/login', { email, password })
+        try {
+            await apiClient.post('/api/auth/login', { email, password })
+        } catch {
+            setLoginError('Anmeldung fehlgeschlagen')
+        }
     }
 
     return (
@@ -90,6 +96,7 @@ export default function LoginPage() {
                         onChange={(event) => setPassword(event.target.value)}
                     />
                 </Field>
+                {loginError && <p role="alert">{loginError}</p>}
                 <SubmitButton type="submit">Sicher anmelden</SubmitButton>
             </Form>
         </Page>
