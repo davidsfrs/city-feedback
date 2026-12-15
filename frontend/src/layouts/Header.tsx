@@ -152,7 +152,7 @@ export default function Header({ onMenuClick }: HeaderProps) {
                     </h1>
 
                     <p className="hidden text-xs text-slate-400 sm:block">
-                        Stadtverwaltung Neustadt
+                        CityFeedback
                     </p>
                 </div>
             </div>
