@@ -11,6 +11,8 @@ import StaffDashboard from './features/feedbackmanagement/pages/StaffDashboard'
 import NotFoundPage from './shared/pages/NotFoundPage'
 import ProtectedRoute from './shared/auth/ProtectedRoute'
 import RootRedirect from './shared/auth/RootRedirect'
+import CreateFeedbackPage from './features/feedbackmanagement/pages/CreateFeedbackPage'
+import FeedbackDetailPage from './features/feedbackmanagement/pages/FeedbackDetailPage'
 
 export default function App() {
     return (
@@ -42,6 +44,14 @@ export default function App() {
                     {/* Bürgerbereich */}
                     <Route element={<ProtectedRoute allowedRoles={['CITIZEN']} />}>
                         <Route path="/citizen" element={<CitizenDashboard />} />
+                        <Route
+                            path="/citizen/feedback/new"
+                            element={<CreateFeedbackPage />}
+                        />
+                        <Route
+                            path="/citizen/feedback/:feedbackId"
+                            element={<FeedbackDetailPage />}
+                        />
                     </Route>
 
                     {/* Mitarbeiterbereich */}
