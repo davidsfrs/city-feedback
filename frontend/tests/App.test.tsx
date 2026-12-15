@@ -2,6 +2,8 @@ import { beforeEach, describe, it, expect } from 'vitest'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter, useLocation } from 'react-router'
 import App from '../src/App'
+import { vi } from 'vitest'
+import { apiClient } from '../src/shared/api/apiClient'
 
 function CurrentPath() {
     const { pathname } = useLocation()
@@ -142,6 +144,33 @@ describe('App', () => {
         'redirects %s from root to its dashboard',
         async (role, expectedPath) => {
             renderAppAsRole('/', role)
+
+            await waitFor(() => {
+                expect(screen.getByTestId('current-path'))
+                    .toHaveTextContent(expectedPath)
+            })
+        },
+    )
+
+    it('allows citizens to access the create feedback page', async () => {
+        vi.spyOn(apiClient, 'get').mockResolvedValue([] as never)
+
+        renderAppAsRole('/citizen/feedback/new', 'CITIZEN')
+
+        expect(
+            await screen.findByRole('heading', {
+                name: 'Neues Anliegen erstellen',
+            }),
+        ).toBeInTheDocument()
+    })
+
+    it.each([
+        ['STAFF', '/staff'],
+        ['ADMIN', '/admin'],
+    ] as const)(
+        'redirects %s away from the citizen create feedback page',
+        async (role, expectedPath) => {
+            renderAppAsRole('/citizen/feedback/new', role)
 
             await waitFor(() => {
                 expect(screen.getByTestId('current-path'))
