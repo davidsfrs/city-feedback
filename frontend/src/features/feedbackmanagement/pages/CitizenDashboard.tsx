@@ -239,7 +239,6 @@ export default function CitizenDashboard() {
     const [profile, setProfile] = useState<UserProfile | null>(null)
     const [isLoading, setIsLoading] = useState(true)
     const [error, setError] = useState<string | null>(null)
-    const [showAllFeedbacks, setShowAllFeedbacks] = useState(false)
 
     useEffect(() => {
         let isMounted = true
@@ -307,9 +306,7 @@ export default function CitizenDashboard() {
         (feedback) => feedback.status === 'RESOLVED',
     ).length
 
-    const visibleFeedbacks = showAllFeedbacks
-        ? sortedFeedbacks
-        : sortedFeedbacks.slice(0, 4)
+    const visibleFeedbacks = sortedFeedbacks.slice(0, 4)
 
     const greeting = profile?.firstName
         ? `Guten Morgen, ${profile.firstName}`
@@ -387,18 +384,12 @@ export default function CitizenDashboard() {
                     subtitle="Ihre zuletzt eingereichten Meldungen"
                     action={
                         sortedFeedbacks.length > 4 ? (
-                            <button
-                                type="button"
-                                aria-expanded={showAllFeedbacks}
-                                onClick={() =>
-                                    setShowAllFeedbacks((current) => !current)
-                                }
+                            <Link
+                                to="/citizen/feedback"
                                 className="text-sm font-bold text-[#2457A6]"
                             >
-                                {showAllFeedbacks
-                                    ? 'Weniger anzeigen'
-                                    : 'Alle anzeigen'}
-                            </button>
+                                Alle anzeigen
+                            </Link>
                         ) : undefined
                     }
                 />

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 
 import CitizenDashboard from '../../src/features/feedbackmanagement/pages/CitizenDashboard'
@@ -71,7 +71,7 @@ function renderCitizenDashboard() {
     )
 
     return render(
-        <MemoryRouter>
+        <MemoryRouter initialEntries={['/citizen']}>
             <AuthProvider>
                 <CitizenDashboard />
             </AuthProvider>
@@ -110,7 +110,9 @@ describe('CitizenDashboard', () => {
             name: /Neuestes Anliegen/,
         })
 
-        expect(within(feedbackRow).getByText('Erledigt')).toBeInTheDocument()
+        expect(
+            within(feedbackRow).getByText('Erledigt'),
+        ).toBeInTheDocument()
 
         expect(getSpy).toHaveBeenCalledWith(
             '/api/feedbacks/me',
@@ -164,20 +166,16 @@ describe('CitizenDashboard', () => {
         ).not.toBeInTheDocument()
     })
 
-    it('shows all feedbacks after clicking Alle anzeigen', async () => {
+    it('links to the separate Meine Anliegen page', async () => {
         mockDashboardRequests()
 
         renderCitizenDashboard()
 
-        const showAllButton = await screen.findByRole('button', {
-            name: 'Alle anzeigen',
-        })
-
-        fireEvent.click(showAllButton)
-
         expect(
-            screen.getByText('Ältestes Anliegen'),
-        ).toBeInTheDocument()
+            await screen.findByRole('link', {
+                name: 'Alle anzeigen',
+            }),
+        ).toHaveAttribute('href', '/citizen/feedback')
     })
 
     it('shows an empty state when the citizen has no feedbacks', async () => {
