@@ -13,6 +13,7 @@ import ProtectedRoute from './shared/auth/ProtectedRoute'
 import RootRedirect from './shared/auth/RootRedirect'
 import CreateFeedbackPage from './features/feedbackmanagement/pages/CreateFeedbackPage'
 import FeedbackDetailPage from './features/feedbackmanagement/pages/FeedbackDetailPage'
+import MyFeedbackPage from './features/feedbackmanagement/pages/MyFeedbackPage'
 
 export default function App() {
     return (
@@ -51,6 +52,10 @@ export default function App() {
                         <Route
                             path="/citizen/feedback/:feedbackId"
                             element={<FeedbackDetailPage />}
+                        />
+                        <Route
+                            path="/citizen/feedback"
+                            element={<MyFeedbackPage />}
                         />
                     </Route>
 

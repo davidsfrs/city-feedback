@@ -1,9 +1,12 @@
 import {
+    FileText,
     LayoutDashboard,
+    LogOut,
+    Plus,
     UserRound,
     type LucideIcon,
 } from 'lucide-react'
-import { NavLink } from 'react-router'
+import { Link, useLocation } from 'react-router'
 
 import { useAuth } from '../shared/auth/useAuth'
 import BrandLogo from './BrandLogo'
@@ -14,112 +17,134 @@ type NavigationItem = {
     icon: LucideIcon
 }
 
-const dashboardRoutes: Record<
-    string,
-    { path: string; title: string; description: string }
-> = {
-    CITIZEN: {
-        path: '/citizen',
-        title: 'Bürgerbereich',
-        description: 'Ihre Anliegen im Blick',
-    },
-    STAFF: {
-        path: '/staff',
-        title: 'Mitarbeiterbereich',
-        description: 'Anliegen bearbeiten',
-    },
-    ADMIN: {
-        path: '/admin',
-        title: 'Administration',
-        description: 'Systemverwaltung',
-    },
-}
-
 type SidebarProps = {
     onNavigate?: () => void
 }
 
+const citizenNavigation: NavigationItem[] = [
+    {
+        label: 'Übersicht',
+        to: '/citizen',
+        icon: LayoutDashboard,
+    },
+    {
+        label: 'Anliegen melden',
+        to: '/citizen/feedback/new',
+        icon: Plus,
+    },
+    {
+        label: 'Meine Anliegen',
+        to: '/citizen/feedback',
+        icon: FileText,
+    },
+]
+
+const staffNavigation: NavigationItem[] = [
+    {
+        label: 'Übersicht',
+        to: '/staff',
+        icon: LayoutDashboard,
+    },
+    {
+        label: 'Profil',
+        to: '/profile',
+        icon: UserRound,
+    },
+]
+
+const adminNavigation: NavigationItem[] = [
+    {
+        label: 'Übersicht',
+        to: '/admin',
+        icon: LayoutDashboard,
+    },
+    {
+        label: 'Profil',
+        to: '/profile',
+        icon: UserRound,
+    },
+]
+
 export default function Sidebar({ onNavigate }: SidebarProps) {
     const { user, logout } = useAuth()
+    const { pathname } = useLocation()
 
-    const dashboard = user
-        ? dashboardRoutes[user.role]
-        : undefined
+    const navigationItems =
+        user?.role === 'CITIZEN'
+            ? citizenNavigation
+            : user?.role === 'STAFF'
+                ? staffNavigation
+                : user?.role === 'ADMIN'
+                    ? adminNavigation
+                    : []
 
-    const navigationItems: NavigationItem[] = [
-        ...(dashboard
-            ? [
-                {
-                    label: 'Übersicht',
-                    to: dashboard.path,
-                    icon: LayoutDashboard,
-                },
-            ]
-            : []),
-        {
-            label: 'Profil',
-            to: '/profile',
-            icon: UserRound,
-        },
-    ]
+    function isActive(item: NavigationItem) {
+        if (item.to === '/citizen') {
+            return pathname === '/citizen'
+        }
+
+        if (item.to === '/citizen/feedback') {
+            return (
+                pathname === '/citizen/feedback' ||
+                (
+                    pathname.startsWith('/citizen/feedback/') &&
+                    pathname !== '/citizen/feedback/new'
+                )
+            )
+        }
+
+        return pathname === item.to
+    }
+
+    function handleLogout() {
+        logout()
+        onNavigate?.()
+    }
 
     return (
-        <aside className="flex h-screen w-64 shrink-0 flex-col border-r border-slate-200 bg-white">
-            <div className="border-b border-slate-100 px-6 py-6">
-                <BrandLogo />
-            </div>
-
-            <div className="px-6 py-6">
-                <p className="text-sm font-bold text-[#172B4D]">
-                    {dashboard?.title ?? 'Mein Bereich'}
-                </p>
-
-                <p className="mt-1 text-xs text-slate-500">
-                    {dashboard?.description ?? 'CityFeedback'}
-                </p>
+        <aside className="flex h-screen w-[252px] shrink-0 flex-col bg-[#163D79]">
+            <div className="border-b border-white/10 px-6 py-[18px]">
+                <BrandLogo light />
             </div>
 
             <nav
                 aria-label="Hauptnavigation"
-                className="flex-1 space-y-1 px-3"
+                className="flex-1 space-y-1 px-3 py-6"
             >
+                <p className="mb-3 px-3 text-[10px] font-bold uppercase tracking-[.16em] text-blue-300">
+                    Navigation
+                </p>
+
                 {navigationItems.map((item) => {
                     const Icon = item.icon
+                    const active = isActive(item)
 
                     return (
-                        <NavLink
+                        <Link
                             key={item.to}
                             to={item.to}
-                            end
                             onClick={onNavigate}
-                            className={({ isActive }) =>
-                                [
-                                    'flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors',
-                                    isActive
-                                        ? 'bg-blue-50 text-[#2457A6]'
-                                        : 'text-slate-600 hover:bg-slate-50 hover:text-[#172B4D]',
-                                ].join(' ')
-                            }
+                            className={[
+                                'flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold transition',
+                                active
+                                    ? 'bg-white text-[#2457A6] shadow-sm'
+                                    : 'text-blue-100 hover:bg-white/10 hover:text-white',
+                            ].join(' ')}
                         >
-                            <Icon size={19} strokeWidth={1.9} />
+                            <Icon size={18} />
                             {item.label}
-                        </NavLink>
+                        </Link>
                     )
                 })}
             </nav>
 
-            <div className="border-t border-slate-100 p-4">
-                {user && (
-                    <div className="mb-3 truncate px-2 text-xs text-slate-500">
-                        {user.email}
-                    </div>
-                )}
-
+            <div className="border-t border-white/10 p-3">
                 <button
                     type="button"
-                    onClick={logout}
-                    className="w-full rounded-lg px-3 py-2.5 text-left text-sm font-medium text-slate-600 transition-colors hover:bg-red-50 hover:text-red-600"
+                    onClick={handleLogout}
+                    className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold text-blue-100 hover:bg-white/10"
                 >
+                    <LogOut size={17} />
                     Abmelden
                 </button>
             </div>
