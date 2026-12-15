@@ -159,7 +159,7 @@ describe('App', () => {
 
         expect(
             await screen.findByRole('heading', {
-                name: 'Neues Anliegen erstellen',
+                name: 'Neues Anliegen melden',
             }),
         ).toBeInTheDocument()
     })

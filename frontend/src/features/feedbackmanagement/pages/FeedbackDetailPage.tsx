@@ -130,9 +130,17 @@ export default function FeedbackDetailPage() {
         : user?.email.charAt(0).toUpperCase() ?? 'B'
 
     const isRejected = feedback?.status === 'REJECTED'
-    const currentStepIndex = isRejected
-        ? statusSteps.length
-        : statusSteps.findIndex((step) => step.value === feedback?.status)
+
+    const visibleStatusSteps = isRejected
+        ? [
+            ...statusSteps.slice(0, 2),
+            { value: 'REJECTED', label: 'Abgelehnt' },
+        ]
+        : statusSteps
+
+    const currentStepIndex = visibleStatusSteps.findIndex(
+        (step) => step.value === feedback?.status,
+    )
 
     return (
         <div className="mx-auto max-w-5xl">
@@ -216,9 +224,10 @@ export default function FeedbackDetailPage() {
                             </h2>
 
                             <div className="mt-5">
-                                {statusSteps.map((step, index) => {
+                                {visibleStatusSteps.map((step, index) => {
                                     const completed = index < currentStepIndex
                                     const current = index === currentStepIndex
+                                    const rejected = step.value === 'REJECTED'
 
                                     return (
                                         <div
@@ -228,21 +237,23 @@ export default function FeedbackDetailPage() {
                                             <div className="flex flex-col items-center">
                                                 <div
                                                     className={`relative z-10 grid h-7 w-7 shrink-0 place-items-center rounded-full ${
-                                                        completed || current
-                                                            ? 'bg-[#2457A6] text-white'
-                                                            : 'bg-slate-100 text-slate-400'
+                                                        rejected && current
+                                                            ? 'bg-red-50 text-red-600'
+                                                            : completed || current
+                                                                ? 'bg-[#2457A6] text-white'
+                                                                : 'bg-slate-100 text-slate-400'
                                                     }`}
                                                 >
                                                     {completed ? (
                                                         <Check size={14} />
+                                                    ) : rejected && current ? (
+                                                        <X size={14} />
                                                     ) : (
-                                                        <span className="text-[10px] font-bold">
-                                                            {index + 1}
-                                                        </span>
+                                                        <span className="text-[10px] font-bold">{index + 1}</span>
                                                     )}
                                                 </div>
 
-                                                {index < statusSteps.length - 1 && (
+                                                {index < visibleStatusSteps.length - 1 && (
                                                     <div
                                                         className={`h-full w-0.5 ${
                                                             completed
@@ -256,9 +267,11 @@ export default function FeedbackDetailPage() {
                                             <div className="pt-1">
                                                 <p
                                                     className={`text-xs font-bold ${
-                                                        completed || current
-                                                            ? 'text-slate-700'
-                                                            : 'text-slate-400'
+                                                        rejected && current
+                                                            ? 'text-red-700'
+                                                            : completed || current
+                                                                ? 'text-slate-700'
+                                                                : 'text-slate-400'
                                                     }`}
                                                 >
                                                     {step.label}
@@ -273,23 +286,6 @@ export default function FeedbackDetailPage() {
                                         </div>
                                     )
                                 })}
-
-                                {isRejected && (
-                                    <div className="flex min-h-16 gap-3">
-                                        <div className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-red-50 text-red-600">
-                                            <X size={14} />
-                                        </div>
-
-                                        <div className="pt-1">
-                                            <p className="text-xs font-bold text-red-700">
-                                                Abgelehnt
-                                            </p>
-                                            <p className="mt-1 text-[10px] text-slate-400">
-                                                Aktueller Status
-                                            </p>
-                                        </div>
-                                    </div>
-                                )}
                             </div>
                         </section>
 

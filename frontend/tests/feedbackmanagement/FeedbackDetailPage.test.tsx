@@ -134,4 +134,38 @@ describe('FeedbackDetailPage', () => {
             'Das Anliegen konnte nicht geladen werden.',
         )
     })
+
+    it('shows rejection after review without showing later status steps', async () => {
+        const rejectedFeedback = {
+            ...feedback,
+            status: 'REJECTED',
+        }
+
+        vi.spyOn(apiClient, 'get').mockImplementation(
+            async (path) => {
+                if (path === '/api/feedbacks/feedback-123') {
+                    return rejectedFeedback as never
+                }
+                if (path === '/api/categories') return categories as never
+                if (path === '/api/users/me') return profile as never
+                if (path === '/api/feedbacks/feedback-123/comments') {
+                    return [] as never
+                }
+                return null
+            },
+        )
+
+        renderFeedbackDetailPage()
+
+        expect(
+            await screen.findByText('Abgelehnt', { selector: 'p' }),
+        ).toBeInTheDocument()
+
+        expect(screen.getByText('Eingereicht')).toBeInTheDocument()
+        expect(screen.getByText('Wird geprüft')).toBeInTheDocument()
+
+        expect(screen.queryByText('Angenommen')).not.toBeInTheDocument()
+        expect(screen.queryByText('In Bearbeitung')).not.toBeInTheDocument()
+        expect(screen.queryByText('Erledigt')).not.toBeInTheDocument()
+    })
 })

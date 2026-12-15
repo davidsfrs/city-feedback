@@ -59,7 +59,7 @@ describe('Header', () => {
         ).toBeInTheDocument()
 
         expect(
-            screen.getByText('Stadtverwaltung Neustadt'),
+            screen.getByText('CityFeedback'),
         ).toBeInTheDocument()
 
         expect(
