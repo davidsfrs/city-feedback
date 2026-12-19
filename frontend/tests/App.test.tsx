@@ -1,35 +1,59 @@
-import { describe, it, expect } from 'vitest'
-import { render, screen } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
-import { MemoryRouter } from 'react-router'
+import { beforeEach, describe, it, expect } from 'vitest'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { MemoryRouter, useLocation } from 'react-router'
 import App from '../src/App'
 
+function CurrentPath() {
+    const { pathname } = useLocation()
+
+    return <p data-testid="current-path">{pathname}</p>
+}
+
+function renderAppAsRole(path: string, role: string) {
+    sessionStorage.setItem(
+        'cityfeedback.auth',
+        JSON.stringify({
+            token: 'jwt-test-token',
+            tokenType: 'Bearer',
+            userId: 'test-user',
+            email: 'test@example.de',
+            role,
+        }),
+    )
+
+    return render(
+        <MemoryRouter initialEntries={[path]}>
+            <App />
+            <CurrentPath />
+        </MemoryRouter>,
+    )
+}
+
+
 describe('App', () => {
-    it('renders the home page by default', () => {
+    beforeEach(() => {
+        sessionStorage.clear()
+    })
+
+    it('redirects unauthenticated users from root to login', () => {
         render(
-            <MemoryRouter>
+            <MemoryRouter initialEntries={['/']}>
                 <App />
             </MemoryRouter>,
         )
 
         expect(
             screen.getByRole('heading', {
-                name: 'Welcome to CityFeedback',
+                name: 'Willkommen zurück',
             }),
         ).toBeInTheDocument()
     })
 
-    it('navigates to the login page when clicking the login link', async () => {
-        const user = userEvent.setup()
-
+    it('renders the login page at /login', () => {
         render(
-            <MemoryRouter>
+            <MemoryRouter initialEntries={['/login']}>
                 <App />
             </MemoryRouter>,
-        )
-
-        await user.click(
-            screen.getByRole('link', { name: 'Login' }),
         )
 
         expect(
@@ -50,4 +74,79 @@ describe('App', () => {
             }),
         ).toBeInTheDocument()
     })
+
+    it.each(['/citizen', '/staff', '/admin', '/profile'])(
+        'redirects unauthenticated users from %s to login',
+        (path) => {
+            render(
+                <MemoryRouter initialEntries={[path]}>
+                    <App />
+                </MemoryRouter>,
+            )
+
+            expect(
+                screen.getByRole('heading', {
+                    name: 'Willkommen zurück',
+                }),
+            ).toBeInTheDocument()
+        },
+    )
+
+    it.each([
+        ['/citizen', 'CITIZEN'],
+        ['/staff', 'STAFF'],
+        ['/admin', 'ADMIN'],
+        ['/profile', 'CITIZEN'],
+    ])('allows role %s to access the corresponding route', (path, role) => {
+        renderAppAsRole(path, role)
+
+        expect(screen.getByTestId('current-path')).toHaveTextContent(path)
+    })
+
+    it.each([
+        ['/admin', 'CITIZEN', '/citizen'],
+        ['/staff', 'CITIZEN', '/citizen'],
+        ['/admin', 'STAFF', '/staff'],
+        ['/citizen', 'STAFF', '/staff'],
+        ['/citizen', 'ADMIN', '/admin'],
+        ['/staff', 'ADMIN', '/admin'],
+    ])(
+        'redirects role %s from unauthorized route to its dashboard',
+        (requestedPath, role, expectedPath) => {
+            renderAppAsRole(requestedPath, role)
+
+            expect(screen.getByTestId('current-path'))
+                .toHaveTextContent(expectedPath)
+        },
+    )
+
+    it('redirects to login after logout', async () => {
+        renderAppAsRole('/citizen', 'CITIZEN')
+
+        fireEvent.click(
+            screen.getByRole('button', { name: 'Abmelden' }),
+        )
+
+        expect(
+            await screen.findByRole('heading', {
+                name: 'Willkommen zurück',
+            }),
+        ).toBeInTheDocument()
+    })
+
+    it.each([
+        ['CITIZEN', '/citizen'],
+        ['STAFF', '/staff'],
+        ['ADMIN', '/admin'],
+    ] as const)(
+        'redirects %s from root to its dashboard',
+        async (role, expectedPath) => {
+            renderAppAsRole('/', role)
+
+            await waitFor(() => {
+                expect(screen.getByTestId('current-path'))
+                    .toHaveTextContent(expectedPath)
+            })
+        },
+    )
 })

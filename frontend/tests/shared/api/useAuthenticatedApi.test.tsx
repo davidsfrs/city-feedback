@@ -1,5 +1,5 @@
 import { act, renderHook } from '@testing-library/react'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { AuthProvider } from '../../../src/shared/auth/AuthProvider'
 import { useAuth } from '../../../src/shared/auth/useAuth'
 import { apiClient } from '../../../src/shared/api/apiClient'
@@ -7,7 +7,12 @@ import { useAuthenticatedApi } from '../../../src/shared/api/useAuthenticatedApi
 import { ApiError } from '../../../src/shared/api/apiError'
 
 describe('useAuthenticatedApi', () => {
+    beforeEach(() => {
+        sessionStorage.clear()
+    })
+
     afterEach(() => {
+        sessionStorage.clear()
         vi.restoreAllMocks()
     })
 
@@ -124,6 +129,7 @@ describe('useAuthenticatedApi', () => {
 
         expect(result.current.auth.token).toBeNull()
         expect(result.current.auth.user).toBeNull()
+        expect(sessionStorage.getItem('cityfeedback.auth')).toBeNull()
     })
 
     it.each([403, 500])(

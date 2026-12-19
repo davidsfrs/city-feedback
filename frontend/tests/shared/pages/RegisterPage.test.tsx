@@ -5,11 +5,29 @@ import { apiClient } from '../../../src/shared/api/apiClient'
 import { ApiError } from '../../../src/shared/api/apiError'
 import { AuthProvider } from '../../../src/shared/auth/AuthProvider'
 import { useAuth } from '../../../src/shared/auth/useAuth'
+import { MemoryRouter, useLocation } from 'react-router'
+import type { PropsWithChildren } from 'react'
+
+function TestProviders({ children }: PropsWithChildren) {
+    return (
+        <MemoryRouter>
+            <AuthProvider>
+                {children}
+            </AuthProvider>
+        </MemoryRouter>
+    )
+}
 
 function AuthStateProbe() {
     const { user } = useAuth()
 
     return <p>{user?.email ?? 'Not authenticated'}</p>
+}
+
+function LocationProbe() {
+    const { pathname } = useLocation()
+
+    return <p data-testid="current-path">{pathname}</p>
 }
 
 describe('RegisterPage', () => {
@@ -18,21 +36,21 @@ describe('RegisterPage', () => {
     })
 
     it('renders first name and last name fields', () => {
-        render(<RegisterPage />, { wrapper: AuthProvider })
+        render(<RegisterPage />, { wrapper: TestProviders })
 
         expect(screen.getByLabelText('Vorname')).toHaveAttribute('type', 'text')
         expect(screen.getByLabelText('Nachname')).toHaveAttribute('type', 'text')
     })
 
     it('renders email and password fields', () => {
-        render(<RegisterPage />, { wrapper: AuthProvider })
+        render(<RegisterPage />, { wrapper: TestProviders })
 
         expect(screen.getByLabelText('E-Mail-Adresse')).toHaveAttribute('type', 'email')
         expect(screen.getByLabelText('Passwort')).toHaveAttribute('type', 'password')
     })
 
     it('requires all registration fields', () => {
-        render(<RegisterPage />, { wrapper: AuthProvider })
+        render(<RegisterPage />, { wrapper: TestProviders })
 
         expect(screen.getByLabelText('Vorname')).toBeRequired()
         expect(screen.getByLabelText('Nachname')).toBeRequired()
@@ -41,22 +59,22 @@ describe('RegisterPage', () => {
     })
 
     it('requires a password with at least eight characters', () => {
-        render(<RegisterPage />, { wrapper: AuthProvider })
+        render(<RegisterPage />, { wrapper: TestProviders })
 
         expect(screen.getByLabelText('Passwort'))
             .toHaveAttribute('minlength', '8')
     })
 
     it('renders a registration submit button', () => {
-        render(<RegisterPage />, { wrapper: AuthProvider })
+        render(<RegisterPage />, { wrapper: TestProviders })
 
         expect(
-            screen.getByRole('button', { name: 'Registrieren' }),
+            screen.getByRole('button', { name: 'Jetzt registrieren' }),
         ).toHaveAttribute('type', 'submit')
     })
 
     it('does not allow users to select a role during registration', () => {
-        render(<RegisterPage />, { wrapper: AuthProvider })
+        render(<RegisterPage />, { wrapper: TestProviders })
 
         expect(screen.queryByLabelText(/rolle/i)).not.toBeInTheDocument()
         expect(screen.queryByRole('combobox')).not.toBeInTheDocument()
@@ -66,7 +84,7 @@ describe('RegisterPage', () => {
     it('submits registration data without a user role', async () => {
         const postSpy = vi.spyOn(apiClient, 'post').mockResolvedValue(null)
 
-        render(<RegisterPage />, { wrapper: AuthProvider })
+        render(<RegisterPage />, { wrapper: TestProviders })
 
         fireEvent.change(screen.getByLabelText('Vorname'), {
             target: { value: 'Anna' },
@@ -80,8 +98,12 @@ describe('RegisterPage', () => {
         fireEvent.change(screen.getByLabelText('Passwort'), {
             target: { value: 'secure-password' },
         })
+        fireEvent.change(screen.getByLabelText('Passwort bestätigen'), {
+            target: { value: 'secure-password' },
+        })
 
-        fireEvent.click(screen.getByRole('button', { name: 'Registrieren' }))
+
+        fireEvent.click(screen.getByRole('button', { name: 'Jetzt registrieren' }))
 
         await waitFor(() => {
             expect(postSpy).toHaveBeenCalledWith('/api/auth/register', {
@@ -98,7 +120,7 @@ describe('RegisterPage', () => {
             new ApiError('Email already registered', 409),
         )
 
-        render(<RegisterPage />, { wrapper: AuthProvider })
+        render(<RegisterPage />, { wrapper: TestProviders })
 
         fireEvent.change(screen.getByLabelText('Vorname'), {
             target: { value: 'Anna' },
@@ -112,8 +134,11 @@ describe('RegisterPage', () => {
         fireEvent.change(screen.getByLabelText('Passwort'), {
             target: { value: 'secure-password' },
         })
+        fireEvent.change(screen.getByLabelText('Passwort bestätigen'), {
+            target: { value: 'secure-password' },
+        })
 
-        fireEvent.click(screen.getByRole('button', { name: 'Registrieren' }))
+        fireEvent.click(screen.getByRole('button', { name: 'Jetzt registrieren' }))
 
         expect(await screen.findByRole('alert')).toHaveTextContent(
             'Diese E-Mail-Adresse ist bereits registriert',
@@ -125,7 +150,7 @@ describe('RegisterPage', () => {
             new ApiError('Network request failed'),
         )
 
-        render(<RegisterPage />, { wrapper: AuthProvider })
+        render(<RegisterPage />, { wrapper: TestProviders })
 
         fireEvent.change(screen.getByLabelText('Vorname'), {
             target: { value: 'Anna' },
@@ -139,8 +164,11 @@ describe('RegisterPage', () => {
         fireEvent.change(screen.getByLabelText('Passwort'), {
             target: { value: 'secure-password' },
         })
+        fireEvent.change(screen.getByLabelText('Passwort bestätigen'), {
+            target: { value: 'secure-password' },
+        })
 
-        fireEvent.click(screen.getByRole('button', { name: 'Registrieren' }))
+        fireEvent.click(screen.getByRole('button', { name: 'Jetzt registrieren' }))
 
         expect(await screen.findByRole('alert')).toHaveTextContent(
             'Registrierung fehlgeschlagen',
@@ -157,10 +185,12 @@ describe('RegisterPage', () => {
         })
 
         render(
-            <AuthProvider>
+            <>
                 <RegisterPage />
                 <AuthStateProbe />
-            </AuthProvider>,
+                <LocationProbe />
+            </>,
+            { wrapper: TestProviders },
         )
 
         fireEvent.change(screen.getByLabelText('Vorname'), {
@@ -175,9 +205,16 @@ describe('RegisterPage', () => {
         fireEvent.change(screen.getByLabelText('Passwort'), {
             target: { value: 'secure-password' },
         })
+        fireEvent.change(screen.getByLabelText('Passwort bestätigen'), {
+            target: { value: 'secure-password' },
+        })
 
-        fireEvent.click(screen.getByRole('button', { name: 'Registrieren' }))
+        fireEvent.click(screen.getByRole('button', { name: 'Jetzt registrieren' }))
 
         expect(await screen.findByText('anna.weber@example.de')).toBeInTheDocument()
+        await waitFor(() => {
+            expect(screen.getByTestId('current-path'))
+                .toHaveTextContent('/citizen')
+        })
     })
 })
