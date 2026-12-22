@@ -1,33 +1,61 @@
 import { Routes, Route } from 'react-router'
 import { AuthProvider } from './shared/auth/AuthProvider'
-
+import AuthLayout from './layouts/AuthLayout'
+import DashboardLayout from './layouts/DashboardLayout'
 import LoginPage from './features/usermanagement/pages/LoginPage'
 import RegisterPage from './features/usermanagement/pages/RegisterPage'
 import ProfilePage from './features/usermanagement/pages/ProfilePage'
 import AdminDashboard from './features/usermanagement/pages/AdminDashboard'
-
 import CitizenDashboard from './features/feedbackmanagement/pages/CitizenDashboard'
 import StaffDashboard from './features/feedbackmanagement/pages/StaffDashboard'
-
-import HomePage from './shared/pages/HomePage'
 import NotFoundPage from './shared/pages/NotFoundPage'
-
-import MainLayout from './layouts/MainLayout'
+import ProtectedRoute from './shared/auth/ProtectedRoute'
+import RootRedirect from './shared/auth/RootRedirect'
 
 export default function App() {
     return (
         <AuthProvider>
             <Routes>
-                <Route element={<MainLayout />}>
-                    <Route path="/" element={<HomePage />} />
+                {/* Authentifizierung */}
+                <Route element={<AuthLayout />}>
                     <Route path="/login" element={<LoginPage />} />
                     <Route path="/register" element={<RegisterPage />} />
-                    <Route path="/profile" element={<ProfilePage />} />
-                    <Route path="/admin" element={<AdminDashboard />} />
-                    <Route path="/citizen" element={<CitizenDashboard />} />
-                    <Route path="/staff" element={<StaffDashboard />} />
-                    <Route path="*" element={<NotFoundPage />} />
                 </Route>
+
+                {/* Einstiegspunkt */}
+                <Route path="/" element={<RootRedirect />} />
+
+                {/* Dashboard */}
+                <Route element={<DashboardLayout />}>
+
+                    {/* Profil: für alle angemeldeten Benutzer */}
+                    <Route
+                        element={
+                            <ProtectedRoute
+                                allowedRoles={['CITIZEN', 'STAFF', 'ADMIN']}
+                            />
+                        }
+                    >
+                        <Route path="/profile" element={<ProfilePage />} />
+                    </Route>
+
+                    {/* Bürgerbereich */}
+                    <Route element={<ProtectedRoute allowedRoles={['CITIZEN']} />}>
+                        <Route path="/citizen" element={<CitizenDashboard />} />
+                    </Route>
+
+                    {/* Mitarbeiterbereich */}
+                    <Route element={<ProtectedRoute allowedRoles={['STAFF']} />}>
+                        <Route path="/staff" element={<StaffDashboard />} />
+                    </Route>
+
+                    {/* Administration */}
+                    <Route element={<ProtectedRoute allowedRoles={['ADMIN']} />}>
+                        <Route path="/admin" element={<AdminDashboard />} />
+                    </Route>
+                </Route>
+
+                <Route path="*" element={<NotFoundPage />} />
             </Routes>
         </AuthProvider>
     )
