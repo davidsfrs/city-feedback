@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 
 import StaffDashboard from '../../src/features/feedbackmanagement/pages/StaffDashboard'
@@ -20,15 +20,6 @@ const categories = [
         active: true,
     },
 ]
-
-const profile = {
-    id: 'staff-123',
-    firstName: 'Anna',
-    lastName: 'Mitarbeiter',
-    email: 'staff@cityfeedback.local',
-    role: 'STAFF',
-    accountStatus: 'ACTIVE',
-}
 
 function createFeedback(
     id: string,
@@ -106,7 +97,6 @@ function mockDashboardRequests(data = feedbacks) {
         async (path) => {
             if (path === '/api/staff/feedbacks') return data as never
             if (path === '/api/categories') return categories as never
-            if (path === '/api/users/me') return profile as never
 
             return null
         },
@@ -144,24 +134,26 @@ describe('StaffDashboard', () => {
         vi.restoreAllMocks()
     })
 
-    it('loads and displays all feedbacks for staff', async () => {
+    it('loads and displays the staff overview', async () => {
         const getSpy = mockDashboardRequests()
 
         renderStaffDashboard()
 
         expect(
             await screen.findByRole('heading', {
-                name: 'Guten Morgen, Anna',
+                name: 'Übersicht',
             }),
         ).toBeInTheDocument()
 
         expect(
-            screen.getByText('Schlagloch in der Hauptstraße'),
+            screen.getByText('Aktueller Stand aller städtischen Anliegen'),
         ).toBeInTheDocument()
 
+        expect(screen.getByText('Aktuelle Meldungen')).toBeInTheDocument()
+
         expect(
-            screen.getAllByText('Straßen und Verkehr').length,
-        ).toBeGreaterThan(0)
+            screen.getByText('Schlagloch in der Hauptstraße'),
+        ).toBeInTheDocument()
 
         expect(getSpy).toHaveBeenCalledWith(
             '/api/staff/feedbacks',
@@ -170,11 +162,6 @@ describe('StaffDashboard', () => {
 
         expect(getSpy).toHaveBeenCalledWith(
             '/api/categories',
-            'jwt-test-token',
-        )
-
-        expect(getSpy).toHaveBeenCalledWith(
-            '/api/users/me',
             'jwt-test-token',
         )
     })
@@ -191,87 +178,62 @@ describe('StaffDashboard', () => {
         expect(screen.getByTestId('stat-new')).toHaveTextContent('1')
         expect(screen.getByTestId('stat-review')).toHaveTextContent('1')
         expect(screen.getByTestId('stat-progress')).toHaveTextContent('2')
-        expect(screen.getByTestId('stat-completed')).toHaveTextContent('2')
+        expect(screen.getByTestId('stat-completed')).toHaveTextContent('1')
     })
 
-    it('displays the newest feedbacks first', async () => {
+    it('displays only the five most recent feedbacks', async () => {
         mockDashboardRequests()
 
         renderStaffDashboard()
 
-        const firstRow = await screen.findByTestId(
-            'feedback-row-feedback-1',
+        expect(
+            await screen.findByTestId('feedback-row-feedback-1'),
+        ).toBeInTheDocument()
+
+        expect(
+            screen.getByTestId('feedback-row-feedback-5'),
+        ).toBeInTheDocument()
+
+        expect(
+            screen.queryByTestId('feedback-row-feedback-6'),
+        ).not.toBeInTheDocument()
+    })
+
+    it('sorts feedbacks by creation date with the newest first', async () => {
+        mockDashboardRequests()
+
+        renderStaffDashboard()
+
+        const firstFiveRows = await screen.findAllByTestId(
+            /^feedback-row-feedback-/,
         )
 
         expect(
-            within(firstRow).getByText('Schlagloch in der Hauptstraße'),
-        ).toBeInTheDocument()
+            firstFiveRows.map((row) => row.getAttribute('data-testid')),
+        ).toEqual([
+            'feedback-row-feedback-1',
+            'feedback-row-feedback-2',
+            'feedback-row-feedback-3',
+            'feedback-row-feedback-4',
+            'feedback-row-feedback-5',
+        ])
+
+        expect(firstFiveRows[0]).toHaveAttribute(
+            'href',
+            '/staff/feedback/feedback-1',
+        )
     })
 
-    it('filters feedbacks by search query', async () => {
+    it('provides a link to all feedbacks', async () => {
         mockDashboardRequests()
 
         renderStaffDashboard()
 
-        const searchInput = await screen.findByRole('searchbox', {
-            name: 'Anliegen suchen',
-        })
-
-        fireEvent.change(searchInput, {
-            target: { value: 'Straßenlaterne' },
-        })
-
         expect(
-            screen.getByText('Defekte Straßenlaterne'),
-        ).toBeInTheDocument()
-
-        expect(
-            screen.queryByText('Schlagloch in der Hauptstraße'),
-        ).not.toBeInTheDocument()
-    })
-
-    it('filters feedbacks by status', async () => {
-        mockDashboardRequests()
-
-        renderStaffDashboard()
-
-        const statusFilter = await screen.findByRole('combobox', {
-            name: 'Status filtern',
-        })
-
-        fireEvent.change(statusFilter, {
-            target: { value: 'SUBMITTED' },
-        })
-
-        expect(
-            screen.getByText('Schlagloch in der Hauptstraße'),
-        ).toBeInTheDocument()
-
-        expect(
-            screen.queryByText('Überfüllte Mülleimer'),
-        ).not.toBeInTheDocument()
-    })
-
-    it('filters feedbacks by category', async () => {
-        mockDashboardRequests()
-
-        renderStaffDashboard()
-
-        const categoryFilter = await screen.findByRole('combobox', {
-            name: 'Kategorie filtern',
-        })
-
-        fireEvent.change(categoryFilter, {
-            target: { value: 'category-2' },
-        })
-
-        expect(
-            screen.getByText('Überfüllte Mülleimer'),
-        ).toBeInTheDocument()
-
-        expect(
-            screen.queryByText('Schlagloch in der Hauptstraße'),
-        ).not.toBeInTheDocument()
+            await screen.findByRole('link', {
+                name: /Alle Meldungen/,
+            }),
+        ).toHaveAttribute('href', '/staff/feedback')
     })
 
     it('shows an empty state when no feedbacks exist', async () => {
@@ -280,7 +242,7 @@ describe('StaffDashboard', () => {
         renderStaffDashboard()
 
         expect(
-            await screen.findByText('Noch keine Anliegen eingegangen.'),
+            await screen.findByText('Noch keine Meldungen eingegangen.'),
         ).toBeInTheDocument()
 
         expect(screen.getByTestId('stat-total')).toHaveTextContent('0')
@@ -294,7 +256,6 @@ describe('StaffDashboard', () => {
                 }
 
                 if (path === '/api/categories') return categories as never
-                if (path === '/api/users/me') return profile as never
 
                 return null
             },

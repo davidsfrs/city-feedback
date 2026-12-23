@@ -3,11 +3,11 @@ import {
     CheckCircle2,
     Clock3,
     FileText,
-    Search,
-    Settings,
     Inbox,
+    Settings,
     type LucideIcon,
 } from 'lucide-react'
+import { Link } from 'react-router'
 
 import { useAuthenticatedApi } from '../../../shared/api/useAuthenticatedApi'
 
@@ -29,28 +29,16 @@ type Category = {
     active: boolean
 }
 
-type UserProfile = {
-    id: string
-    firstName: string
-    lastName: string
-    email: string
-    role: string
-    accountStatus: string
-}
-
 type StatCardProps = {
     id: string
     label: string
     value: number
     icon: LucideIcon
-    tone?: 'blue' | 'amber' | 'purple' | 'green'
+    tone?: 'blue' | 'teal' | 'amber' | 'purple' | 'green'
     hint?: string
 }
 
-const statusMeta: Record<
-    string,
-    { label: string; className: string }
-> = {
+const statusMeta: Record<string, { label: string; className: string }> = {
     SUBMITTED: {
         label: 'Eingereicht',
         className: 'bg-blue-50 text-blue-700 ring-blue-200',
@@ -79,6 +67,7 @@ const statusMeta: Record<
 
 const statTones = {
     blue: 'bg-blue-50 text-[#2457A6]',
+    teal: 'bg-teal-50 text-[#168b87]',
     amber: 'bg-amber-50 text-amber-600',
     purple: 'bg-violet-50 text-violet-600',
     green: 'bg-emerald-50 text-emerald-600',
@@ -127,21 +116,27 @@ function StatCard({
 function SectionHeader({
                            title,
                            subtitle,
+                           action,
                        }: {
     title: string
     subtitle?: string
+    action?: React.ReactNode
 }) {
     return (
-        <div className="mb-5">
-            <h2 className="text-xl font-bold tracking-[-.02em] text-[#172B4D]">
-                {title}
-            </h2>
+        <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+            <div>
+                <h2 className="text-xl font-bold tracking-[-.02em] text-[#172B4D]">
+                    {title}
+                </h2>
 
-            {subtitle && (
-                <p className="mt-1 text-sm text-slate-500">
-                    {subtitle}
-                </p>
-            )}
+                {subtitle && (
+                    <p className="mt-1 text-sm text-slate-500">
+                        {subtitle}
+                    </p>
+                )}
+            </div>
+
+            {action}
         </div>
     )
 }
@@ -161,89 +156,11 @@ function StatusBadge({ status }: { status: string }) {
     )
 }
 
-function FeedbackList({
-                          items,
-                          categoryNames,
-                      }: {
-    items: Feedback[]
-    categoryNames: Map<string, string>
-}) {
-    if (items.length === 0) {
-        return (
-            <div className="grid min-h-52 place-items-center rounded-xl border border-dashed border-slate-200 bg-slate-50/50 text-center">
-                <div>
-                    <Inbox
-                        className="mx-auto mb-3 text-slate-300"
-                        size={28}
-                    />
-
-                    <p className="text-sm font-medium text-slate-500">
-                        Noch keine Anliegen eingegangen.
-                    </p>
-                </div>
-            </div>
-        )
-    }
-
-    return (
-        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
-            <div className="hidden grid-cols-[1.7fr_1fr_120px_140px] gap-4 border-b border-slate-100 bg-slate-50/70 px-5 py-3 text-[11px] font-bold uppercase tracking-wider text-slate-400 md:grid">
-                <span>Anliegen</span>
-                <span>Kategorie</span>
-                <span>Eingereicht</span>
-                <span>Status</span>
-            </div>
-
-            {items.map((feedback) => (
-                <article
-                    key={feedback.id}
-                    data-testid={`feedback-row-${feedback.id}`}
-                    className="grid gap-3 border-b border-slate-100 px-5 py-4 last:border-0 md:grid-cols-[1.7fr_1fr_120px_140px] md:items-center md:gap-4"
-                >
-                    <div className="min-w-0">
-                        <p className="truncate text-sm font-bold text-[#172B4D]">
-                            {feedback.title}
-                        </p>
-
-                        <p className="mt-1 truncate text-xs text-slate-500">
-                            {feedback.description}
-                        </p>
-
-                        <p className="mt-1 text-[10px] text-slate-400">
-                            ID · {feedback.id.slice(0, 8)}
-                        </p>
-                    </div>
-
-                    <div className="text-xs font-medium text-slate-600">
-                        {categoryNames.get(feedback.categoryId) ??
-                            'Kategorie nicht verfügbar'}
-                    </div>
-
-                    <div className="text-xs text-slate-500">
-                        {new Date(feedback.createdAt).toLocaleDateString(
-                            'de-DE',
-                        )}
-                    </div>
-
-                    <div>
-                        <StatusBadge status={feedback.status} />
-                    </div>
-                </article>
-            ))}
-        </div>
-    )
-}
-
 export default function StaffDashboard() {
     const { get } = useAuthenticatedApi()
 
     const [feedbacks, setFeedbacks] = useState<Feedback[]>([])
     const [categories, setCategories] = useState<Category[]>([])
-    const [profile, setProfile] = useState<UserProfile | null>(null)
-
-    const [search, setSearch] = useState('')
-    const [statusFilter, setStatusFilter] = useState('ALL')
-    const [categoryFilter, setCategoryFilter] = useState('ALL')
 
     const [isLoading, setIsLoading] = useState(true)
     const [error, setError] = useState<string | null>(null)
@@ -253,23 +170,18 @@ export default function StaffDashboard() {
 
         async function loadDashboard() {
             try {
-                const [feedbackData, categoryData, userProfile] =
-                    await Promise.all([
-                        get<Feedback[]>('/api/staff/feedbacks'),
-                        get<Category[]>('/api/categories').catch(() => []),
-                        get<UserProfile>('/api/users/me').catch(() => null),
-                    ])
+                const [feedbackData, categoryData] = await Promise.all([
+                    get<Feedback[]>('/api/staff/feedbacks'),
+                    get<Category[]>('/api/categories').catch(() => []),
+                ])
 
                 if (isMounted) {
                     setFeedbacks(feedbackData ?? [])
                     setCategories(categoryData ?? [])
-                    setProfile(userProfile ?? null)
                 }
             } catch {
                 if (isMounted) {
-                    setError(
-                        'Die Anliegen konnten nicht geladen werden.',
-                    )
+                    setError('Die Anliegen konnten nicht geladen werden.')
                 }
             } finally {
                 if (isMounted) {
@@ -306,31 +218,6 @@ export default function StaffDashboard() {
         [categories],
     )
 
-    const filteredFeedbacks = useMemo(() => {
-        const normalizedSearch = search.trim().toLocaleLowerCase('de-DE')
-
-        return sortedFeedbacks.filter((feedback) => {
-            const matchesSearch =
-                !normalizedSearch ||
-                feedback.title.toLocaleLowerCase('de-DE')
-                    .includes(normalizedSearch) ||
-                feedback.description.toLocaleLowerCase('de-DE')
-                    .includes(normalizedSearch) ||
-                feedback.id.toLocaleLowerCase('de-DE')
-                    .includes(normalizedSearch)
-
-            const matchesStatus =
-                statusFilter === 'ALL' ||
-                feedback.status === statusFilter
-
-            const matchesCategory =
-                categoryFilter === 'ALL' ||
-                feedback.categoryId === categoryFilter
-
-            return matchesSearch && matchesStatus && matchesCategory
-        })
-    }, [sortedFeedbacks, search, statusFilter, categoryFilter])
-
     const totalCount = feedbacks.length
 
     const newCount = feedbacks.filter(
@@ -348,31 +235,14 @@ export default function StaffDashboard() {
     ).length
 
     const completedCount = feedbacks.filter(
-        (feedback) =>
-            feedback.status === 'RESOLVED' ||
-            feedback.status === 'REJECTED',
+        (feedback) => feedback.status === 'RESOLVED',
     ).length
-
-    const greeting = profile?.firstName
-        ? `Guten Morgen, ${profile.firstName}`
-        : 'Guten Morgen'
-
-    const hasActiveFilters =
-        search !== '' ||
-        statusFilter !== 'ALL' ||
-        categoryFilter !== 'ALL'
-
-    const resetFilters = () => {
-        setSearch('')
-        setStatusFilter('ALL')
-        setCategoryFilter('ALL')
-    }
 
     return (
         <div>
             <SectionHeader
-                title={greeting}
-                subtitle="Hier behalten Sie alle gemeldeten Anliegen im Blick."
+                title="Übersicht"
+                subtitle="Aktueller Stand aller städtischen Anliegen"
             />
 
             {isLoading && (
@@ -390,15 +260,15 @@ export default function StaffDashboard() {
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
                 <StatCard
                     id="stat-total"
-                    label="Alle Anliegen"
+                    label="Gesamt"
                     value={totalCount}
                     icon={FileText}
-                    hint="Insgesamt eingegangen"
+                    hint="Alle eingegangenen Anliegen"
                 />
 
                 <StatCard
                     id="stat-new"
-                    label="Neu eingegangen"
+                    label="Neu"
                     value={newCount}
                     icon={Inbox}
                     tone="blue"
@@ -407,11 +277,11 @@ export default function StaffDashboard() {
 
                 <StatCard
                     id="stat-review"
-                    label="In Prüfung"
+                    label="Wird geprüft"
                     value={reviewCount}
                     icon={Clock3}
                     tone="amber"
-                    hint="Wird aktuell geprüft"
+                    hint="Aktuell in Prüfung"
                 />
 
                 <StatCard
@@ -425,140 +295,97 @@ export default function StaffDashboard() {
 
                 <StatCard
                     id="stat-completed"
-                    label="Abgeschlossen"
+                    label="Erledigt"
                     value={completedCount}
                     icon={CheckCircle2}
                     tone="green"
-                    hint="Erledigt oder abgelehnt"
+                    hint="Erfolgreich abgeschlossen"
                 />
             </div>
 
             <div className="mt-8">
-                <SectionHeader
-                    title="Alle Anliegen"
-                    subtitle={`${filteredFeedbacks.length} von ${totalCount} Anliegen`}
-                />
-
-                <div className="mb-5 grid gap-3 rounded-xl border border-slate-200 bg-white p-4 md:grid-cols-[1.5fr_1fr_1fr]">
+                <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
                     <div>
-                        <label
-                            htmlFor="feedback-search"
-                            className="mb-1.5 block text-xs font-semibold text-slate-600"
-                        >
-                            Anliegen suchen
-                        </label>
+                        <h2 className="text-xl font-bold tracking-[-.02em] text-[#172B4D]">
+                            Aktuelle Meldungen
+                        </h2>
 
-                        <div className="relative">
-                            <Search
-                                size={17}
-                                className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
-                            />
-
-                            <input
-                                id="feedback-search"
-                                type="search"
-                                value={search}
-                                onChange={(event) =>
-                                    setSearch(event.target.value)
-                                }
-                                placeholder="Anliegen oder Beschreibung suchen ..."
-                                className="w-full rounded-lg border border-slate-200 bg-white py-2.5 pl-9 pr-3 text-sm text-slate-800 outline-none transition focus:border-[#2457A6] focus:ring-2 focus:ring-blue-100"
-                            />
-                        </div>
+                        <p className="mt-1 text-sm text-slate-500">
+                            Die fünf zuletzt eingegangenen Meldungen
+                        </p>
                     </div>
 
-                    <div>
-                        <label
-                            htmlFor="status-filter"
-                            className="mb-1.5 block text-xs font-semibold text-slate-600"
-                        >
-                            Status filtern
-                        </label>
-
-                        <select
-                            id="status-filter"
-                            value={statusFilter}
-                            onChange={(event) =>
-                                setStatusFilter(event.target.value)
-                            }
-                            className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none transition focus:border-[#2457A6] focus:ring-2 focus:ring-blue-100"
-                        >
-                            <option value="ALL">Alle Status</option>
-                            <option value="SUBMITTED">Eingereicht</option>
-                            <option value="UNDER_REVIEW">Wird geprüft</option>
-                            <option value="ACCEPTED">Angenommen</option>
-                            <option value="IN_PROGRESS">In Bearbeitung</option>
-                            <option value="RESOLVED">Erledigt</option>
-                            <option value="REJECTED">Abgelehnt</option>
-                        </select>
-                    </div>
-
-                    <div>
-                        <label
-                            htmlFor="category-filter"
-                            className="mb-1.5 block text-xs font-semibold text-slate-600"
-                        >
-                            Kategorie filtern
-                        </label>
-
-                        <select
-                            id="category-filter"
-                            value={categoryFilter}
-                            onChange={(event) =>
-                                setCategoryFilter(event.target.value)
-                            }
-                            className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none transition focus:border-[#2457A6] focus:ring-2 focus:ring-blue-100"
-                        >
-                            <option value="ALL">Alle Kategorien</option>
-
-                            {categories.map((category) => (
-                                <option
-                                    key={category.categoryId}
-                                    value={category.categoryId}
-                                >
-                                    {category.name}
-                                </option>
-                            ))}
-                        </select>
-                    </div>
+                    <Link
+                        to="/staff/feedback"
+                        className="inline-flex items-center gap-2 rounded-lg bg-[#2457A6] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#1D478A]"
+                    >
+                        Alle Meldungen
+                    </Link>
                 </div>
 
                 {!isLoading && !error && (
                     <>
-                        {feedbacks.length === 0 ? (
+                        {sortedFeedbacks.length === 0 ? (
                             <div className="grid min-h-52 place-items-center rounded-xl border border-dashed border-slate-200 bg-slate-50/50 text-center">
-                                <p className="text-sm font-medium text-slate-500">
-                                    Noch keine Anliegen eingegangen.
-                                </p>
-                            </div>
-                        ) : filteredFeedbacks.length === 0 ? (
-                            <div className="grid min-h-52 place-items-center rounded-xl border border-dashed border-slate-200 bg-slate-50/50 px-4 text-center">
                                 <div>
-                                    <Search
+                                    <Inbox
                                         className="mx-auto mb-3 text-slate-300"
                                         size={28}
                                     />
 
                                     <p className="text-sm font-medium text-slate-500">
-                                        Keine passenden Anliegen gefunden.
+                                        Noch keine Meldungen eingegangen.
                                     </p>
-
-                                    {hasActiveFilters && (
-                                        <button
-                                            type="button"
-                                            onClick={resetFilters}
-                                            className="mt-3 text-sm font-semibold text-[#2457A6] hover:underline"
-                                        >
-                                            Filter zurücksetzen
-                                        </button>
-                                    )}
                                 </div>
                             </div>
                         ) : (
-                            <FeedbackList
-                                items={filteredFeedbacks}
-                                categoryNames={categoryNames}
-                            />
+                            <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+                                <div className="hidden grid-cols-[1.7fr_1fr_120px_140px_24px] gap-4 border-b border-slate-100 bg-slate-50/70 px-5 py-3 text-[11px] font-bold uppercase tracking-wider text-slate-400 md:grid">
+                                    <span>Anliegen</span>
+                                    <span>Kategorie</span>
+                                    <span>Eingereicht</span>
+                                    <span>Status</span>
+                                    <span />
+                                </div>
+
+                                {sortedFeedbacks.slice(0, 5).map((feedback) => (
+                                    <Link
+                                        key={feedback.id}
+                                        data-testid={`feedback-row-${feedback.id}`}
+                                        to={'/staff/feedback/' + feedback.id}
+                                        className="grid gap-3 border-b border-slate-100 px-5 py-4 transition last:border-0 hover:bg-slate-50 md:grid-cols-[1.7fr_1fr_120px_140px_24px] md:items-center md:gap-4"
+                                    >
+                                        <div className="min-w-0">
+                                            <p className="truncate text-sm font-bold text-[#172B4D]">
+                                                {feedback.title}
+                                            </p>
+
+                                            <p className="mt-1 text-xs text-slate-400">
+                                                ID · {feedback.id.slice(0, 8)}
+                                            </p>
+                                        </div>
+
+                                        <div className="text-xs font-medium text-slate-600">
+                                            {categoryNames.get(feedback.categoryId) ??
+                                                'Kategorie nicht verfügbar'}
+                                        </div>
+
+                                        <div className="text-xs text-slate-500">
+                                            {new Date(
+                                                feedback.createdAt,
+                                            ).toLocaleDateString('de-DE')}
+                                        </div>
+
+                                        <div>
+                                            <StatusBadge status={feedback.status} />
+                                        </div>
+
+                                        <div className="hidden text-right text-slate-400 md:block">
+                                            →
+                                        </div>
+                                    </Link>
+                                ))}
+                            </div>
                         )}
                     </>
                 )}
