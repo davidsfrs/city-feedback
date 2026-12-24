@@ -1,16 +1,10 @@
 import { Check, X } from 'lucide-react'
 
+import { feedbackStatusMeta, feedbackStatusTimelineSteps } from '../utils/feedbackStatus'
+
 type FeedbackStatusTimelineProps = {
     status: string
 }
-
-const statusSteps = [
-    { value: 'SUBMITTED', label: 'Eingereicht' },
-    { value: 'UNDER_REVIEW', label: 'Wird geprüft' },
-    { value: 'ACCEPTED', label: 'Angenommen' },
-    { value: 'IN_PROGRESS', label: 'In Bearbeitung' },
-    { value: 'RESOLVED', label: 'Erledigt' },
-]
 
 export default function FeedbackStatusTimeline({
                                                    status,
@@ -18,10 +12,13 @@ export default function FeedbackStatusTimeline({
     const visibleStatusSteps =
         status === 'REJECTED'
             ? [
-                ...statusSteps.slice(0, 2),
-                { value: 'REJECTED', label: 'Abgelehnt' },
+                ...feedbackStatusTimelineSteps.slice(0, 2),
+                {
+                    value: 'REJECTED',
+                    label: feedbackStatusMeta.REJECTED.label,
+                },
             ]
-            : statusSteps
+            : feedbackStatusTimelineSteps
 
     const currentStepIndex = visibleStatusSteps.findIndex(
         (step) => step.value === status,

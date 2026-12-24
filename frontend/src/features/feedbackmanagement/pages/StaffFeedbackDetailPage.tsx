@@ -4,77 +4,20 @@ import { Link, useParams } from 'react-router'
 
 import { useAuthenticatedApi } from '../../../shared/api/useAuthenticatedApi'
 import FeedbackComments from '../components/FeedbackComments'
+import FeedbackOverviewCard from '../components/FeedbackOverviewCard'
+import FeedbackStatusBadge from '../components/FeedbackStatusBadge'
 import FeedbackStatusTimeline from '../components/FeedbackStatusTimeline'
-
-type Feedback = {
-    id: string
-    title: string
-    description: string
-    createdAt: string
-    updatedAt: string
-    status: string
-    citizenId: string
-    categoryId: string
-    citizenFirstName: string
-    citizenLastName: string
-    citizenEmail: string
-}
-
-type Category = {
-    categoryId: string
-    name: string
-    description: string
-    active: boolean
-}
-
-const statusLabels: Record<string, string> = {
-    SUBMITTED: 'Eingereicht',
-    UNDER_REVIEW: 'Wird geprüft',
-    ACCEPTED: 'Angenommen',
-    REJECTED: 'Abgelehnt',
-    IN_PROGRESS: 'In Bearbeitung',
-    RESOLVED: 'Erledigt',
-}
-
-const statusClasses: Record<string, string> = {
-    SUBMITTED: 'bg-blue-50 text-blue-700 ring-blue-200',
-    UNDER_REVIEW: 'bg-amber-50 text-amber-700 ring-amber-200',
-    ACCEPTED: 'bg-cyan-50 text-cyan-700 ring-cyan-200',
-    REJECTED: 'bg-red-50 text-red-700 ring-red-200',
-    IN_PROGRESS: 'bg-violet-50 text-violet-700 ring-violet-200',
-    RESOLVED: 'bg-emerald-50 text-emerald-700 ring-emerald-200',
-}
-
-const statusTransitions: Record<string, { value: string; label: string }[]> = {
-    SUBMITTED: [{ value: 'UNDER_REVIEW', label: 'Wird geprüft' }],
-    UNDER_REVIEW: [
-        { value: 'ACCEPTED', label: 'Angenommen' },
-        { value: 'REJECTED', label: 'Abgelehnt' },
-    ],
-    ACCEPTED: [{ value: 'IN_PROGRESS', label: 'In Bearbeitung' }],
-    IN_PROGRESS: [{ value: 'RESOLVED', label: 'Erledigt' }],
-    REJECTED: [],
-    RESOLVED: [],
-}
-
-function StatusBadge({ status }: { status: string }) {
-    return (
-        <span
-            className={`inline-flex whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ring-inset ${
-                statusClasses[status] ??
-                'bg-slate-100 text-slate-600 ring-slate-200'
-            }`}
-        >
-            {statusLabels[status] ?? status}
-        </span>
-    )
-}
+import FeedbackSubmitterCard from '../components/FeedbackSubmitterCard'
+import type { Category } from '../types/category'
+import type { StaffFeedback } from '../types/feedback'
+import { feedbackStatusTransitions } from '../utils/feedbackStatus'
+import { getInitials } from '../utils/feedbackUtils'
 
 export default function StaffFeedbackDetailPage() {
     const { feedbackId } = useParams<{ feedbackId: string }>()
     const { get, patch } = useAuthenticatedApi()
 
-    const [feedback, setFeedback] = useState<Feedback | null>(null)
+    const [feedback, setFeedback] = useState<StaffFeedback | null>(null)
     const [categoryName, setCategoryName] = useState(
         'Kategorie nicht verfügbar',
     )
@@ -96,7 +39,7 @@ export default function StaffFeedbackDetailPage() {
             }
 
             try {
-                const data = await get<Feedback>(
+                const data = await get<StaffFeedback>(
                     `/api/staff/feedbacks/${feedbackId}`,
                 )
 
@@ -138,7 +81,7 @@ export default function StaffFeedbackDetailPage() {
     }, [feedbackId, get])
 
     const availableTransitions = feedback
-        ? statusTransitions[feedback.status] ?? []
+        ? feedbackStatusTransitions[feedback.status] ?? []
         : []
 
     async function handleStatusUpdate() {
@@ -151,7 +94,7 @@ export default function StaffFeedbackDetailPage() {
         setSuccessMessage(null)
 
         try {
-            const updatedFeedback = await patch<Feedback>(
+            const updatedFeedback = await patch<StaffFeedback>(
                 `/api/staff/feedbacks/${feedback.id}/status`,
                 { status: selectedStatus },
             )
@@ -165,9 +108,7 @@ export default function StaffFeedbackDetailPage() {
             )
 
             setSelectedStatus('')
-            setSuccessMessage(
-                'Der Status wurde erfolgreich aktualisiert.',
-            )
+            setSuccessMessage('Der Status wurde erfolgreich aktualisiert.')
         } catch {
             setUpdateError('Der Status konnte nicht geändert werden.')
         } finally {
@@ -178,11 +119,12 @@ export default function StaffFeedbackDetailPage() {
     const citizenName = feedback
         ? `${feedback.citizenFirstName} ${feedback.citizenLastName}`
         : 'Bürgerinformationen nicht verfügbar'
-
     const citizenInitials = feedback
-        ? `${feedback.citizenFirstName.charAt(0)}${feedback.citizenLastName.charAt(0)}`.toUpperCase()
+        ? getInitials(
+            `${feedback.citizenFirstName} ${feedback.citizenLastName}`,
+            'B',
+        )
         : 'B'
-
     const citizenEmail = feedback?.citizenEmail ?? ''
 
     return (
@@ -210,47 +152,11 @@ export default function StaffFeedbackDetailPage() {
             {feedback && (
                 <div className="grid gap-6 xl:grid-cols-[1.65fr_.85fr]">
                     <div className="space-y-6">
-                        <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-[0_1px_2px_rgba(23,43,77,.03)] sm:p-8">
-                            <div className="flex flex-wrap items-start justify-between gap-3">
-                                <div className="min-w-0">
-                                    <p className="break-all text-xs font-bold uppercase tracking-wider text-slate-400">
-                                        {feedback.id}
-                                    </p>
-
-                                    <h1 className="mt-2 text-2xl font-bold leading-tight tracking-[-.03em] text-[#172B4D]">
-                                        {feedback.title}
-                                    </h1>
-                                </div>
-
-                                <StatusBadge status={feedback.status} />
-                            </div>
-
-                            <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2 border-b border-slate-100 pb-5 text-xs text-slate-500">
-                                <span>
-                                    <strong className="text-slate-700">
-                                        Kategorie:
-                                    </strong>{' '}
-                                    {categoryName}
-                                </span>
-
-                                <span>
-                                    <strong className="text-slate-700">
-                                        Eingereicht:
-                                    </strong>{' '}
-                                    {new Date(
-                                        feedback.createdAt,
-                                    ).toLocaleDateString('de-DE')}
-                                </span>
-                            </div>
-
-                            <h2 className="mt-6 text-sm font-bold text-[#172B4D]">
-                                Beschreibung
-                            </h2>
-
-                            <p className="mt-2 whitespace-pre-wrap text-sm leading-7 text-slate-600">
-                                {feedback.description}
-                            </p>
-                        </section>
+                        <FeedbackOverviewCard
+                            feedback={feedback}
+                            categoryName={categoryName}
+                            className="shadow-[0_1px_2px_rgba(23,43,77,.03)]"
+                        />
 
                         <FeedbackComments feedbackId={feedback.id} />
                     </div>
@@ -269,7 +175,7 @@ export default function StaffFeedbackDetailPage() {
                                 </p>
 
                                 <div className="mt-2">
-                                    <StatusBadge status={feedback.status} />
+                                    <FeedbackStatusBadge status={feedback.status} />
                                 </div>
                             </div>
 
@@ -322,9 +228,7 @@ export default function StaffFeedbackDetailPage() {
 
                                     <button
                                         type="button"
-                                        onClick={() =>
-                                            void handleStatusUpdate()
-                                        }
+                                        onClick={() => void handleStatusUpdate()}
                                         disabled={!selectedStatus || isUpdating}
                                         className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#2457A6] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#1c4789] disabled:cursor-not-allowed disabled:opacity-50"
                                     >
@@ -352,27 +256,11 @@ export default function StaffFeedbackDetailPage() {
                                 )}
                         </section>
 
-                        <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-[0_1px_2px_rgba(23,43,77,.03)]">
-                            <h2 className="font-bold text-[#172B4D]">
-                                Eingereicht von
-                            </h2>
-
-                            <div className="mt-4 flex min-w-0 items-center gap-3">
-                                <div className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-teal-50 text-sm font-bold text-teal-700">
-                                    {citizenInitials}
-                                </div>
-
-                                <div className="min-w-0">
-                                    <p className="truncate text-sm font-bold text-slate-700">
-                                        {citizenName}
-                                    </p>
-
-                                    <p className="truncate text-xs text-slate-400">
-                                        {citizenEmail}
-                                    </p>
-                                </div>
-                            </div>
-                        </section>
+                        <FeedbackSubmitterCard
+                            name={citizenName}
+                            email={citizenEmail}
+                            initials={citizenInitials}
+                        />
                     </aside>
                 </div>
             )}

@@ -5,25 +5,12 @@ import { Link, useParams } from 'react-router'
 import { useAuthenticatedApi } from '../../../shared/api/useAuthenticatedApi'
 import { useAuth } from '../../../shared/auth/useAuth'
 import FeedbackComments from '../components/FeedbackComments'
+import FeedbackOverviewCard from '../components/FeedbackOverviewCard'
 import FeedbackStatusTimeline from '../components/FeedbackStatusTimeline'
-
-type Feedback = {
-    id: string
-    title: string
-    description: string
-    createdAt: string
-    updatedAt: string
-    status: string
-    citizenId: string
-    categoryId: string
-}
-
-type Category = {
-    categoryId: string
-    name: string
-    description: string
-    active: boolean
-}
+import FeedbackSubmitterCard from '../components/FeedbackSubmitterCard'
+import type { Category } from '../types/category'
+import type { Feedback } from '../types/feedback'
+import { getInitials } from '../utils/feedbackUtils'
 
 type UserProfile = {
     id: string
@@ -32,24 +19,6 @@ type UserProfile = {
     email: string
     role: string
     accountStatus: string
-}
-
-const statusLabels: Record<string, string> = {
-    SUBMITTED: 'Eingereicht',
-    UNDER_REVIEW: 'Wird geprüft',
-    ACCEPTED: 'Angenommen',
-    REJECTED: 'Abgelehnt',
-    IN_PROGRESS: 'In Bearbeitung',
-    RESOLVED: 'Erledigt',
-}
-
-const statusClasses: Record<string, string> = {
-    SUBMITTED: 'bg-blue-50 text-blue-700 ring-blue-200',
-    UNDER_REVIEW: 'bg-amber-50 text-amber-700 ring-amber-200',
-    ACCEPTED: 'bg-cyan-50 text-cyan-700 ring-cyan-200',
-    REJECTED: 'bg-red-50 text-red-700 ring-red-200',
-    IN_PROGRESS: 'bg-violet-50 text-violet-700 ring-violet-200',
-    RESOLVED: 'bg-emerald-50 text-emerald-700 ring-emerald-200',
 }
 
 export default function FeedbackDetailPage() {
@@ -93,7 +62,9 @@ export default function FeedbackDetailPage() {
                         (item) => item.categoryId === data.categoryId,
                     )
 
-                    setCategoryName(category?.name ?? 'Kategorie nicht verfügbar')
+                    setCategoryName(
+                        category?.name ?? 'Kategorie nicht verfügbar',
+                    )
                     setProfile(userProfile ?? null)
                 }
             } catch {
@@ -117,11 +88,9 @@ export default function FeedbackDetailPage() {
     const submitterName = profile
         ? `${profile.firstName} ${profile.lastName}`
         : user?.email ?? 'Angemeldeter Bürger'
-
     const submitterEmail = profile?.email ?? user?.email ?? ''
-
     const submitterInitials = profile
-        ? `${profile.firstName.charAt(0)}${profile.lastName.charAt(0)}`.toUpperCase()
+        ? getInitials(`${profile.firstName} ${profile.lastName}`, 'B')
         : user?.email.charAt(0).toUpperCase() ?? 'B'
 
     return (
@@ -149,52 +118,10 @@ export default function FeedbackDetailPage() {
             {feedback && (
                 <div className="grid gap-6 xl:grid-cols-[1.65fr_.85fr]">
                     <div className="space-y-6">
-                        <section className="rounded-xl border border-slate-200 bg-white p-6 sm:p-8">
-                            <div className="flex flex-wrap items-start justify-between gap-3">
-                                <div className="min-w-0">
-                                    <p className="break-all text-xs font-bold uppercase tracking-wider text-slate-400">
-                                        {feedback.id}
-                                    </p>
-
-                                    <h1 className="mt-2 text-2xl font-bold leading-tight tracking-[-.03em] text-[#172B4D]">
-                                        {feedback.title}
-                                    </h1>
-                                </div>
-
-                                <span
-                                    className={`inline-flex whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ring-inset ${
-                                        statusClasses[feedback.status] ??
-                                        'bg-slate-100 text-slate-600 ring-slate-200'
-                                    }`}
-                                >
-                                    {statusLabels[feedback.status] ?? feedback.status}
-                                </span>
-                            </div>
-
-                            <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2 border-b border-slate-100 pb-5 text-xs text-slate-500">
-                                <span>
-                                    <strong className="text-slate-700">
-                                        Kategorie:
-                                    </strong>{' '}
-                                    {categoryName}
-                                </span>
-
-                                <span>
-                                    <strong className="text-slate-700">
-                                        Eingereicht:
-                                    </strong>{' '}
-                                    {new Date(feedback.createdAt).toLocaleDateString('de-DE')}
-                                </span>
-                            </div>
-
-                            <h2 className="mt-6 text-sm font-bold text-[#172B4D]">
-                                Beschreibung
-                            </h2>
-
-                            <p className="mt-2 whitespace-pre-wrap text-sm leading-7 text-slate-600">
-                                {feedback.description}
-                            </p>
-                        </section>
+                        <FeedbackOverviewCard
+                            feedback={feedback}
+                            categoryName={categoryName}
+                        />
 
                         <FeedbackComments feedbackId={feedback.id} />
                     </div>
@@ -202,27 +129,11 @@ export default function FeedbackDetailPage() {
                     <aside className="space-y-6">
                         <FeedbackStatusTimeline status={feedback.status} />
 
-                        <section className="rounded-xl border border-slate-200 bg-white p-5">
-                            <h2 className="font-bold text-[#172B4D]">
-                                Eingereicht von
-                            </h2>
-
-                            <div className="mt-4 flex min-w-0 items-center gap-3">
-                                <div className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-teal-50 text-sm font-bold text-teal-700">
-                                    {submitterInitials}
-                                </div>
-
-                                <div className="min-w-0">
-                                    <p className="truncate text-sm font-bold text-slate-700">
-                                        {submitterName}
-                                    </p>
-
-                                    <p className="truncate text-xs text-slate-400">
-                                        {submitterEmail}
-                                    </p>
-                                </div>
-                            </div>
-                        </section>
+                        <FeedbackSubmitterCard
+                            name={submitterName}
+                            email={submitterEmail}
+                            initials={submitterInitials}
+                        />
                     </aside>
                 </div>
             )}
