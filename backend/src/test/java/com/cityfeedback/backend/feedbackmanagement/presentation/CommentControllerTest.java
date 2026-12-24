@@ -180,6 +180,9 @@ class CommentControllerTest {
                         .value(feedback.getId().toString()))
                 .andExpect(jsonPath("$.authorId")
                         .value(citizen.userId().toString()))
+                .andExpect(jsonPath("$.authorFirstName").value("Test"))
+                .andExpect(jsonPath("$.authorLastName").value("User"))
+                .andExpect(jsonPath("$.authorRole").value("CITIZEN"))
                 .andExpect(jsonPath("$.content").value("Broken streetlight"));
 
         assertEquals(

@@ -141,4 +141,8 @@ public class UserService {
         return userRepository.findById(userId)
                 .orElseThrow(UserNotFoundException::new);
     }
+
+    public User findById(UUID userId) {
+        return findUserOrThrow(userId);
+    }
 }

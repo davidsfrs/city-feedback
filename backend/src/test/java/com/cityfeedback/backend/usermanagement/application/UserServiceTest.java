@@ -340,4 +340,28 @@ class UserServiceTest {
 
         verify(eventPublisher, never()).publishAll(anyList());
     }
+
+    @Test
+    void shouldFindUserById() {
+        User registeredUser = userService.registerCitizen(
+                registrationCommand(
+                        "Max",
+                        "Mustermann",
+                        "max.id@example.com",
+                        "securePassword123"
+                )
+        );
+
+        User foundUser = userService.findById(registeredUser.getId());
+
+        assertEquals(registeredUser.getId(), foundUser.getId());
+    }
+
+    @Test
+    void shouldThrowExceptionWhenFindingUnknownUserById() {
+        assertThrows(
+                UserNotFoundException.class,
+                () -> userService.findById(UUID.randomUUID())
+        );
+    }
 }

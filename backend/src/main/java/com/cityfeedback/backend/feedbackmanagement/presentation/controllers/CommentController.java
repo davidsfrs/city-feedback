@@ -6,6 +6,8 @@ import com.cityfeedback.backend.feedbackmanagement.application.services.CommentS
 import com.cityfeedback.backend.feedbackmanagement.domain.model.Comment;
 import com.cityfeedback.backend.feedbackmanagement.presentation.requests.CreateCommentRequest;
 import com.cityfeedback.backend.feedbackmanagement.presentation.responses.CommentResponse;
+import com.cityfeedback.backend.usermanagement.application.services.UserService;
+import com.cityfeedback.backend.usermanagement.domain.model.User;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
@@ -29,9 +31,14 @@ import java.util.UUID;
 public class CommentController {
 
     private final CommentService commentService;
+    private final UserService userService;
 
-    public CommentController(CommentService commentService) {
+    public CommentController(
+            CommentService commentService,
+            UserService userService
+    ) {
         this.commentService = commentService;
+        this.userService = userService;
     }
 
     @Operation(
@@ -63,7 +70,7 @@ public class CommentController {
 
         Comment comment = commentService.createCommentAsAuthor(command);
 
-        return CommentResponse.from(comment);
+        return toResponse(comment);
     }
 
     @Operation(
@@ -88,7 +95,7 @@ public class CommentController {
                         userDetails.getUserRole()
                 )
                 .stream()
-                .map(CommentResponse::from)
+                .map(this::toResponse)
                 .toList();
     }
 
@@ -114,6 +121,12 @@ public class CommentController {
                 userDetails.getUserRole()
         );
 
-        return CommentResponse.from(comment);
+        return toResponse(comment);
+    }
+
+    private CommentResponse toResponse(Comment comment) {
+        User author = userService.findById(comment.getAuthorId());
+
+        return CommentResponse.from(comment, author);
     }
 }
