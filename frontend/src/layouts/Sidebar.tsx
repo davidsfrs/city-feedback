@@ -4,7 +4,7 @@ import {
     LogOut,
     Plus,
     UserRound,
-    type LucideIcon,
+    type LucideIcon, ClipboardList,
 } from 'lucide-react'
 import { Link, useLocation } from 'react-router'
 
@@ -46,9 +46,9 @@ const staffNavigation: NavigationItem[] = [
         icon: LayoutDashboard,
     },
     {
-        label: 'Profil',
-        to: '/profile',
-        icon: UserRound,
+        label: 'Feedback verwalten',
+        to: '/staff/feedback',
+        icon: ClipboardList,
     },
 ]
 
@@ -90,6 +90,13 @@ export default function Sidebar({ onNavigate }: SidebarProps) {
                     pathname.startsWith('/citizen/feedback/') &&
                     pathname !== '/citizen/feedback/new'
                 )
+            )
+        }
+
+        if (item.to === '/staff/feedback') {
+            return (
+                pathname === '/staff/feedback' ||
+                pathname.startsWith('/staff/feedback/')
             )
         }
 

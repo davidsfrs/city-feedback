@@ -14,6 +14,8 @@ import RootRedirect from './shared/auth/RootRedirect'
 import CreateFeedbackPage from './features/feedbackmanagement/pages/CreateFeedbackPage'
 import FeedbackDetailPage from './features/feedbackmanagement/pages/FeedbackDetailPage'
 import MyFeedbackPage from './features/feedbackmanagement/pages/MyFeedbackPage'
+import StaffFeedbackDetailPage from './features/feedbackmanagement/pages/StaffFeedbackDetailPage.tsx'
+import StaffFeedbackListPage from './features/feedbackmanagement/pages/StaffFeedbackListPage'
 
 export default function App() {
     return (
@@ -62,6 +64,11 @@ export default function App() {
                     {/* Mitarbeiterbereich */}
                     <Route element={<ProtectedRoute allowedRoles={['STAFF']} />}>
                         <Route path="/staff" element={<StaffDashboard />} />
+                        <Route path="/staff/feedback" element={<StaffFeedbackListPage />} />
+                        <Route
+                            path="/staff/feedback/:feedbackId"
+                            element={<StaffFeedbackDetailPage />}
+                        />
                     </Route>
 
                     {/* Administration */}

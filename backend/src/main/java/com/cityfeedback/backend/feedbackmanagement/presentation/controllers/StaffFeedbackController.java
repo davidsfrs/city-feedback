@@ -2,8 +2,10 @@ package com.cityfeedback.backend.feedbackmanagement.presentation.controllers;
 
 import com.cityfeedback.backend.feedbackmanagement.application.commands.ChangeFeedbackStatusCommand;
 import com.cityfeedback.backend.feedbackmanagement.application.services.FeedbackService;
+import com.cityfeedback.backend.feedbackmanagement.domain.model.Feedback;
 import com.cityfeedback.backend.feedbackmanagement.presentation.requests.ChangeFeedbackStatusRequest;
 import com.cityfeedback.backend.feedbackmanagement.presentation.responses.FeedbackResponse;
+import com.cityfeedback.backend.usermanagement.application.services.UserService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
@@ -27,9 +29,14 @@ import java.util.UUID;
 public class StaffFeedbackController {
 
     private final FeedbackService feedbackService;
+    private final UserService userService;
 
-    public StaffFeedbackController(FeedbackService feedbackService) {
+    public StaffFeedbackController(
+            FeedbackService feedbackService,
+            UserService userService
+    ) {
         this.feedbackService = feedbackService;
+        this.userService = userService;
     }
 
     @Operation(
@@ -45,7 +52,7 @@ public class StaffFeedbackController {
     public List<FeedbackResponse> getAllFeedbacks() {
         return feedbackService.getAllFeedbacks()
                 .stream()
-                .map(FeedbackResponse::from)
+                .map(this::toResponse)
                 .toList();
     }
 
@@ -61,9 +68,7 @@ public class StaffFeedbackController {
     })
     @GetMapping("/{feedbackId}")
     public FeedbackResponse getFeedbackById(@PathVariable UUID feedbackId) {
-        return FeedbackResponse.from(
-                feedbackService.getFeedbackById(feedbackId)
-        );
+        return toResponse(feedbackService.getFeedbackById(feedbackId));
     }
 
     @Operation(
@@ -90,8 +95,13 @@ public class StaffFeedbackController {
                 )
         );
 
+        return toResponse(feedbackService.getFeedbackById(feedbackId));
+    }
+
+    private FeedbackResponse toResponse(Feedback feedback) {
         return FeedbackResponse.from(
-                feedbackService.getFeedbackById(feedbackId)
+                feedback,
+                userService.findById(feedback.getCitizenId())
         );
     }
 }

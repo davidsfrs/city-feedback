@@ -1,15 +1,19 @@
 package com.cityfeedback.backend.feedbackmanagement.presentation.controllers;
 
+import com.cityfeedback.backend.common.security.AuthenticatedUser;
 import com.cityfeedback.backend.feedbackmanagement.application.commands.SubmitFeedbackCommand;
 import com.cityfeedback.backend.feedbackmanagement.application.services.FeedbackService;
-import com.cityfeedback.backend.feedbackmanagement.presentation.responses.FeedbackResponse;
-import com.cityfeedback.backend.feedbackmanagement.presentation.requests.SubmitFeedbackRequest;
 import com.cityfeedback.backend.feedbackmanagement.domain.model.Feedback;
-
-import com.cityfeedback.backend.common.security.AuthenticatedUser;
-
+import com.cityfeedback.backend.feedbackmanagement.presentation.requests.SubmitFeedbackRequest;
+import com.cityfeedback.backend.feedbackmanagement.presentation.responses.FeedbackResponse;
+import com.cityfeedback.backend.usermanagement.application.services.UserService;
+import com.cityfeedback.backend.usermanagement.domain.model.User;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
-
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -17,12 +21,6 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.UUID;
-
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.tags.Tag;
-import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.responses.ApiResponses;
-import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 
 @Tag(
         name = "Feedback - Citizen",
@@ -34,9 +32,14 @@ import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 public class FeedbackController {
 
     private final FeedbackService feedbackService;
+    private final UserService userService;
 
-    public FeedbackController(FeedbackService feedbackService) {
+    public FeedbackController(
+            FeedbackService feedbackService,
+            UserService userService
+    ) {
         this.feedbackService = feedbackService;
+        this.userService = userService;
     }
 
     @Operation(
@@ -67,7 +70,9 @@ public class FeedbackController {
                 )
         );
 
-        return FeedbackResponse.from(feedback);
+        User citizen = userService.findById(userDetails.getUserId());
+
+        return FeedbackResponse.from(feedback, citizen);
     }
 
     @Operation(
@@ -84,9 +89,11 @@ public class FeedbackController {
     public List<FeedbackResponse> getMyFeedbacks(
             @AuthenticationPrincipal AuthenticatedUser userDetails
     ) {
+        User citizen = userService.findById(userDetails.getUserId());
+
         return feedbackService.getFeedbacksByCitizen(userDetails.getUserId())
                 .stream()
-                .map(FeedbackResponse::from)
+                .map(feedback -> FeedbackResponse.from(feedback, citizen))
                 .toList();
     }
 
@@ -111,6 +118,8 @@ public class FeedbackController {
                 userDetails.getUserId()
         );
 
-        return FeedbackResponse.from(feedback);
+        User citizen = userService.findById(userDetails.getUserId());
+
+        return FeedbackResponse.from(feedback, citizen);
     }
 }

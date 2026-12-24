@@ -47,6 +47,14 @@ function getPageTitle(pathname: string, search: string): string {
         return 'Anliegendetails'
     }
 
+    if (pathname === '/staff/feedback') {
+        return 'Feedback verwalten'
+    }
+
+    if (pathname.startsWith('/staff/feedback/')) {
+        return 'Anliegendetails'
+    }
+
     if (pathname === '/staff') {
         return 'Übersicht'
     }

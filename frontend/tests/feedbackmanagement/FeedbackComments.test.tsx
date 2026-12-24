@@ -6,15 +6,23 @@ import FeedbackComments from '../../src/features/feedbackmanagement/components/F
 import { AuthProvider } from '../../src/shared/auth/AuthProvider'
 import { apiClient } from '../../src/shared/api/apiClient'
 
-function renderFeedbackComments() {
+type RenderOptions = {
+    role?: 'CITIZEN' | 'STAFF' | 'ADMIN'
+    userId?: string
+}
+
+function renderFeedbackComments({
+                                    role = 'CITIZEN',
+                                    userId = 'citizen-123',
+                                }: RenderOptions = {}) {
     sessionStorage.setItem(
         'cityfeedback.auth',
         JSON.stringify({
             token: 'jwt-test-token',
             tokenType: 'Bearer',
-            userId: 'citizen-123',
+            userId,
             email: 'anna.weber@example.de',
-            role: 'CITIZEN',
+            role,
         }),
     )
 
@@ -37,12 +45,15 @@ describe('FeedbackComments', () => {
         vi.restoreAllMocks()
     })
 
-    it('loads comments with author labels and displays the comment count', async () => {
+    it('loads comments with author names and displays the comment count', async () => {
         const comments = [
             {
                 id: 'comment-123',
                 feedbackId: 'feedback-123',
                 authorId: 'staff-123',
+                authorFirstName: 'Max',
+                authorLastName: 'Mustermann',
+                authorRole: 'STAFF',
                 content: 'Wir haben Ihr Anliegen aufgenommen.',
                 createdAt: '2026-12-15T10:00:00',
             },
@@ -56,8 +67,47 @@ describe('FeedbackComments', () => {
             await screen.findByText('Wir haben Ihr Anliegen aufgenommen.'),
         ).toBeInTheDocument()
 
+        expect(screen.getByText('Max Mustermann')).toBeInTheDocument()
         expect(screen.getByText('Stadtverwaltung')).toBeInTheDocument()
         expect(screen.getByText('1 Beitrag')).toBeInTheDocument()
+
+        const comment = screen
+            .getByText('Wir haben Ihr Anliegen aufgenommen.')
+            .closest('article')
+        expect(comment).not.toHaveClass('ml-5')
+    })
+
+    it('displays and indents the own citizen comment without the city administration badge', async () => {
+        const comments = [
+            {
+                id: 'comment-124',
+                feedbackId: 'feedback-123',
+                authorId: 'citizen-123',
+                authorFirstName: 'Anna',
+                authorLastName: 'Weber',
+                authorRole: 'CITIZEN',
+                content: 'Ich habe den Schaden gemeldet.',
+                createdAt: '2026-12-15T10:00:00',
+            },
+        ]
+
+        vi.spyOn(apiClient, 'get').mockResolvedValue(comments as never)
+
+        renderFeedbackComments()
+
+        expect(
+            await screen.findByText('Ich habe den Schaden gemeldet.'),
+        ).toBeInTheDocument()
+
+        expect(screen.getByText('Anna Weber')).toBeInTheDocument()
+        expect(
+            screen.queryByText('Stadtverwaltung'),
+        ).not.toBeInTheDocument()
+
+        const comment = screen
+            .getByText('Ich habe den Schaden gemeldet.')
+            .closest('article')
+        expect(comment).toHaveClass('ml-5')
     })
 
     it('shows an empty state when no comments exist', async () => {
@@ -72,13 +122,16 @@ describe('FeedbackComments', () => {
         expect(screen.getByText('0 Beiträge')).toBeInTheDocument()
     })
 
-    it('submits a comment and displays it as the own comment', async () => {
+    it('submits a comment and displays it as the own indented comment', async () => {
         vi.spyOn(apiClient, 'get').mockResolvedValue([] as never)
 
         const newComment = {
             id: 'comment-456',
             feedbackId: 'feedback-123',
             authorId: 'citizen-123',
+            authorFirstName: 'Anna',
+            authorLastName: 'Weber',
+            authorRole: 'CITIZEN',
             content: 'Vielen Dank für die Rückmeldung.',
             createdAt: '2026-12-15T11:00:00',
         }
@@ -103,14 +156,115 @@ describe('FeedbackComments', () => {
             await screen.findByText('Vielen Dank für die Rückmeldung.'),
         ).toBeInTheDocument()
 
-        expect(screen.getByText('Du')).toBeInTheDocument()
+        expect(screen.getByText('Anna Weber')).toBeInTheDocument()
+        expect(
+            screen.queryByText('Stadtverwaltung'),
+        ).not.toBeInTheDocument()
         expect(screen.getByText('1 Beitrag')).toBeInTheDocument()
+
+        const comment = screen
+            .getByText('Vielen Dank für die Rückmeldung.')
+            .closest('article')
+        expect(comment).toHaveClass('ml-5')
 
         expect(postSpy).toHaveBeenCalledWith(
             '/api/feedbacks/feedback-123/comments',
             { content: 'Vielen Dank für die Rückmeldung.' },
             'jwt-test-token',
         )
+    })
+
+    it('does not indent a staff comment in the citizen view when it is not the own comment', async () => {
+        const comments = [
+            {
+                id: 'comment-789',
+                feedbackId: 'feedback-123',
+                authorId: 'staff-123',
+                authorFirstName: 'Max',
+                authorLastName: 'Mustermann',
+                authorRole: 'STAFF',
+                content: 'Ihre Meldung wird bearbeitet.',
+                createdAt: '2026-12-15T12:00:00',
+            },
+        ]
+
+        vi.spyOn(apiClient, 'get').mockResolvedValue(comments as never)
+
+        renderFeedbackComments({ role: 'CITIZEN', userId: 'citizen-123' })
+
+        expect(
+            await screen.findByText('Ihre Meldung wird bearbeitet.'),
+        ).toBeInTheDocument()
+
+        expect(screen.getByText('Max Mustermann')).toBeInTheDocument()
+        expect(screen.getByText('Stadtverwaltung')).toBeInTheDocument()
+
+        const comment = screen
+            .getByText('Ihre Meldung wird bearbeitet.')
+            .closest('article')
+        expect(comment).not.toHaveClass('ml-5')
+    })
+
+    it('does not indent a citizen comment in the staff view when it is not the own comment', async () => {
+        const comments = [
+            {
+                id: 'comment-790',
+                feedbackId: 'feedback-123',
+                authorId: 'citizen-123',
+                authorFirstName: 'Anna',
+                authorLastName: 'Weber',
+                authorRole: 'CITIZEN',
+                content: 'Vielen Dank für die Rückmeldung!',
+                createdAt: '2026-12-15T10:00:00',
+            },
+        ]
+
+        vi.spyOn(apiClient, 'get').mockResolvedValue(comments as never)
+
+        renderFeedbackComments({ role: 'STAFF', userId: 'staff-123' })
+
+        expect(
+            await screen.findByText('Vielen Dank für die Rückmeldung!'),
+        ).toBeInTheDocument()
+
+        expect(screen.getByText('Anna Weber')).toBeInTheDocument()
+        expect(
+            screen.queryByText('Stadtverwaltung'),
+        ).not.toBeInTheDocument()
+
+        const comment = screen
+            .getByText('Vielen Dank für die Rückmeldung!')
+            .closest('article')
+        expect(comment).not.toHaveClass('ml-5')
+    })
+
+    it('indents the own staff comment in the staff view', async () => {
+        const comments = [
+            {
+                id: 'comment-791',
+                feedbackId: 'feedback-123',
+                authorId: 'staff-123',
+                authorFirstName: 'Anna',
+                authorLastName: 'Mitarbeiter',
+                authorRole: 'STAFF',
+                content: 'Die Arbeiten haben begonnen.',
+                createdAt: '2026-12-15T13:00:00',
+            },
+        ]
+
+        vi.spyOn(apiClient, 'get').mockResolvedValue(comments as never)
+
+        renderFeedbackComments({ role: 'STAFF', userId: 'staff-123' })
+
+        expect(
+            await screen.findByText('Die Arbeiten haben begonnen.'),
+        ).toBeInTheDocument()
+
+        const comment = screen
+            .getByText('Die Arbeiten haben begonnen.')
+            .closest('article')
+        expect(comment).toHaveClass('ml-5')
+        expect(screen.getByText('Stadtverwaltung')).toBeInTheDocument()
     })
 
     it('shows an error when loading comments fails', async () => {
