@@ -154,13 +154,25 @@ class StaffFeedbackControllerTest {
 
     @Test
     void shouldReturnAllFeedbacksAsStaff() throws Exception {
+        AuthResponse citizen = registerCitizenAndGetAuthResponse();
+        UUID feedbackId = createFeedbackAsCitizen(citizen);
+
         AuthResponse staff = registerStaffAndGetAuthResponse();
 
         mockMvc.perform(get("/api/staff/feedbacks")
                         .header(HttpHeaders.AUTHORIZATION,
                                 staff.tokenType() + " " + staff.token()))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$").isArray());
+                .andExpect(jsonPath("$").isArray())
+                .andExpect(jsonPath("$[?(@.id == '%s')].citizenFirstName"
+                        .formatted(feedbackId))
+                        .value(org.hamcrest.Matchers.contains("Max")))
+                .andExpect(jsonPath("$[?(@.id == '%s')].citizenLastName"
+                        .formatted(feedbackId))
+                        .value(org.hamcrest.Matchers.contains("Mustermann")))
+                .andExpect(jsonPath("$[?(@.id == '%s')].citizenEmail"
+                        .formatted(feedbackId))
+                        .value(org.hamcrest.Matchers.contains(citizen.email())));
     }
 
     @Test
@@ -186,7 +198,10 @@ class StaffFeedbackControllerTest {
                                 staff.tokenType() + " " + staff.token()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(feedbackId.toString()))
-                .andExpect(jsonPath("$.title").value("Broken streetlight"));
+                .andExpect(jsonPath("$.title").value("Broken streetlight"))
+                .andExpect(jsonPath("$.citizenFirstName").value("Max"))
+                .andExpect(jsonPath("$.citizenLastName").value("Mustermann"))
+                .andExpect(jsonPath("$.citizenEmail").value(citizen.email()));
     }
 
     @Test
@@ -209,7 +224,10 @@ class StaffFeedbackControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(statusBody))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.status").value("UNDER_REVIEW"));
+                .andExpect(jsonPath("$.status").value("UNDER_REVIEW"))
+                .andExpect(jsonPath("$.citizenFirstName").value("Max"))
+                .andExpect(jsonPath("$.citizenLastName").value("Mustermann"))
+                .andExpect(jsonPath("$.citizenEmail").value(citizen.email()));
 
         assertEquals(
                 FeedbackStatus.UNDER_REVIEW,
@@ -289,7 +307,7 @@ class StaffFeedbackControllerTest {
 
     @Test
     void shouldReturnErrorResponseWhenFeedbackDoesNotExist() throws Exception {
-        var staff = registerStaffAndGetAuthResponse();
+        AuthResponse staff = registerStaffAndGetAuthResponse();
         UUID nonExistingId = UUID.randomUUID();
 
         mockMvc.perform(get("/api/staff/feedbacks/" + nonExistingId)

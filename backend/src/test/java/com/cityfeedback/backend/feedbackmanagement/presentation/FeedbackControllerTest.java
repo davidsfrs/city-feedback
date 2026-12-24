@@ -136,7 +136,10 @@ class FeedbackControllerTest {
         );
 
         submitFeedback(citizen, feedbackBody)
-                .andExpect(status().isCreated());
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.citizenFirstName").value("Test"))
+                .andExpect(jsonPath("$.citizenLastName").value("Citizen"))
+                .andExpect(jsonPath("$.citizenEmail").value(citizen.email()));
 
         var savedFeedbacks =
                 feedbackRepository.findByCitizenId(citizen.userId());
@@ -158,7 +161,10 @@ class FeedbackControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(1))
                 .andExpect(jsonPath("$[0].title").value("Broken streetlight"))
-                .andExpect(jsonPath("$[0].categoryId").value(categoryId.toString()));
+                .andExpect(jsonPath("$[0].categoryId").value(categoryId.toString()))
+                .andExpect(jsonPath("$[0].citizenFirstName").value("Test"))
+                .andExpect(jsonPath("$[0].citizenLastName").value("Citizen"))
+                .andExpect(jsonPath("$[0].citizenEmail").value(citizen.email()));
     }
 
     @Test
@@ -172,7 +178,10 @@ class FeedbackControllerTest {
                                 authorizationHeader(citizen)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(feedback.getId().toString()))
-                .andExpect(jsonPath("$.title").value("Broken streetlight"));
+                .andExpect(jsonPath("$.title").value("Broken streetlight"))
+                .andExpect(jsonPath("$.citizenFirstName").value("Test"))
+                .andExpect(jsonPath("$.citizenLastName").value("Citizen"))
+                .andExpect(jsonPath("$.citizenEmail").value(citizen.email()));
     }
 
     @Test
