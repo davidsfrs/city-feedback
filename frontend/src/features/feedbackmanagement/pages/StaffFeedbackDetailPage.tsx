@@ -1,13 +1,10 @@
 import { useEffect, useState } from 'react'
-import {
-    ArrowLeft,
-    Check,
-    Save,
-} from 'lucide-react'
+import { ArrowLeft, Save } from 'lucide-react'
 import { Link, useParams } from 'react-router'
 
 import { useAuthenticatedApi } from '../../../shared/api/useAuthenticatedApi'
 import FeedbackComments from '../components/FeedbackComments'
+import FeedbackStatusTimeline from '../components/FeedbackStatusTimeline'
 
 type Feedback = {
     id: string
@@ -48,23 +45,14 @@ const statusClasses: Record<string, string> = {
     RESOLVED: 'bg-emerald-50 text-emerald-700 ring-emerald-200',
 }
 
-const statusTransitions: Record<
-    string,
-    { value: string; label: string }[]
-> = {
-    SUBMITTED: [
-        { value: 'UNDER_REVIEW', label: 'Wird geprüft' },
-    ],
+const statusTransitions: Record<string, { value: string; label: string }[]> = {
+    SUBMITTED: [{ value: 'UNDER_REVIEW', label: 'Wird geprüft' }],
     UNDER_REVIEW: [
         { value: 'ACCEPTED', label: 'Angenommen' },
         { value: 'REJECTED', label: 'Abgelehnt' },
     ],
-    ACCEPTED: [
-        { value: 'IN_PROGRESS', label: 'In Bearbeitung' },
-    ],
-    IN_PROGRESS: [
-        { value: 'RESOLVED', label: 'Erledigt' },
-    ],
+    ACCEPTED: [{ value: 'IN_PROGRESS', label: 'In Bearbeitung' }],
+    IN_PROGRESS: [{ value: 'RESOLVED', label: 'Erledigt' }],
     REJECTED: [],
     RESOLVED: [],
 }
@@ -82,99 +70,6 @@ function StatusBadge({ status }: { status: string }) {
     )
 }
 
-function StatusTimeline({ status }: { status: string }) {
-    const steps =
-        status === 'REJECTED'
-            ? ['SUBMITTED', 'UNDER_REVIEW', 'REJECTED']
-            : [
-                'SUBMITTED',
-                'UNDER_REVIEW',
-                'ACCEPTED',
-                'IN_PROGRESS',
-                'RESOLVED',
-            ]
-
-    const currentIndex = steps.indexOf(status)
-
-    return (
-        <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-[0_1px_2px_rgba(23,43,77,.03)]">
-            <div className="mb-5">
-                <h2 className="font-bold text-[#172B4D]">
-                    Statusverlauf
-                </h2>
-                <p className="mt-1 text-xs text-slate-400">
-                    Aktueller Bearbeitungsstand
-                </p>
-            </div>
-
-            <div>
-                {steps.map((step, index) => {
-                    const isCompleted = index < currentIndex
-                    const isCurrent = index === currentIndex
-                    const isReached = index <= currentIndex
-
-                    return (
-                        <div
-                            key={step}
-                            className="relative flex min-h-16 gap-3"
-                        >
-                            <div className="flex flex-col items-center">
-                                <div
-                                    className={`relative z-10 grid h-7 w-7 shrink-0 place-items-center rounded-full transition ${
-                                        isReached
-                                            ? 'bg-[#2457A6] text-white'
-                                            : 'bg-slate-100 text-slate-400'
-                                    } ${
-                                        isCurrent
-                                            ? 'ring-4 ring-blue-100'
-                                            : ''
-                                    }`}
-                                >
-                                    {isCompleted ? (
-                                        <Check size={14} />
-                                    ) : (
-                                        <span className="text-[10px] font-bold">
-                                            {index + 1}
-                                        </span>
-                                    )}
-                                </div>
-
-                                {index < steps.length - 1 && (
-                                    <div
-                                        className={`min-h-9 w-0.5 flex-1 ${
-                                            isCompleted
-                                                ? 'bg-[#2457A6]'
-                                                : 'bg-slate-100'
-                                        }`}
-                                    />
-                                )}
-                            </div>
-
-                            <div className="pb-5 pt-1">
-                                <p
-                                    className={`text-xs font-bold ${
-                                        isReached
-                                            ? 'text-slate-700'
-                                            : 'text-slate-400'
-                                    }`}
-                                >
-                                    {statusLabels[step] ?? step}
-                                </p>
-
-                                {isCurrent && (
-                                    <p className="mt-1 text-[10px] font-medium text-[#2457A6]">
-                                        Aktueller Status
-                                    </p>
-                                )}
-                            </div>
-                        </div>
-                    )
-                })}
-            </div>
-        </section>
-    )
-}
-
 export default function StaffFeedbackDetailPage() {
     const { feedbackId } = useParams<{ feedbackId: string }>()
     const { get, patch } = useAuthenticatedApi()
@@ -183,7 +78,6 @@ export default function StaffFeedbackDetailPage() {
     const [categoryName, setCategoryName] = useState(
         'Kategorie nicht verfügbar',
     )
-
     const [selectedStatus, setSelectedStatus] = useState('')
     const [isLoading, setIsLoading] = useState(true)
     const [isUpdating, setIsUpdating] = useState(false)
@@ -210,7 +104,9 @@ export default function StaffFeedbackDetailPage() {
                     throw new Error('Feedback not found')
                 }
 
-                const categories = await get<Category[]>('/api/categories').catch(() => [])
+                const categories = await get<Category[]>('/api/categories').catch(
+                    () => [],
+                )
 
                 if (isMounted) {
                     setFeedback(data)
@@ -225,9 +121,7 @@ export default function StaffFeedbackDetailPage() {
                 }
             } catch {
                 if (isMounted) {
-                    setError(
-                        'Das Anliegen konnte nicht geladen werden.',
-                    )
+                    setError('Das Anliegen konnte nicht geladen werden.')
                 }
             } finally {
                 if (isMounted) {
@@ -275,9 +169,7 @@ export default function StaffFeedbackDetailPage() {
                 'Der Status wurde erfolgreich aktualisiert.',
             )
         } catch {
-            setUpdateError(
-                'Der Status konnte nicht geändert werden.',
-            )
+            setUpdateError('Der Status konnte nicht geändert werden.')
         } finally {
             setIsUpdating(false)
         }
@@ -317,7 +209,6 @@ export default function StaffFeedbackDetailPage() {
 
             {feedback && (
                 <div className="grid gap-6 xl:grid-cols-[1.65fr_.85fr]">
-                    {/* Linke Spalte: Anliegen und Kommentare */}
                     <div className="space-y-6">
                         <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-[0_1px_2px_rgba(23,43,77,.03)] sm:p-8">
                             <div className="flex flex-wrap items-start justify-between gap-3">
@@ -364,9 +255,8 @@ export default function StaffFeedbackDetailPage() {
                         <FeedbackComments feedbackId={feedback.id} />
                     </div>
 
-                    {/* Rechte Spalte: Status und Bürgerinformationen */}
                     <aside className="space-y-6">
-                        <StatusTimeline status={feedback.status} />
+                        <FeedbackStatusTimeline status={feedback.status} />
 
                         <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-[0_1px_2px_rgba(23,43,77,.03)]">
                             <h2 className="font-bold text-[#172B4D]">
@@ -400,9 +290,7 @@ export default function StaffFeedbackDetailPage() {
                                         }
                                         className="mt-2 w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none transition focus:border-[#2457A6] focus:ring-2 focus:ring-blue-100"
                                     >
-                                        <option value="">
-                                            Bitte wählen
-                                        </option>
+                                        <option value="">Bitte wählen</option>
 
                                         {availableTransitions.map((option) => (
                                             <option
@@ -437,9 +325,7 @@ export default function StaffFeedbackDetailPage() {
                                         onClick={() =>
                                             void handleStatusUpdate()
                                         }
-                                        disabled={
-                                            !selectedStatus || isUpdating
-                                        }
+                                        disabled={!selectedStatus || isUpdating}
                                         className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#2457A6] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#1c4789] disabled:cursor-not-allowed disabled:opacity-50"
                                     >
                                         <Save size={16} />

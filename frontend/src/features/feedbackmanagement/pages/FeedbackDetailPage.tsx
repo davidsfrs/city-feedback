@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
-import { ArrowLeft, Check, X } from 'lucide-react'
+import { ArrowLeft } from 'lucide-react'
 import { Link, useParams } from 'react-router'
 
 import { useAuthenticatedApi } from '../../../shared/api/useAuthenticatedApi'
 import { useAuth } from '../../../shared/auth/useAuth'
 import FeedbackComments from '../components/FeedbackComments'
+import FeedbackStatusTimeline from '../components/FeedbackStatusTimeline'
 
 type Feedback = {
     id: string
@@ -51,21 +52,15 @@ const statusClasses: Record<string, string> = {
     RESOLVED: 'bg-emerald-50 text-emerald-700 ring-emerald-200',
 }
 
-const statusSteps = [
-    { value: 'SUBMITTED', label: 'Eingereicht' },
-    { value: 'UNDER_REVIEW', label: 'Wird geprüft' },
-    { value: 'ACCEPTED', label: 'Angenommen' },
-    { value: 'IN_PROGRESS', label: 'In Bearbeitung' },
-    { value: 'RESOLVED', label: 'Erledigt' },
-]
-
 export default function FeedbackDetailPage() {
     const { feedbackId } = useParams<{ feedbackId: string }>()
     const { get } = useAuthenticatedApi()
     const { user } = useAuth()
 
     const [feedback, setFeedback] = useState<Feedback | null>(null)
-    const [categoryName, setCategoryName] = useState('Kategorie nicht verfügbar')
+    const [categoryName, setCategoryName] = useState(
+        'Kategorie nicht verfügbar',
+    )
     const [profile, setProfile] = useState<UserProfile | null>(null)
     const [isLoading, setIsLoading] = useState(true)
     const [error, setError] = useState<string | null>(null)
@@ -128,19 +123,6 @@ export default function FeedbackDetailPage() {
     const submitterInitials = profile
         ? `${profile.firstName.charAt(0)}${profile.lastName.charAt(0)}`.toUpperCase()
         : user?.email.charAt(0).toUpperCase() ?? 'B'
-
-    const isRejected = feedback?.status === 'REJECTED'
-
-    const visibleStatusSteps = isRejected
-        ? [
-            ...statusSteps.slice(0, 2),
-            { value: 'REJECTED', label: 'Abgelehnt' },
-        ]
-        : statusSteps
-
-    const currentStepIndex = visibleStatusSteps.findIndex(
-        (step) => step.value === feedback?.status,
-    )
 
     return (
         <div className="mx-auto max-w-5xl">
@@ -218,76 +200,7 @@ export default function FeedbackDetailPage() {
                     </div>
 
                     <aside className="space-y-6">
-                        <section className="rounded-xl border border-slate-200 bg-white p-5">
-                            <h2 className="font-bold text-[#172B4D]">
-                                Statusverlauf
-                            </h2>
-
-                            <div className="mt-5">
-                                {visibleStatusSteps.map((step, index) => {
-                                    const completed = index < currentStepIndex
-                                    const current = index === currentStepIndex
-                                    const rejected = step.value === 'REJECTED'
-
-                                    return (
-                                        <div
-                                            key={step.value}
-                                            className="relative flex min-h-16 gap-3"
-                                        >
-                                            <div className="flex flex-col items-center">
-                                                <div
-                                                    className={`relative z-10 grid h-7 w-7 shrink-0 place-items-center rounded-full ${
-                                                        rejected && current
-                                                            ? 'bg-red-50 text-red-600'
-                                                            : completed || current
-                                                                ? 'bg-[#2457A6] text-white'
-                                                                : 'bg-slate-100 text-slate-400'
-                                                    }`}
-                                                >
-                                                    {completed ? (
-                                                        <Check size={14} />
-                                                    ) : rejected && current ? (
-                                                        <X size={14} />
-                                                    ) : (
-                                                        <span className="text-[10px] font-bold">{index + 1}</span>
-                                                    )}
-                                                </div>
-
-                                                {index < visibleStatusSteps.length - 1 && (
-                                                    <div
-                                                        className={`h-full w-0.5 ${
-                                                            completed
-                                                                ? 'bg-[#2457A6]'
-                                                                : 'bg-slate-100'
-                                                        }`}
-                                                    />
-                                                )}
-                                            </div>
-
-                                            <div className="pt-1">
-                                                <p
-                                                    className={`text-xs font-bold ${
-                                                        rejected && current
-                                                            ? 'text-red-700'
-                                                            : completed || current
-                                                                ? 'text-slate-700'
-                                                                : 'text-slate-400'
-                                                    }`}
-                                                >
-                                                    {step.label}
-                                                </p>
-
-                                                {current && (
-                                                    <p className="mt-1 text-[10px] text-slate-400">
-                                                        Aktueller Status
-                                                    </p>
-                                                )}
-                                            </div>
-                                        </div>
-                                    )
-                                })}
-                            </div>
-                        </section>
+                        <FeedbackStatusTimeline status={feedback.status} />
 
                         <section className="rounded-xl border border-slate-200 bg-white p-5">
                             <h2 className="font-bold text-[#172B4D]">

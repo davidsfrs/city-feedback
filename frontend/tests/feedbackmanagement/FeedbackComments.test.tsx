@@ -70,9 +70,14 @@ describe('FeedbackComments', () => {
         expect(screen.getByText('Max Mustermann')).toBeInTheDocument()
         expect(screen.getByText('Stadtverwaltung')).toBeInTheDocument()
         expect(screen.getByText('1 Beitrag')).toBeInTheDocument()
+
+        const comment = screen
+            .getByText('Wir haben Ihr Anliegen aufgenommen.')
+            .closest('article')
+        expect(comment).not.toHaveClass('ml-5')
     })
 
-    it('displays citizen names without the city administration badge', async () => {
+    it('displays and indents the own citizen comment without the city administration badge', async () => {
         const comments = [
             {
                 id: 'comment-124',
@@ -98,6 +103,11 @@ describe('FeedbackComments', () => {
         expect(
             screen.queryByText('Stadtverwaltung'),
         ).not.toBeInTheDocument()
+
+        const comment = screen
+            .getByText('Ich habe den Schaden gemeldet.')
+            .closest('article')
+        expect(comment).toHaveClass('ml-5')
     })
 
     it('shows an empty state when no comments exist', async () => {
@@ -112,7 +122,7 @@ describe('FeedbackComments', () => {
         expect(screen.getByText('0 Beiträge')).toBeInTheDocument()
     })
 
-    it('submits a comment and displays it with the author name', async () => {
+    it('submits a comment and displays it as the own indented comment', async () => {
         vi.spyOn(apiClient, 'get').mockResolvedValue([] as never)
 
         const newComment = {
@@ -152,6 +162,11 @@ describe('FeedbackComments', () => {
         ).not.toBeInTheDocument()
         expect(screen.getByText('1 Beitrag')).toBeInTheDocument()
 
+        const comment = screen
+            .getByText('Vielen Dank für die Rückmeldung.')
+            .closest('article')
+        expect(comment).toHaveClass('ml-5')
+
         expect(postSpy).toHaveBeenCalledWith(
             '/api/feedbacks/feedback-123/comments',
             { content: 'Vielen Dank für die Rückmeldung.' },
@@ -159,7 +174,7 @@ describe('FeedbackComments', () => {
         )
     })
 
-    it('labels staff comments correctly in the citizen view', async () => {
+    it('does not indent a staff comment in the citizen view when it is not the own comment', async () => {
         const comments = [
             {
                 id: 'comment-789',
@@ -175,7 +190,7 @@ describe('FeedbackComments', () => {
 
         vi.spyOn(apiClient, 'get').mockResolvedValue(comments as never)
 
-        renderFeedbackComments({ role: 'CITIZEN' })
+        renderFeedbackComments({ role: 'CITIZEN', userId: 'citizen-123' })
 
         expect(
             await screen.findByText('Ihre Meldung wird bearbeitet.'),
@@ -183,9 +198,14 @@ describe('FeedbackComments', () => {
 
         expect(screen.getByText('Max Mustermann')).toBeInTheDocument()
         expect(screen.getByText('Stadtverwaltung')).toBeInTheDocument()
+
+        const comment = screen
+            .getByText('Ihre Meldung wird bearbeitet.')
+            .closest('article')
+        expect(comment).not.toHaveClass('ml-5')
     })
 
-    it('labels citizen comments correctly in the staff view', async () => {
+    it('does not indent a citizen comment in the staff view when it is not the own comment', async () => {
         const comments = [
             {
                 id: 'comment-790',
@@ -194,23 +214,57 @@ describe('FeedbackComments', () => {
                 authorFirstName: 'Anna',
                 authorLastName: 'Weber',
                 authorRole: 'CITIZEN',
-                content: 'Vielen Dank für die Rückmeldung.',
+                content: 'Vielen Dank für die Rückmeldung!',
                 createdAt: '2026-12-15T10:00:00',
             },
         ]
 
         vi.spyOn(apiClient, 'get').mockResolvedValue(comments as never)
 
-        renderFeedbackComments({ role: 'STAFF' })
+        renderFeedbackComments({ role: 'STAFF', userId: 'staff-123' })
 
         expect(
-            await screen.findByText('Vielen Dank für die Rückmeldung.'),
+            await screen.findByText('Vielen Dank für die Rückmeldung!'),
         ).toBeInTheDocument()
 
         expect(screen.getByText('Anna Weber')).toBeInTheDocument()
         expect(
             screen.queryByText('Stadtverwaltung'),
         ).not.toBeInTheDocument()
+
+        const comment = screen
+            .getByText('Vielen Dank für die Rückmeldung!')
+            .closest('article')
+        expect(comment).not.toHaveClass('ml-5')
+    })
+
+    it('indents the own staff comment in the staff view', async () => {
+        const comments = [
+            {
+                id: 'comment-791',
+                feedbackId: 'feedback-123',
+                authorId: 'staff-123',
+                authorFirstName: 'Anna',
+                authorLastName: 'Mitarbeiter',
+                authorRole: 'STAFF',
+                content: 'Die Arbeiten haben begonnen.',
+                createdAt: '2026-12-15T13:00:00',
+            },
+        ]
+
+        vi.spyOn(apiClient, 'get').mockResolvedValue(comments as never)
+
+        renderFeedbackComments({ role: 'STAFF', userId: 'staff-123' })
+
+        expect(
+            await screen.findByText('Die Arbeiten haben begonnen.'),
+        ).toBeInTheDocument()
+
+        const comment = screen
+            .getByText('Die Arbeiten haben begonnen.')
+            .closest('article')
+        expect(comment).toHaveClass('ml-5')
+        expect(screen.getByText('Stadtverwaltung')).toBeInTheDocument()
     })
 
     it('shows an error when loading comments fails', async () => {

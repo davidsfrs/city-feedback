@@ -138,8 +138,7 @@ export default function FeedbackComments({
                             comment.authorRole === 'STAFF' ||
                             comment.authorRole === 'ADMIN'
 
-                        const isOwnComment =
-                            comment.authorId === user?.userId
+                        const isOwnComment = comment.authorId === user?.userId
 
                         const authorName =
                             `${comment.authorFirstName} ${comment.authorLastName}`.trim()
