@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import {
     CheckCircle2,
     Clock3,
@@ -16,7 +16,11 @@ import FeedbackStatCard from '../components/FeedbackStatCard'
 import FeedbackTable from '../components/FeedbackTable'
 import type { Category } from '../types/category'
 import type { Feedback } from '../types/feedback'
-import { createCategoryNameMap, sortFeedbackNewestFirst } from '../utils/feedbackUtils'
+import {
+    countFeedbacksByStatus,
+    createCategoryNameMap,
+    sortFeedbackNewestFirst,
+} from '../utils/feedbackUtils'
 
 type UserProfile = {
     id: string
@@ -71,21 +75,25 @@ export default function CitizenDashboard() {
         }
     }, [get])
 
-    const sortedFeedbacks = sortFeedbackNewestFirst(feedbacks)
-    const categoryNames = createCategoryNameMap(categories)
+    const sortedFeedbacks = useMemo(
+        () => sortFeedbackNewestFirst(feedbacks),
+        [feedbacks],
+    )
+    const categoryNames = useMemo(
+        () => createCategoryNameMap(categories),
+        [categories],
+    )
+    const statusCounts = useMemo(
+        () => countFeedbacksByStatus(feedbacks),
+        [feedbacks],
+    )
 
     const totalFeedbacks = feedbacks.length
-    const underReviewCount = feedbacks.filter(
-        (feedback) => feedback.status === 'UNDER_REVIEW',
-    ).length
-    const inProgressCount = feedbacks.filter(
-        (feedback) =>
-            feedback.status === 'IN_PROGRESS' ||
-            feedback.status === 'ACCEPTED',
-    ).length
-    const resolvedCount = feedbacks.filter(
-        (feedback) => feedback.status === 'RESOLVED',
-    ).length
+    const underReviewCount = statusCounts.get('UNDER_REVIEW') ?? 0
+    const inProgressCount =
+        (statusCounts.get('ACCEPTED') ?? 0) +
+        (statusCounts.get('IN_PROGRESS') ?? 0)
+    const resolvedCount = statusCounts.get('RESOLVED') ?? 0
 
     const visibleFeedbacks = sortedFeedbacks.slice(0, 4)
     const greeting = profile?.firstName

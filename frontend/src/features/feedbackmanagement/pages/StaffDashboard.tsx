@@ -15,7 +15,11 @@ import FeedbackStatCard from '../components/FeedbackStatCard'
 import FeedbackTable from '../components/FeedbackTable'
 import type { Category } from '../types/category'
 import type { Feedback } from '../types/feedback'
-import { createCategoryNameMap, sortFeedbackNewestFirst } from '../utils/feedbackUtils'
+import {
+    countFeedbacksByStatus,
+    createCategoryNameMap,
+    sortFeedbackNewestFirst,
+} from '../utils/feedbackUtils'
 
 export default function StaffDashboard() {
     const { get } = useAuthenticatedApi()
@@ -65,22 +69,18 @@ export default function StaffDashboard() {
         () => createCategoryNameMap(categories),
         [categories],
     )
+    const statusCounts = useMemo(
+        () => countFeedbacksByStatus(feedbacks),
+        [feedbacks],
+    )
 
     const totalCount = feedbacks.length
-    const newCount = feedbacks.filter(
-        (feedback) => feedback.status === 'SUBMITTED',
-    ).length
-    const reviewCount = feedbacks.filter(
-        (feedback) => feedback.status === 'UNDER_REVIEW',
-    ).length
-    const inProgressCount = feedbacks.filter(
-        (feedback) =>
-            feedback.status === 'ACCEPTED' ||
-            feedback.status === 'IN_PROGRESS',
-    ).length
-    const completedCount = feedbacks.filter(
-        (feedback) => feedback.status === 'RESOLVED',
-    ).length
+    const newCount = statusCounts.get('SUBMITTED') ?? 0
+    const reviewCount = statusCounts.get('UNDER_REVIEW') ?? 0
+    const inProgressCount =
+        (statusCounts.get('ACCEPTED') ?? 0) +
+        (statusCounts.get('IN_PROGRESS') ?? 0)
+    const completedCount = statusCounts.get('RESOLVED') ?? 0
 
     return (
         <div>

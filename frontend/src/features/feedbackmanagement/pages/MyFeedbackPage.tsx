@@ -1,14 +1,13 @@
-import { useEffect, useState } from 'react'
-import { Search } from 'lucide-react'
+import { useEffect, useMemo, useState } from 'react'
 
 import { useAuthenticatedApi } from '../../../shared/api/useAuthenticatedApi'
 import FeedbackEmptyState from '../components/FeedbackEmptyState'
+import FeedbackFilters from '../components/FeedbackFilters'
 import FeedbackSectionHeader from '../components/FeedbackSectionHeader'
 import FeedbackTable from '../components/FeedbackTable'
 import type { Category } from '../types/category'
 import type { Feedback } from '../types/feedback'
-import { feedbackStatusOptions } from '../utils/feedbackStatus'
-import { createCategoryNameMap, sortFeedbackNewestFirst } from '../utils/feedbackUtils'
+import { createCategoryNameMap, filterFeedbacks } from '../utils/feedbackUtils'
 
 export default function MyFeedbackPage() {
     const { get } = useAuthenticatedApi()
@@ -53,24 +52,22 @@ export default function MyFeedbackPage() {
         }
     }, [get])
 
-    const categoryNames = createCategoryNameMap(categories)
-    const sortedFeedbacks = sortFeedbackNewestFirst(feedbacks)
-    const normalizedSearch = search.trim().toLocaleLowerCase('de-DE')
+    const categoryNames = useMemo(
+        () => createCategoryNameMap(categories),
+        [categories],
+    )
 
-    const filteredFeedbacks = sortedFeedbacks.filter((feedback) => {
-        const categoryName = categoryNames.get(feedback.categoryId) ?? ''
-        const matchesSearch =
-            `${feedback.title} ${feedback.id} ${categoryName}`
-                .toLocaleLowerCase('de-DE')
-                .includes(normalizedSearch)
-        const matchesStatus =
-            selectedStatus === 'ALL' || feedback.status === selectedStatus
-        const matchesCategory =
-            selectedCategory === 'ALL' ||
-            feedback.categoryId === selectedCategory
-
-        return matchesSearch && matchesStatus && matchesCategory
-    })
+    const filteredFeedbacks = useMemo(
+        () =>
+            filterFeedbacks(feedbacks, {
+                search,
+                selectedStatus,
+                selectedCategory,
+                getSearchText: (feedback) =>
+                    `${feedback.title} ${feedback.id} ${categoryNames.get(feedback.categoryId) ?? ''}`,
+            }),
+        [feedbacks, categoryNames, search, selectedStatus, selectedCategory],
+    )
 
     const resultLabel =
         filteredFeedbacks.length === 1 ? 'Ergebnis' : 'Ergebnisse'
@@ -82,64 +79,16 @@ export default function MyFeedbackPage() {
                 subtitle="Alle Ihre Meldungen auf einen Blick"
             />
 
-            <div className="mb-5 flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 md:flex-row">
-                <div className="relative flex-1">
-                    <Search
-                        size={17}
-                        className="absolute left-3 top-3 text-slate-400"
-                    />
-
-                    <input
-                        type="search"
-                        aria-label="Anliegen suchen"
-                        value={search}
-                        onChange={(event) => setSearch(event.target.value)}
-                        className="input pl-10"
-                        placeholder="Nach Titel oder ID suchen …"
-                    />
-                </div>
-
-                <div className="grid gap-3 sm:grid-cols-2 md:flex">
-                    <select
-                        aria-label="Status filtern"
-                        value={selectedStatus}
-                        onChange={(event) =>
-                            setSelectedStatus(event.target.value)
-                        }
-                        className="input min-w-40"
-                    >
-                        <option value="ALL">Alle Status</option>
-
-                        {feedbackStatusOptions.map((option) => (
-                            <option key={option.value} value={option.value}>
-                                {option.label}
-                            </option>
-                        ))}
-                    </select>
-
-                    <select
-                        aria-label="Kategorie filtern"
-                        value={selectedCategory}
-                        onChange={(event) =>
-                            setSelectedCategory(event.target.value)
-                        }
-                        className="input min-w-44"
-                    >
-                        <option value="ALL">Alle Kategorien</option>
-
-                        {categories
-                            .filter((category) => category.active)
-                            .map((category) => (
-                                <option
-                                    key={category.categoryId}
-                                    value={category.categoryId}
-                                >
-                                    {category.name}
-                                </option>
-                            ))}
-                    </select>
-                </div>
-            </div>
+            <FeedbackFilters
+                search={search}
+                selectedStatus={selectedStatus}
+                selectedCategory={selectedCategory}
+                categories={categories}
+                searchPlaceholder="Nach Titel oder ID suchen …"
+                onSearchChange={setSearch}
+                onStatusChange={setSelectedStatus}
+                onCategoryChange={setSelectedCategory}
+            />
 
             {isLoading && (
                 <p role="status" className="mb-4 text-sm text-slate-500">
@@ -169,9 +118,7 @@ export default function MyFeedbackPage() {
                             identifierDisplay="full"
                         />
                     ) : (
-                        <FeedbackEmptyState
-                            text="Keine passenden Anliegen gefunden."
-                        />
+                        <FeedbackEmptyState text="Keine passenden Anliegen gefunden." />
                     )}
                 </>
             )}
