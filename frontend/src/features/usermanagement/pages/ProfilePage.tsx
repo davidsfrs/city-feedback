@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type SubmitEvent } from 'react'
 import { useAuth } from '../../../shared/auth/useAuth'
-import { getOwnProfile } from '../api/profileApi'
+import {getOwnProfile, updateOwnProfile} from '../api/profileApi'
 import type { UserProfile } from '../types/profileTypes'
 
 const roleLabels: Record<string, string> = {
@@ -13,6 +13,7 @@ export default function ProfilePage() {
     const { token } = useAuth()
     const [profile, setProfile] = useState<UserProfile | null>(null)
     const [loadError, setLoadError] = useState(false)
+    const [saveSuccess, setSaveSuccess] = useState(false)
 
     useEffect(() => {
         if (!token) {
@@ -58,14 +59,49 @@ export default function ProfilePage() {
         return null
     }
 
+    function handleNameChange(field: 'firstName' | 'lastName', value: string) {
+        setProfile((currentProfile) =>
+            currentProfile
+                ? { ...currentProfile, [field]: value }
+                : null,
+        )
+    }
+
+    async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
+        event.preventDefault()
+
+        if (!profile || !token) {
+            return
+        }
+
+        setSaveSuccess(false)
+        try {
+            const updatedProfile = await updateOwnProfile(
+                {
+                    firstName: profile.firstName,
+                    lastName: profile.lastName,
+                },
+                token,
+            )
+            if (updatedProfile) {
+                setProfile(updatedProfile)
+                setSaveSuccess(true)
+            }
+        } catch {
+            console.error('Failed to update profile')
+        }
+    }
+
     return (
-        <div>
+        <form onSubmit={handleSubmit}>
             <label htmlFor="firstName">Vorname</label>
             <input
                 id="firstName"
                 type="text"
                 value={profile.firstName}
-                readOnly
+                onChange={(event) =>
+                    handleNameChange('firstName', event.target.value)
+                }
             />
 
             <label htmlFor="lastName">Nachname</label>
@@ -73,7 +109,9 @@ export default function ProfilePage() {
                 id="lastName"
                 type="text"
                 value={profile.lastName}
-                readOnly
+                onChange={(event) =>
+                    handleNameChange('lastName', event.target.value)
+                }
             />
 
             <label htmlFor="email">E-Mail-Adresse</label>
@@ -91,6 +129,12 @@ export default function ProfilePage() {
                 value={roleLabels[profile.role] ?? profile.role}
                 readOnly
             />
-        </div>
+            <button type="submit">Speichern</button>
+            {saveSuccess && (
+                <p role="status">
+                    Das Profil wurde erfolgreich aktualisiert.
+                </p>
+            )}
+        </form>
     )
 }

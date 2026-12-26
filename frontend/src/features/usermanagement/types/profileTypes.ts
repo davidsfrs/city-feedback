@@ -6,3 +6,8 @@ export type UserProfile = {
     role: string
     accountStatus: string
 }
+
+export type UpdateOwnProfileRequest = {
+    firstName: string
+    lastName: string
+}

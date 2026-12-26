@@ -1,8 +1,9 @@
-import { render, screen } from '@testing-library/react'
+import {render, screen, waitFor} from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import ProfilePage from '../../../src/features/usermanagement/pages/ProfilePage'
 import { apiClient } from '../../../src/shared/api/apiClient'
 import { AuthProvider } from '../../../src/shared/auth/AuthProvider'
+import userEvent from '@testing-library/user-event'
 
 describe('ProfilePage', () => {
     beforeEach(() => {
@@ -97,6 +98,115 @@ describe('ProfilePage', () => {
 
         expect(await screen.findByRole('alert')).toHaveTextContent(
             'Das Profil konnte nicht geladen werden.',
+        )
+    })
+
+    it.each([
+        ['Vorname', 'Maria'],
+        ['Nachname', 'Müller'],
+    ])('allows the user to edit the %s field', async (label, newValue) => {
+        const user = userEvent.setup()
+
+        renderProfilePage()
+
+        const input = await screen.findByLabelText(label)
+
+        await user.clear(input)
+        await user.type(input, newValue)
+
+        expect(input).toHaveValue(newValue)
+    })
+
+    it('submits only the updated first and last names', async () => {
+        const user = userEvent.setup()
+
+        const patchSpy = vi.spyOn(apiClient, 'patch').mockResolvedValue({
+            id: 'user-1',
+            firstName: 'Maria',
+            lastName: 'Müller',
+            email: 'anna@example.com',
+            role: 'CITIZEN',
+            accountStatus: 'ACTIVE',
+        })
+
+        renderProfilePage()
+
+        const firstNameInput = await screen.findByLabelText('Vorname')
+        const lastNameInput = screen.getByLabelText('Nachname')
+
+        await user.clear(firstNameInput)
+        await user.type(firstNameInput, 'Maria')
+
+        await user.clear(lastNameInput)
+        await user.type(lastNameInput, 'Müller')
+
+        await user.click(screen.getByRole('button', { name: 'Speichern' }))
+
+        expect(patchSpy).toHaveBeenCalledTimes(1)
+        expect(patchSpy).toHaveBeenCalledWith(
+            '/api/users/me',
+            {
+                firstName: 'Maria',
+                lastName: 'Müller',
+            },
+            'test-token',
+        )
+    })
+
+    it('displays the updated profile returned by the backend', async () => {
+        const user = userEvent.setup()
+
+        vi.spyOn(apiClient, 'patch').mockResolvedValue({
+            id: 'user-1',
+            firstName: 'Maria',
+            lastName: 'Müller',
+            email: 'anna@example.com',
+            role: 'CITIZEN',
+            accountStatus: 'ACTIVE',
+        })
+
+        renderProfilePage()
+
+        const firstNameInput = await screen.findByLabelText('Vorname')
+        const lastNameInput = screen.getByLabelText('Nachname')
+
+        await user.clear(firstNameInput)
+        await user.type(firstNameInput, 'maria')
+
+        await user.clear(lastNameInput)
+        await user.type(lastNameInput, 'müller')
+
+        await user.click(screen.getByRole('button', { name: 'Speichern' }))
+
+        await waitFor(() => {
+            expect(firstNameInput).toHaveValue('Maria')
+            expect(lastNameInput).toHaveValue('Müller')
+        })
+    })
+
+    it('displays a success message after saving the profile', async () => {
+        const user = userEvent.setup()
+
+        vi.spyOn(apiClient, 'patch').mockResolvedValue({
+            id: 'user-1',
+            firstName: 'Maria',
+            lastName: 'Schmidt',
+            email: 'anna@example.com',
+            role: 'CITIZEN',
+            accountStatus: 'ACTIVE',
+        })
+
+        renderProfilePage()
+
+        const firstNameInput = await screen.findByLabelText('Vorname')
+
+        await user.clear(firstNameInput)
+        await user.type(firstNameInput, 'Maria')
+
+        await user.click(screen.getByRole('button', { name: 'Speichern' }))
+
+        expect(await screen.findByRole('status')).toHaveTextContent(
+            'Das Profil wurde erfolgreich aktualisiert.',
         )
     })
 })
