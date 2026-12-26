@@ -14,7 +14,7 @@ const accountStatusLabels: Record<string, string> = {
 }
 
 export default function AdminDashboard() {
-    const { getAllUsers, changeUserRole } = useAdminUsersApi()
+    const { getAllUsers, changeUserRole, activateUser, deactivateUser, } = useAdminUsersApi()
 
     const [users, setUsers] = useState<UserProfile[]>([])
     const [isLoading, setIsLoading] = useState(true)
@@ -59,15 +59,22 @@ export default function AdminDashboard() {
         }
     }, [getAllUsers])
 
-    async function handleRoleChange(userId: string, role: UserRole) {
+    async function updateUser(
+        action: () => Promise<unknown>,
+        messages: {
+            success: string
+            error: string
+            refreshError: string
+        },
+    ) {
         setIsUpdating(true)
         setSuccessMessage(null)
         setErrorMessage(null)
 
         try {
-            await changeUserRole(userId, role)
+            await action()
         } catch {
-            setErrorMessage('Die Benutzerrolle konnte nicht geändert werden.')
+            setErrorMessage(messages.error)
             setIsUpdating(false)
             return
         }
@@ -76,20 +83,54 @@ export default function AdminDashboard() {
             const updatedUsers = await getAllUsers()
 
             if (!updatedUsers) {
-                setErrorMessage(
-                    'Die Benutzerrolle wurde geändert, aber die Benutzerliste konnte nicht aktualisiert werden.',
-                )
+                setErrorMessage(messages.refreshError)
                 return
             }
 
             setUsers(updatedUsers)
-            setSuccessMessage('Die Benutzerrolle wurde erfolgreich geändert.')
+            setSuccessMessage(messages.success)
         } catch {
-            setErrorMessage(
-                'Die Benutzerrolle wurde geändert, aber die Benutzerliste konnte nicht aktualisiert werden.',
-            )
+            setErrorMessage(messages.refreshError)
         } finally {
             setIsUpdating(false)
+        }
+    }
+
+    async function handleRoleChange(userId: string, role: UserRole) {
+        return updateUser(
+            () => changeUserRole(userId, role),
+            {
+                success: 'Die Benutzerrolle wurde erfolgreich geändert.',
+                error: 'Die Benutzerrolle konnte nicht geändert werden.',
+                refreshError:
+                    'Die Benutzerrolle wurde geändert, aber die Benutzerliste konnte nicht aktualisiert werden.',
+            },
+        )
+    }
+
+    function handleAccountStatusChange(user: UserProfile) {
+        if (user.accountStatus === 'ACTIVE') {
+            return updateUser(
+                () => deactivateUser(user.id),
+                {
+                    success: 'Das Benutzerkonto wurde erfolgreich deaktiviert.',
+                    error: 'Das Benutzerkonto konnte nicht deaktiviert werden.',
+                    refreshError:
+                        'Das Benutzerkonto wurde deaktiviert, aber die Benutzerliste konnte nicht aktualisiert werden.',
+                },
+            )
+        }
+
+        if (user.accountStatus === 'INACTIVE') {
+            return updateUser(
+                () => activateUser(user.id),
+                {
+                    success: 'Das Benutzerkonto wurde erfolgreich aktiviert.',
+                    error: 'Das Benutzerkonto konnte nicht aktiviert werden.',
+                    refreshError:
+                        'Das Benutzerkonto wurde aktiviert, aber die Benutzerliste konnte nicht aktualisiert werden.',
+                },
+            )
         }
     }
 
@@ -132,6 +173,7 @@ export default function AdminDashboard() {
                         <th scope="col">E-Mail-Adresse</th>
                         <th scope="col">Benutzerrolle</th>
                         <th scope="col">Kontostatus</th>
+                        <th scope="col">Aktionen</th>
                     </tr>
                     </thead>
 
@@ -167,6 +209,20 @@ export default function AdminDashboard() {
                             <td>
                                 {accountStatusLabels[user.accountStatus]
                                     ?? user.accountStatus}
+                            </td>
+                            <td>
+                                {(user.accountStatus === 'ACTIVE' ||
+                                    user.accountStatus === 'INACTIVE') && (
+                                    <button
+                                        type="button"
+                                        disabled={isUpdating}
+                                        onClick={() => handleAccountStatusChange(user)}
+                                    >
+                                        {user.accountStatus === 'ACTIVE'
+                                            ? 'Deaktivieren'
+                                            : 'Aktivieren'}
+                                    </button>
+                                )}
                             </td>
                         </tr>
                     ))}

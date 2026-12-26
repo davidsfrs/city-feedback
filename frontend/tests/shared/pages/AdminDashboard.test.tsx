@@ -112,6 +112,10 @@ describe('AdminDashboard', () => {
         expect(
             within(table).getByRole('columnheader', { name: 'Kontostatus' }),
         ).toBeInTheDocument()
+
+        expect(
+            within(table).getByRole('columnheader', { name: 'Aktionen' }),
+        ).toBeInTheDocument()
     })
 
     it('displays all registered users', async () => {
@@ -358,6 +362,250 @@ describe('AdminDashboard', () => {
 
         expect(await screen.findByRole('alert')).toHaveTextContent(
             'Die Benutzerrolle wurde geändert, aber die Benutzerliste konnte nicht aktualisiert werden.',
+        )
+    })
+
+    it('displays a deactivate button for active users', async () => {
+        renderAdminDashboard()
+
+        const row = await screen.findByRole('row', {
+            name: /Anna Schmidt/,
+        })
+
+        expect(
+            within(row).getByRole('button', { name: 'Deaktivieren' }),
+        ).toBeInTheDocument()
+
+        expect(
+            within(row).queryByRole('button', { name: 'Aktivieren' }),
+        ).not.toBeInTheDocument()
+    })
+
+    it('displays an activate button for inactive users', async () => {
+        renderAdminDashboard()
+
+        const row = await screen.findByRole('row', {
+            name: /Thomas Müller/,
+        })
+
+        expect(
+            within(row).getByRole('button', { name: 'Aktivieren' }),
+        ).toBeInTheDocument()
+
+        expect(
+            within(row).queryByRole('button', { name: 'Deaktivieren' }),
+        ).not.toBeInTheDocument()
+    })
+
+    it('submits a deactivation request for the correct user', async () => {
+        const user = userEvent.setup()
+        const patchSpy = vi.spyOn(apiClient, 'patch').mockResolvedValue(undefined)
+
+        renderAdminDashboard()
+
+        const row = await screen.findByRole('row', {
+            name: /Anna Schmidt/,
+        })
+
+        await user.click(
+            within(row).getByRole('button', { name: 'Deaktivieren' }),
+        )
+
+        expect(patchSpy).toHaveBeenCalledTimes(1)
+
+        expect(patchSpy).toHaveBeenCalledWith(
+            '/api/admin/users/user-1/deactivate',
+            undefined,
+            'test-token',
+        )
+    })
+
+    it('submits an activation request for the correct user', async () => {
+        const user = userEvent.setup()
+        const patchSpy = vi.spyOn(apiClient, 'patch').mockResolvedValue(undefined)
+
+        renderAdminDashboard()
+
+        const row = await screen.findByRole('row', {
+            name: /Thomas Müller/,
+        })
+
+        await user.click(
+            within(row).getByRole('button', { name: 'Aktivieren' }),
+        )
+
+        expect(patchSpy).toHaveBeenCalledTimes(1)
+
+        expect(patchSpy).toHaveBeenCalledWith(
+            '/api/admin/users/user-2/activate',
+            undefined,
+            'test-token',
+        )
+    })
+
+    it('updates the account status after successful deactivation', async () => {
+        const user = userEvent.setup()
+
+        vi.spyOn(apiClient, 'patch').mockResolvedValue(undefined)
+
+        vi.mocked(apiClient.get)
+            .mockResolvedValueOnce(mockUsers)
+            .mockResolvedValueOnce(
+                mockUsers.map((currentUser) =>
+                    currentUser.id === 'user-1'
+                        ? { ...currentUser, accountStatus: 'INACTIVE' }
+                        : currentUser,
+                ),
+            )
+
+        renderAdminDashboard()
+
+        const row = await screen.findByRole('row', {
+            name: /Anna Schmidt/,
+        })
+
+        await user.click(
+            within(row).getByRole('button', { name: 'Deaktivieren' }),
+        )
+
+        expect(await screen.findByRole('status')).toHaveTextContent(
+            'Das Benutzerkonto wurde erfolgreich deaktiviert.',
+        )
+
+        expect(apiClient.get).toHaveBeenCalledTimes(2)
+        expect(within(row).getByText('Inaktiv')).toBeInTheDocument()
+
+        expect(
+            within(row).getByRole('button', { name: 'Aktivieren' }),
+        ).toBeInTheDocument()
+    })
+
+    it('updates the account status after successful activation', async () => {
+        const user = userEvent.setup()
+
+        vi.spyOn(apiClient, 'patch').mockResolvedValue(undefined)
+
+        vi.mocked(apiClient.get)
+            .mockResolvedValueOnce(mockUsers)
+            .mockResolvedValueOnce(
+                mockUsers.map((currentUser) =>
+                    currentUser.id === 'user-2'
+                        ? { ...currentUser, accountStatus: 'ACTIVE' }
+                        : currentUser,
+                ),
+            )
+
+        renderAdminDashboard()
+
+        const row = await screen.findByRole('row', {
+            name: /Thomas Müller/,
+        })
+
+        await user.click(
+            within(row).getByRole('button', { name: 'Aktivieren' }),
+        )
+
+        expect(await screen.findByRole('status')).toHaveTextContent(
+            'Das Benutzerkonto wurde erfolgreich aktiviert.',
+        )
+
+        expect(apiClient.get).toHaveBeenCalledTimes(2)
+        expect(within(row).getByText('Aktiv')).toBeInTheDocument()
+
+        expect(
+            within(row).getByRole('button', { name: 'Deaktivieren' }),
+        ).toBeInTheDocument()
+    })
+
+    it.each([
+        [
+            'Anna Schmidt',
+            'Deaktivieren',
+            'Aktiv',
+            'Das Benutzerkonto konnte nicht deaktiviert werden.',
+        ],
+        [
+            'Thomas Müller',
+            'Aktivieren',
+            'Inaktiv',
+            'Das Benutzerkonto konnte nicht aktiviert werden.',
+        ],
+    ])(
+        'preserves the account status when the action fails for %s',
+        async (name, action, originalStatus, errorMessage) => {
+            const user = userEvent.setup()
+
+            vi.spyOn(apiClient, 'patch').mockRejectedValueOnce(
+                new Error('Account status change rejected'),
+            )
+
+            renderAdminDashboard()
+
+            const row = await screen.findByRole('row', {
+                name: new RegExp(name),
+            })
+
+            await user.click(
+                within(row).getByRole('button', { name: action }),
+            )
+
+            expect(await screen.findByRole('alert')).toHaveTextContent(
+                errorMessage,
+            )
+
+            expect(within(row).getByText(originalStatus)).toBeInTheDocument()
+            expect(screen.queryByRole('status')).not.toBeInTheDocument()
+            expect(apiClient.get).toHaveBeenCalledTimes(1)
+        },
+    )
+
+    it('disables administrative actions while an account update is pending', async () => {
+        const user = userEvent.setup()
+
+        vi.spyOn(apiClient, 'patch').mockReturnValueOnce(
+            new Promise(() => {}),
+        )
+
+        renderAdminDashboard()
+
+        const row = await screen.findByRole('row', {
+            name: /Anna Schmidt/,
+        })
+
+        await user.click(
+            within(row).getByRole('button', { name: 'Deaktivieren' }),
+        )
+
+        for (const button of screen.getAllByRole('button')) {
+            expect(button).toBeDisabled()
+        }
+
+        for (const select of screen.getAllByRole('combobox')) {
+            expect(select).toBeDisabled()
+        }
+    })
+
+    it('displays an error when refreshing users after deactivation fails', async () => {
+        const user = userEvent.setup()
+
+        vi.spyOn(apiClient, 'patch').mockResolvedValue(undefined)
+
+        vi.mocked(apiClient.get)
+            .mockResolvedValueOnce(mockUsers)
+            .mockRejectedValueOnce(new Error('Network request failed'))
+
+        renderAdminDashboard()
+
+        const row = await screen.findByRole('row', {
+            name: /Anna Schmidt/,
+        })
+
+        await user.click(
+            within(row).getByRole('button', { name: 'Deaktivieren' }),
+        )
+
+        expect(await screen.findByRole('alert')).toHaveTextContent(
+            'Das Benutzerkonto wurde deaktiviert, aber die Benutzerliste konnte nicht aktualisiert werden.',
         )
     })
 })

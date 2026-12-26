@@ -18,5 +18,17 @@ export function useAdminUsersApi() {
         [patch],
     )
 
-    return { getAllUsers, changeUserRole }
+    const activateUser = useCallback(
+        (userId: string) =>
+            patch<void>(`/api/admin/users/${userId}/activate`),
+        [patch],
+    )
+
+    const deactivateUser = useCallback(
+        (userId: string) =>
+            patch<void>(`/api/admin/users/${userId}/deactivate`),
+        [patch],
+    )
+
+    return { getAllUsers, changeUserRole, activateUser, deactivateUser }
 }
