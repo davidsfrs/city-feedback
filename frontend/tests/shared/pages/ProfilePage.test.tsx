@@ -209,4 +209,139 @@ describe('ProfilePage', () => {
             'Das Profil wurde erfolgreich aktualisiert.',
         )
     })
+
+    it('rejects an empty first name', async () => {
+        const user = userEvent.setup()
+        const patchSpy = vi.spyOn(apiClient, 'patch').mockResolvedValue(null)
+
+        renderProfilePage()
+
+        const firstNameInput = await screen.findByLabelText('Vorname')
+
+        await user.clear(firstNameInput)
+        await user.click(screen.getByRole('button', { name: 'Speichern' }))
+
+        expect(await screen.findByRole('alert')).toHaveTextContent(
+            'Der Vorname darf nicht leer sein.',
+        )
+
+        expect(patchSpy).not.toHaveBeenCalled()
+    })
+    it.each([
+        ['Vorname', '', 'Der Vorname darf nicht leer sein.'],
+        ['Vorname', '   ', 'Der Vorname darf nicht leer sein.'],
+        ['Nachname', '', 'Der Nachname darf nicht leer sein.'],
+        ['Nachname', '   ', 'Der Nachname darf nicht leer sein.'],
+    ])('rejects invalid input for %s with value "%s"', async (label, value, message) => {
+        const user = userEvent.setup()
+        const patchSpy = vi.spyOn(apiClient, 'patch').mockResolvedValue(null)
+
+        renderProfilePage()
+
+        const input = await screen.findByLabelText(label)
+
+        await user.clear(input)
+
+        if (value) {
+            await user.type(input, value)
+        }
+
+        await user.click(screen.getByRole('button', { name: 'Speichern' }))
+
+        expect(await screen.findByRole('alert')).toHaveTextContent(message)
+        expect(patchSpy).not.toHaveBeenCalled()
+    })
+
+    it('displays an error message when updating the profile fails', async () => {
+        const user = userEvent.setup()
+
+        vi.spyOn(apiClient, 'patch').mockRejectedValueOnce(
+            new Error('Network request failed'),
+        )
+
+        renderProfilePage()
+
+        const firstNameInput = await screen.findByLabelText('Vorname')
+
+        await user.clear(firstNameInput)
+        await user.type(firstNameInput, 'Maria')
+
+        await user.click(screen.getByRole('button', { name: 'Speichern' }))
+
+        expect(await screen.findByRole('alert')).toHaveTextContent(
+            'Das Profil konnte nicht aktualisiert werden.',
+        )
+
+        expect(screen.queryByRole('status')).not.toBeInTheDocument()
+    })
+
+    it('preserves unsaved changes after a failed update', async () => {
+        const user = userEvent.setup()
+
+        vi.spyOn(apiClient, 'patch').mockRejectedValueOnce(
+            new Error('Network request failed'),
+        )
+
+        renderProfilePage()
+
+        const firstNameInput = await screen.findByLabelText('Vorname')
+        const lastNameInput = screen.getByLabelText('Nachname')
+
+        await user.clear(firstNameInput)
+        await user.type(firstNameInput, 'Maria')
+
+        await user.clear(lastNameInput)
+        await user.type(lastNameInput, 'Müller')
+
+        await user.click(screen.getByRole('button', { name: 'Speichern' }))
+
+        await screen.findByRole('alert')
+
+        expect(firstNameInput).toHaveValue('Maria')
+        expect(lastNameInput).toHaveValue('Müller')
+    })
+
+    it('displays an error message when the update response is empty', async () => {
+        const user = userEvent.setup()
+
+        vi.spyOn(apiClient, 'patch').mockResolvedValueOnce(null)
+
+        renderProfilePage()
+
+        await user.click(
+            await screen.findByRole('button', { name: 'Speichern' }),
+        )
+
+        expect(await screen.findByRole('alert')).toHaveTextContent(
+            'Das Profil konnte nicht aktualisiert werden.',
+        )
+    })
+
+    it('clears the success message when a name is edited again', async () => {
+        const user = userEvent.setup()
+
+        vi.spyOn(apiClient, 'patch').mockResolvedValueOnce({
+            id: 'user-1',
+            firstName: 'Maria',
+            lastName: 'Schmidt',
+            email: 'anna@example.com',
+            role: 'CITIZEN',
+            accountStatus: 'ACTIVE',
+        })
+
+        renderProfilePage()
+
+        const firstNameInput = await screen.findByLabelText('Vorname')
+
+        await user.clear(firstNameInput)
+        await user.type(firstNameInput, 'Maria')
+
+        await user.click(screen.getByRole('button', { name: 'Speichern' }))
+
+        await screen.findByRole('status')
+
+        await user.clear(firstNameInput)
+
+        expect(screen.queryByRole('status')).not.toBeInTheDocument()
+    })
 })

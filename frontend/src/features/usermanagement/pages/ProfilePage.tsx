@@ -14,6 +14,7 @@ export default function ProfilePage() {
     const [profile, setProfile] = useState<UserProfile | null>(null)
     const [loadError, setLoadError] = useState(false)
     const [saveSuccess, setSaveSuccess] = useState(false)
+    const [saveError, setSaveError] = useState<string | null>(null)
 
     useEffect(() => {
         if (!token) {
@@ -60,6 +61,9 @@ export default function ProfilePage() {
     }
 
     function handleNameChange(field: 'firstName' | 'lastName', value: string) {
+        setSaveSuccess(false)
+        setSaveError(null)
+
         setProfile((currentProfile) =>
             currentProfile
                 ? { ...currentProfile, [field]: value }
@@ -75,6 +79,18 @@ export default function ProfilePage() {
         }
 
         setSaveSuccess(false)
+        setSaveError(null)
+
+        if (!profile.firstName.trim()) {
+            setSaveError('Der Vorname darf nicht leer sein.')
+            return
+        }
+
+        if (!profile.lastName.trim()) {
+            setSaveError('Der Nachname darf nicht leer sein.')
+            return
+        }
+
         try {
             const updatedProfile = await updateOwnProfile(
                 {
@@ -83,12 +99,15 @@ export default function ProfilePage() {
                 },
                 token,
             )
-            if (updatedProfile) {
-                setProfile(updatedProfile)
-                setSaveSuccess(true)
+            if (!updatedProfile) {
+                setSaveError('Das Profil konnte nicht aktualisiert werden.')
+                return
             }
+
+            setProfile(updatedProfile)
+            setSaveSuccess(true)
         } catch {
-            console.error('Failed to update profile')
+            setSaveError('Das Profil konnte nicht aktualisiert werden.')
         }
     }
 
@@ -133,6 +152,11 @@ export default function ProfilePage() {
             {saveSuccess && (
                 <p role="status">
                     Das Profil wurde erfolgreich aktualisiert.
+                </p>
+            )}
+            {saveError && (
+                <p role="alert">
+                    {saveError}
                 </p>
             )}
         </form>
