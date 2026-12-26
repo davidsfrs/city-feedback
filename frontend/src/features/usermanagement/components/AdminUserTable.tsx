@@ -28,6 +28,12 @@ export default function AdminUserTable({
                                            onRoleChange,
                                            onAccountStatusChange,
                                        }: AdminUserTableProps) {
+    const activeAdminCount = users.filter(
+        (user) =>
+            user.role === 'ADMIN' &&
+            user.accountStatus === 'ACTIVE',
+    ).length
+
     if (users.length === 0) {
         return (
             <div className="rounded-xl border border-slate-200 bg-white px-6 py-12 text-center">
@@ -95,6 +101,10 @@ export default function AdminUserTable({
                         const isActive = user.accountStatus === 'ACTIVE'
                         const isInactive = user.accountStatus === 'INACTIVE'
                         const isOwnAccount = user.id === currentUserId
+                        const isLastActiveAdmin =
+                            isActive &&
+                            user.role === 'ADMIN' &&
+                            activeAdminCount === 1
 
                         const initials = [
                             user.firstName.trim().charAt(0),
@@ -129,7 +139,11 @@ export default function AdminUserTable({
                                     <select
                                         aria-label={`Benutzerrolle von ${user.firstName} ${user.lastName}`}
                                         value={user.role}
-                                        disabled={isUpdating}
+                                        disabled={isUpdating|| isLastActiveAdmin}
+                                        aria-describedby={
+                                            isLastActiveAdmin
+                                                ? `last-active-admin-${user.id}`
+                                                : undefined}
                                         onChange={(event) =>
                                             onRoleChange(
                                                 user.id,
@@ -149,6 +163,14 @@ export default function AdminUserTable({
                                             ),
                                         )}
                                     </select>
+                                    {isLastActiveAdmin && (
+                                        <p
+                                            id={`last-active-admin-${user.id}`}
+                                            className="mt-1 max-w-48 text-xs text-slate-500"
+                                        >
+                                            Mindestens ein aktiver Administrator muss erhalten bleiben.
+                                        </p>
+                                    )}
                                 </td>
 
                                 <td className="px-5 py-4">
@@ -177,11 +199,14 @@ export default function AdminUserTable({
                                     {(isActive || isInactive) && (
                                         <button
                                             type="button"
-                                            disabled={isUpdating || (isActive && isOwnAccount)}
+                                            disabled={isUpdating || (isActive && isOwnAccount) ||
+                                                isLastActiveAdmin}
                                             aria-describedby={
                                                 isActive && isOwnAccount
                                                     ? `self-deactivation-${user.id}`
-                                                    : undefined
+                                                    : isLastActiveAdmin
+                                                        ? `last-active-admin-${user.id}`
+                                                        : undefined
                                             }
                                             onClick={() =>
                                                 onAccountStatusChange(user)

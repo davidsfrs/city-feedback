@@ -10,6 +10,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import com.cityfeedback.backend.usermanagement.domain.exceptions.SelfDeactivationException;
+import com.cityfeedback.backend.usermanagement.domain.exceptions.LastActiveAdminException;
 
 @RestControllerAdvice
 public class UserManagementExceptionHandler {
@@ -46,4 +47,11 @@ public class UserManagementExceptionHandler {
                 .body(new ErrorResponse(exception.getMessage()));
     }
 
+    @ExceptionHandler(LastActiveAdminException.class)
+    public ResponseEntity<ErrorResponse> handleLastActiveAdmin(
+            LastActiveAdminException exception) {
+        return ResponseEntity
+                .status(HttpStatus.CONFLICT)
+                .body(new ErrorResponse(exception.getMessage()));
+    }
 }

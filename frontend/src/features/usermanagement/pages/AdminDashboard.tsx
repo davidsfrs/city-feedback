@@ -8,6 +8,7 @@ import {
 import AdminStatistics from "../components/AdminStatistics.tsx";
 import AdminUserTable from "../components/AdminUserTable.tsx";
 import { useAuth } from '../../../shared/auth/useAuth'
+import { ApiError } from '../../../shared/api/apiError'
 
 
 export default function AdminDashboard() {
@@ -71,8 +72,19 @@ export default function AdminDashboard() {
 
         try {
             await action()
-        } catch {
-            setErrorMessage(messages.error)
+        } catch (error) {
+            if (
+                error instanceof ApiError &&
+                error.status === 409 &&
+                error.message === 'At least one active administrator must remain'
+            ) {
+                setErrorMessage(
+                    'Mindestens ein aktiver Administrator muss erhalten bleiben.',
+                )
+            } else {
+                setErrorMessage(messages.error)
+            }
+
             setIsUpdating(false)
             return
         }

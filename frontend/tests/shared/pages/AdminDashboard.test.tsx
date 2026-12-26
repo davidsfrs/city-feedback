@@ -5,6 +5,7 @@ import { apiClient } from '../../../src/shared/api/apiClient'
 import { AuthProvider } from '../../../src/shared/auth/AuthProvider'
 import type { UserProfile } from '../../../src/features/usermanagement/types/profileTypes'
 import userEvent from '@testing-library/user-event'
+import { ApiError } from '../../../src/shared/api/apiError'
 
 const mockUsers: UserProfile[] = [
     {
@@ -771,5 +772,160 @@ describe('AdminDashboard', () => {
         ).toHaveAccessibleDescription(
             'Das eigene Benutzerkonto kann nicht deaktiviert werden.',
         )
+    })
+
+    it('disables role selection for the last active administrator', async () => {
+        renderAdminDashboard()
+
+        const roleSelect = await screen.findByRole('combobox', {
+            name: 'Benutzerrolle von Maria Schneider',
+        })
+
+        expect(roleSelect).toBeDisabled()
+    })
+
+    it('explains why the last active administrator cannot be demoted', async () => {
+        renderAdminDashboard()
+
+        const roleSelect = await screen.findByRole('combobox', {
+            name: 'Benutzerrolle von Maria Schneider',
+        })
+
+        expect(roleSelect).toHaveAccessibleDescription(
+            'Mindestens ein aktiver Administrator muss erhalten bleiben.',
+        )
+    })
+
+    it('allows role changes when another active administrator exists', async () => {
+        vi.mocked(apiClient.get).mockResolvedValueOnce(
+            mockUsers.map((currentUser) =>
+                currentUser.id === 'user-1'
+                    ? { ...currentUser, role: 'ADMIN' }
+                    : currentUser,
+            ),
+        )
+
+        renderAdminDashboard()
+
+        const roleSelect = await screen.findByRole('combobox', {
+            name: 'Benutzerrolle von Maria Schneider',
+        })
+
+        expect(roleSelect).toBeEnabled()
+    })
+
+    it('does not count inactive administrators as active administrators', async () => {
+        vi.mocked(apiClient.get).mockResolvedValueOnce(
+            mockUsers.map((currentUser) =>
+                currentUser.id === 'user-2'
+                    ? { ...currentUser, role: 'ADMIN' }
+                    : currentUser,
+            ),
+        )
+
+        renderAdminDashboard()
+
+        const roleSelect = await screen.findByRole('combobox', {
+            name: 'Benutzerrolle von Maria Schneider',
+        })
+
+        expect(roleSelect).toBeDisabled()
+    })
+
+    it('allows role changes for inactive administrators', async () => {
+        vi.mocked(apiClient.get).mockResolvedValueOnce(
+            mockUsers.map((currentUser) =>
+                currentUser.id === 'user-2'
+                    ? { ...currentUser, role: 'ADMIN' }
+                    : currentUser,
+            ),
+        )
+
+        renderAdminDashboard()
+
+        const roleSelect = await screen.findByRole('combobox', {
+            name: 'Benutzerrolle von Thomas Müller',
+        })
+
+        expect(roleSelect).toBeEnabled()
+    })
+
+    it('displays a specific error when the backend rejects the last admin demotion', async () => {
+        const user = userEvent.setup()
+
+        vi.mocked(apiClient.get).mockResolvedValueOnce(
+            mockUsers.map((currentUser) =>
+                currentUser.id === 'user-1'
+                    ? { ...currentUser, role: 'ADMIN' }
+                    : currentUser,
+            ),
+        )
+
+        vi.spyOn(apiClient, 'patch').mockRejectedValueOnce(
+            new ApiError(
+                'At least one active administrator must remain',
+                409,
+            ),
+        )
+
+        renderAdminDashboard()
+
+        const roleSelect = await screen.findByRole('combobox', {
+            name: 'Benutzerrolle von Maria Schneider',
+        })
+
+        await user.selectOptions(roleSelect, 'STAFF')
+
+        expect(await screen.findByRole('alert')).toHaveTextContent(
+            'Mindestens ein aktiver Administrator muss erhalten bleiben.',
+        )
+
+        expect(roleSelect).toHaveValue('ADMIN')
+    })
+
+    it('prevents deactivation of the last active administrator', async () => {
+        vi.mocked(apiClient.get).mockResolvedValueOnce(
+            mockUsers.map((currentUser) => {
+                if (currentUser.id === 'user-1') {
+                    return { ...currentUser, role: 'ADMIN' }
+                }
+
+                if (currentUser.id === 'user-3') {
+                    return { ...currentUser, role: 'STAFF' }
+                }
+
+                return currentUser
+            }),
+        )
+
+        renderAdminDashboard()
+
+        const row = await screen.findByRole('row', {
+            name: /Anna Schmidt/,
+        })
+
+        expect(
+            within(row).getByRole('button', { name: 'Deaktivieren' }),
+        ).toBeDisabled()
+    })
+
+    it('allows deactivation when another active administrator exists', async () => {
+        vi.mocked(apiClient.get).mockResolvedValueOnce(
+            mockUsers.map((currentUser) =>
+                currentUser.id === 'user-1'
+                    ? { ...currentUser, role: 'ADMIN' }
+                    : currentUser,
+            ),
+        )
+
+        renderAdminDashboard()
+
+        const row = await screen.findByRole('row', {
+            name: /Anna Schmidt/,
+        })
+
+        expect(
+            within(row).getByRole('button', { name: 'Deaktivieren' }),
+        ).toBeEnabled()
     })
 })
