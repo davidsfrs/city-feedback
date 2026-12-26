@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react'
-import { useAdminUsersApi } from '../api/useAdminUsersApi'
+import { useAdminUsersApi, type UserRole } from '../api/useAdminUsersApi'
 import type { UserProfile } from '../types/profileTypes'
 
-const roleLabels: Record<string, string> = {
+const roleLabels = {
     CITIZEN: 'Bürger',
     STAFF: 'Mitarbeiter',
     ADMIN: 'Administrator',
-}
+} satisfies Record<UserRole, string>
 
 const accountStatusLabels: Record<string, string> = {
     ACTIVE: 'Aktiv',
@@ -14,11 +14,14 @@ const accountStatusLabels: Record<string, string> = {
 }
 
 export default function AdminDashboard() {
-    const { getAllUsers } = useAdminUsersApi()
+    const { getAllUsers, changeUserRole } = useAdminUsersApi()
 
     const [users, setUsers] = useState<UserProfile[]>([])
     const [isLoading, setIsLoading] = useState(true)
     const [loadError, setLoadError] = useState(false)
+    const [isUpdating, setIsUpdating] = useState(false)
+    const [successMessage, setSuccessMessage] = useState<string | null>(null)
+    const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
     useEffect(() => {
         let ignore = false
@@ -56,9 +59,54 @@ export default function AdminDashboard() {
         }
     }, [getAllUsers])
 
+    async function handleRoleChange(userId: string, role: UserRole) {
+        setIsUpdating(true)
+        setSuccessMessage(null)
+        setErrorMessage(null)
+
+        try {
+            await changeUserRole(userId, role)
+        } catch {
+            setErrorMessage('Die Benutzerrolle konnte nicht geändert werden.')
+            setIsUpdating(false)
+            return
+        }
+
+        try {
+            const updatedUsers = await getAllUsers()
+
+            if (!updatedUsers) {
+                setErrorMessage(
+                    'Die Benutzerrolle wurde geändert, aber die Benutzerliste konnte nicht aktualisiert werden.',
+                )
+                return
+            }
+
+            setUsers(updatedUsers)
+            setSuccessMessage('Die Benutzerrolle wurde erfolgreich geändert.')
+        } catch {
+            setErrorMessage(
+                'Die Benutzerrolle wurde geändert, aber die Benutzerliste konnte nicht aktualisiert werden.',
+            )
+        } finally {
+            setIsUpdating(false)
+        }
+    }
+
     return (
         <div>
             <h1>Nutzerverwaltung</h1>
+            {successMessage && (
+                <p role="status">
+                    {successMessage}
+                </p>
+            )}
+
+            {errorMessage && (
+                <p role="alert">
+                    {errorMessage}
+                </p>
+            )}
 
             {isLoading && (
                 <p role="status">
@@ -97,7 +145,23 @@ export default function AdminDashboard() {
                             <td>{user.email}</td>
 
                             <td>
-                                {roleLabels[user.role] ?? user.role}
+                                <select
+                                    aria-label={`Benutzerrolle von ${user.firstName} ${user.lastName}`}
+                                    value={user.role}
+                                    disabled={isUpdating}
+                                    onChange={(event) =>
+                                        handleRoleChange(
+                                            user.id,
+                                            event.target.value as UserRole,
+                                        )
+                                    }
+                                >
+                                    {Object.entries(roleLabels).map(([role, label]) => (
+                                        <option key={role} value={role}>
+                                            {label}
+                                        </option>
+                                    ))}
+                                </select>
                             </td>
 
                             <td>

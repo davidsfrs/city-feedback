@@ -4,6 +4,7 @@ import AdminDashboard from '../../../src/features/usermanagement/pages/AdminDash
 import { apiClient } from '../../../src/shared/api/apiClient'
 import { AuthProvider } from '../../../src/shared/auth/AuthProvider'
 import type { UserProfile } from '../../../src/features/usermanagement/types/profileTypes'
+import userEvent from '@testing-library/user-event'
 
 const mockUsers: UserProfile[] = [
     {
@@ -50,7 +51,7 @@ describe('AdminDashboard', () => {
         sessionStorage.removeItem('cityfeedback.auth')
     })
 
-    function renderAdminUsersPage() {
+    function renderAdminDashboard() {
         return render(
             <AuthProvider>
                 <AdminDashboard />
@@ -59,7 +60,7 @@ describe('AdminDashboard', () => {
     }
 
     it('displays the user management heading', async () => {
-        renderAdminUsersPage()
+        renderAdminDashboard()
 
         await screen.findByRole('table')
 
@@ -69,7 +70,7 @@ describe('AdminDashboard', () => {
     })
 
     it('requests all registered users with the authentication token', async () => {
-        renderAdminUsersPage()
+        renderAdminDashboard()
 
         await screen.findByRole('table')
 
@@ -84,7 +85,7 @@ describe('AdminDashboard', () => {
             new Promise(() => {}),
         )
 
-        renderAdminUsersPage()
+        renderAdminDashboard()
 
         expect(screen.getByRole('status')).toHaveTextContent(
             'Benutzer werden geladen.',
@@ -92,7 +93,7 @@ describe('AdminDashboard', () => {
     })
 
     it('displays the user table with the required columns', async () => {
-        renderAdminUsersPage()
+        renderAdminDashboard()
 
         const table = await screen.findByRole('table')
 
@@ -114,7 +115,7 @@ describe('AdminDashboard', () => {
     })
 
     it('displays all registered users', async () => {
-        renderAdminUsersPage()
+        renderAdminDashboard()
 
         const table = await screen.findByRole('table')
 
@@ -126,7 +127,7 @@ describe('AdminDashboard', () => {
     })
 
     it('displays the email address of each user', async () => {
-        renderAdminUsersPage()
+        renderAdminDashboard()
 
         const table = await screen.findByRole('table')
 
@@ -136,24 +137,24 @@ describe('AdminDashboard', () => {
     })
 
     it.each([
-        ['Anna Schmidt', 'Bürger'],
-        ['Thomas Müller', 'Mitarbeiter'],
-        ['Maria Schneider', 'Administrator'],
-    ])('displays the correct role for %s', async (name, role) => {
-        renderAdminUsersPage()
+        ['Anna Schmidt', 'CITIZEN'],
+        ['Thomas Müller', 'STAFF'],
+        ['Maria Schneider', 'ADMIN'],
+    ])('displays the current role for %s', async (name, role) => {
+        renderAdminDashboard()
 
-        const row = await screen.findByRole('row', {
-            name: new RegExp(name),
+        const roleSelect = await screen.findByRole('combobox', {
+            name: `Benutzerrolle von ${name}`,
         })
 
-        expect(within(row).getByText(role)).toBeInTheDocument()
+        expect(roleSelect).toHaveValue(role)
     })
 
     it.each([
         ['Anna Schmidt', 'Aktiv'],
         ['Thomas Müller', 'Inaktiv'],
     ])('displays the correct account status for %s', async (name, status) => {
-        renderAdminUsersPage()
+        renderAdminDashboard()
 
         const row = await screen.findByRole('row', {
             name: new RegExp(name),
@@ -165,7 +166,7 @@ describe('AdminDashboard', () => {
     it('displays a message when no users are registered', async () => {
         vi.mocked(apiClient.get).mockResolvedValueOnce([])
 
-        renderAdminUsersPage()
+        renderAdminDashboard()
 
         expect(
             await screen.findByText('Keine Benutzer vorhanden.'),
@@ -177,7 +178,7 @@ describe('AdminDashboard', () => {
             new Error('Network request failed'),
         )
 
-        renderAdminUsersPage()
+        renderAdminDashboard()
 
         expect(await screen.findByRole('alert')).toHaveTextContent(
             'Die Benutzer konnten nicht geladen werden.',
@@ -187,10 +188,176 @@ describe('AdminDashboard', () => {
     it('displays an error message when the response is empty', async () => {
         vi.mocked(apiClient.get).mockResolvedValueOnce(null)
 
-        renderAdminUsersPage()
+        renderAdminDashboard()
 
         expect(await screen.findByRole('alert')).toHaveTextContent(
             'Die Benutzer konnten nicht geladen werden.',
+        )
+    })
+
+    it('provides all available user roles', async () => {
+        renderAdminDashboard()
+
+        const roleSelect = await screen.findByRole('combobox', {
+            name: 'Benutzerrolle von Anna Schmidt',
+        })
+
+        expect(
+            within(roleSelect).getByRole('option', { name: 'Bürger' }),
+        ).toHaveValue('CITIZEN')
+
+        expect(
+            within(roleSelect).getByRole('option', { name: 'Mitarbeiter' }),
+        ).toHaveValue('STAFF')
+
+        expect(
+            within(roleSelect).getByRole('option', { name: 'Administrator' }),
+        ).toHaveValue('ADMIN')
+    })
+
+    it('submits the selected role for the correct user', async () => {
+        const user = userEvent.setup()
+        const patchSpy = vi.spyOn(apiClient, 'patch').mockResolvedValue(undefined)
+
+        renderAdminDashboard()
+
+        const roleSelect = await screen.findByRole('combobox', {
+            name: 'Benutzerrolle von Anna Schmidt',
+        })
+
+        await user.selectOptions(roleSelect, 'STAFF')
+
+        expect(patchSpy).toHaveBeenCalledTimes(1)
+
+        expect(patchSpy).toHaveBeenCalledWith(
+            '/api/admin/users/user-1/role',
+            { role: 'STAFF' },
+            'test-token',
+        )
+    })
+
+    it('reloads the user list after a successful role change', async () => {
+        const user = userEvent.setup()
+
+        vi.spyOn(apiClient, 'patch').mockResolvedValue(undefined)
+
+        vi.mocked(apiClient.get)
+            .mockResolvedValueOnce(mockUsers)
+            .mockResolvedValueOnce(
+                mockUsers.map((currentUser) =>
+                    currentUser.id === 'user-1'
+                        ? { ...currentUser, role: 'STAFF' }
+                        : currentUser,
+                ),
+            )
+
+        renderAdminDashboard()
+
+        const roleSelect = await screen.findByRole('combobox', {
+            name: 'Benutzerrolle von Anna Schmidt',
+        })
+
+        await user.selectOptions(roleSelect, 'STAFF')
+
+        expect(await screen.findByRole('status')).toHaveTextContent(
+            'Die Benutzerrolle wurde erfolgreich geändert.',
+        )
+
+        expect(apiClient.get).toHaveBeenCalledTimes(2)
+        expect(apiClient.get).toHaveBeenLastCalledWith(
+            '/api/admin/users',
+            'test-token',
+        )
+
+        expect(
+            screen.getByRole('combobox', {
+                name: 'Benutzerrolle von Anna Schmidt',
+            }),
+        ).toHaveValue('STAFF')
+    })
+
+    it('displays an error message when a role change fails', async () => {
+        const user = userEvent.setup()
+
+        vi.spyOn(apiClient, 'patch').mockRejectedValueOnce(
+            new Error('Role change rejected'),
+        )
+
+        renderAdminDashboard()
+
+        const roleSelect = await screen.findByRole('combobox', {
+            name: 'Benutzerrolle von Anna Schmidt',
+        })
+
+        await user.selectOptions(roleSelect, 'STAFF')
+
+        expect(await screen.findByRole('alert')).toHaveTextContent(
+            'Die Benutzerrolle konnte nicht geändert werden.',
+        )
+
+        expect(screen.queryByRole('status')).not.toBeInTheDocument()
+    })
+
+    it('preserves the original role when a role change fails', async () => {
+        const user = userEvent.setup()
+
+        vi.spyOn(apiClient, 'patch').mockRejectedValueOnce(
+            new Error('Role change rejected'),
+        )
+
+        renderAdminDashboard()
+
+        const roleSelect = await screen.findByRole('combobox', {
+            name: 'Benutzerrolle von Anna Schmidt',
+        })
+
+        await user.selectOptions(roleSelect, 'ADMIN')
+
+        await screen.findByRole('alert')
+
+        expect(roleSelect).toHaveValue('CITIZEN')
+        expect(apiClient.get).toHaveBeenCalledTimes(1)
+    })
+
+    it('disables role selection while a role change is pending', async () => {
+        const user = userEvent.setup()
+
+        vi.spyOn(apiClient, 'patch').mockReturnValueOnce(
+            new Promise(() => {}),
+        )
+
+        renderAdminDashboard()
+
+        const roleSelect = await screen.findByRole('combobox', {
+            name: 'Benutzerrolle von Anna Schmidt',
+        })
+
+        await user.selectOptions(roleSelect, 'STAFF')
+
+        for (const select of screen.getAllByRole('combobox')) {
+            expect(select).toBeDisabled()
+        }
+    })
+
+    it('displays an error when refreshing users after a role change fails', async () => {
+        const user = userEvent.setup()
+
+        vi.spyOn(apiClient, 'patch').mockResolvedValue(undefined)
+
+        vi.mocked(apiClient.get)
+            .mockResolvedValueOnce(mockUsers)
+            .mockRejectedValueOnce(new Error('Network request failed'))
+
+        renderAdminDashboard()
+
+        const roleSelect = await screen.findByRole('combobox', {
+            name: 'Benutzerrolle von Anna Schmidt',
+        })
+
+        await user.selectOptions(roleSelect, 'STAFF')
+
+        expect(await screen.findByRole('alert')).toHaveTextContent(
+            'Die Benutzerrolle wurde geändert, aber die Benutzerliste konnte nicht aktualisiert werden.',
         )
     })
 })
