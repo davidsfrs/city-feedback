@@ -14,6 +14,8 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.UUID;
+import com.cityfeedback.backend.common.security.AuthenticatedUser;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 
 @Tag(
         name = "User - Admin",
@@ -79,8 +81,8 @@ public class AdminUserController {
     })
     @PatchMapping("/{userId}/deactivate")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deactivateUser(@PathVariable UUID userId) {
-        userService.deactivateUser(userId);
+    public void deactivateUser(@PathVariable UUID userId, @AuthenticationPrincipal AuthenticatedUser authenticatedUser) {
+        userService.deactivateUser(userId, authenticatedUser.getUserId());
     }
 
     @Operation(

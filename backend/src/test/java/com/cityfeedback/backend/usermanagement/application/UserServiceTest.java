@@ -16,6 +16,7 @@ import com.cityfeedback.backend.usermanagement.domain.valueobjects.EmailAddress;
 import com.cityfeedback.backend.usermanagement.infrastructure.persistence.InMemoryUserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import com.cityfeedback.backend.usermanagement.domain.exceptions.SelfDeactivationException;
 
 import java.util.UUID;
 
@@ -107,7 +108,7 @@ class UserServiceTest {
                 "Max", "Mustermann", "max@example.com", "securePassword123"
         ));
 
-        userService.deactivateUser(user.getId());
+        userService.deactivateUser(user.getId(), UUID.randomUUID());
 
         assertEquals(AccountStatus.INACTIVE, user.getAccountStatus());
     }
@@ -115,7 +116,7 @@ class UserServiceTest {
     @Test
     void shouldThrowExceptionWhenDeactivatingUnknownUser() {
         assertThrows(UserNotFoundException.class, () ->
-                userService.deactivateUser(UUID.randomUUID())
+                userService.deactivateUser(UUID.randomUUID(), UUID.randomUUID())
         );
     }
 
@@ -125,7 +126,7 @@ class UserServiceTest {
                 "Max", "Mustermann", "max@example.com", "securePassword123"
         ));
 
-        userService.deactivateUser(user.getId());
+        userService.deactivateUser(user.getId(), UUID.randomUUID());
         userService.activateUser(user.getId());
 
         assertEquals(AccountStatus.ACTIVE, user.getAccountStatus());
@@ -201,7 +202,7 @@ class UserServiceTest {
                 "Max", "Mustermann", "max@example.com", "securePassword123"
         ));
 
-        userService.deactivateUser(user.getId());
+        userService.deactivateUser(user.getId(), UUID.randomUUID());
 
         assertThrows(InvalidCredentialsException.class, () ->
                 userService.login("max@example.com", "securePassword123")
@@ -221,7 +222,7 @@ class UserServiceTest {
                 "Max", "Mustermann", "max@example.com", "securePassword123"
         ));
 
-        userService.deactivateUser(user.getId());
+        userService.deactivateUser(user.getId(), UUID.randomUUID());
 
         InvalidCredentialsException exception = assertThrows(
                 InvalidCredentialsException.class,
@@ -363,5 +364,39 @@ class UserServiceTest {
                 UserNotFoundException.class,
                 () -> userService.findById(UUID.randomUUID())
         );
+    }
+
+    @Test
+    void shouldRejectSelfDeactivation() {
+        User admin = userService.registerCitizen(registrationCommand(
+                "Maria", "Schneider", "admin@example.com", "securePassword123"
+        ));
+
+        userService.changeUserRole(admin.getId(), UserRole.ADMIN);
+
+        assertThrows(SelfDeactivationException.class, () ->
+                userService.deactivateUser(admin.getId(), admin.getId())
+        );
+
+        assertEquals(AccountStatus.ACTIVE, admin.getAccountStatus());
+    }
+
+    @Test
+    void shouldAllowAdminToDeactivateAnotherAdmin() {
+        User actingAdmin = userService.registerCitizen(registrationCommand(
+                "Maria", "Schneider", "admin@example.com", "securePassword123"
+        ));
+
+        User targetAdmin = userService.registerCitizen(registrationCommand(
+                "Thomas", "Müller", "other-admin@example.com", "securePassword123"
+        ));
+
+        userService.changeUserRole(actingAdmin.getId(), UserRole.ADMIN);
+        userService.changeUserRole(targetAdmin.getId(), UserRole.ADMIN);
+
+        userService.deactivateUser(targetAdmin.getId(), actingAdmin.getId());
+
+        assertEquals(AccountStatus.INACTIVE, targetAdmin.getAccountStatus());
+        assertEquals(AccountStatus.ACTIVE, actingAdmin.getAccountStatus());
     }
 }

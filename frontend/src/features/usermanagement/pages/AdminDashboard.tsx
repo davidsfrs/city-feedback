@@ -7,9 +7,11 @@ import {
 } from 'lucide-react'
 import AdminStatistics from "../components/AdminStatistics.tsx";
 import AdminUserTable from "../components/AdminUserTable.tsx";
+import { useAuth } from '../../../shared/auth/useAuth'
 
 
 export default function AdminDashboard() {
+    const { user: currentUser } = useAuth()
     const { getAllUsers, changeUserRole, activateUser, deactivateUser, } = useAdminUsersApi()
 
     const [users, setUsers] = useState<UserProfile[]>([])
@@ -209,6 +211,7 @@ export default function AdminDashboard() {
 
                         <AdminUserTable
                             users={users}
+                            currentUserId={currentUser?.userId}
                             isUpdating={isUpdating}
                             onRoleChange={handleRoleChange}
                             onAccountStatusChange={handleAccountStatusChange}

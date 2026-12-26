@@ -721,4 +721,55 @@ describe('AdminDashboard', () => {
             }),
         ).toHaveTextContent('2')
     })
+
+    it('prevents administrators from deactivating their own account', async () => {
+        const user = userEvent.setup()
+        const patchSpy = vi.spyOn(apiClient, 'patch').mockResolvedValue(undefined)
+
+        renderAdminDashboard()
+
+        const row = await screen.findByRole('row', {
+            name: /Maria Schneider/,
+        })
+
+        const deactivateButton = within(row).getByRole('button', {
+            name: 'Deaktivieren',
+        })
+
+        expect(deactivateButton).toBeDisabled()
+
+        await user.click(deactivateButton)
+
+        expect(patchSpy).not.toHaveBeenCalled()
+    })
+
+    it('allows administrators to deactivate other accounts', async () => {
+        renderAdminDashboard()
+
+        const row = await screen.findByRole('row', {
+            name: /Anna Schmidt/,
+        })
+
+        expect(
+            within(row).getByRole('button', {
+                name: 'Deaktivieren',
+            }),
+        ).toBeEnabled()
+    })
+
+    it('explains why administrators cannot deactivate their own account', async () => {
+        renderAdminDashboard()
+
+        const row = await screen.findByRole('row', {
+            name: /Maria Schneider/,
+        })
+
+        expect(
+            within(row).getByRole('button', {
+                name: 'Deaktivieren',
+            }),
+        ).toHaveAccessibleDescription(
+            'Das eigene Benutzerkonto kann nicht deaktiviert werden.',
+        )
+    })
 })

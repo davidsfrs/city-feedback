@@ -12,6 +12,7 @@ import com.cityfeedback.backend.usermanagement.domain.model.User;
 import com.cityfeedback.backend.usermanagement.domain.repositories.UserRepository;
 import com.cityfeedback.backend.usermanagement.domain.valueobjects.EmailAddress;
 import org.springframework.stereotype.Service;
+import com.cityfeedback.backend.usermanagement.domain.exceptions.SelfDeactivationException;
 
 import java.util.List;
 import java.util.Objects;
@@ -102,7 +103,13 @@ public class UserService {
         return user;
     }
 
-    public void deactivateUser(UUID userId) {
+    public void deactivateUser(UUID userId, UUID actingUserId) {
+        Objects.requireNonNull(actingUserId, "Acting user ID must not be null");
+
+        if (actingUserId.equals(userId)) {
+            throw new SelfDeactivationException();
+        }
+
         User user = findUserOrThrow(userId);
         user.deactivate();
         userRepository.save(user);

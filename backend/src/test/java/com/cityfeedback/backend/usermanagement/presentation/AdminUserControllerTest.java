@@ -19,6 +19,9 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import com.cityfeedback.backend.usermanagement.domain.model.AccountStatus;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -161,13 +164,13 @@ class AdminUserControllerTest {
                 "Max", "Mustermann", "activate-target@example.com"
         );
 
-        userService.deactivateUser(citizen.getId());
-
         User admin = registerUser(
                 "Admin", "User", "activate-admin@example.com"
         );
 
         userService.changeUserRole(admin.getId(), UserRole.ADMIN);
+
+        userService.deactivateUser(citizen.getId(), admin.getId());
 
         mockMvc.perform(patch(
                         "/api/admin/users/" + citizen.getId() + "/activate")
@@ -211,5 +214,27 @@ class AdminUserControllerTest {
                         "/api/admin/users/" + target.getId() + "/activate")
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void shouldRejectAdminSelfDeactivation() throws Exception {
+        User admin = registerUser(
+                "Maria", "Schneider", "self-deactivation-admin@example.com"
+        );
+
+        userService.changeUserRole(admin.getId(), UserRole.ADMIN);
+
+        mockMvc.perform(patch(
+                        "/api/admin/users/" + admin.getId() + "/deactivate")
+                        .header("Authorization", "Bearer " + adminToken(admin)))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.message").value(
+                        "Administrators cannot deactivate their own account"
+                ));
+
+        assertEquals(
+                AccountStatus.ACTIVE,
+                userService.findById(admin.getId()).getAccountStatus()
+        );
     }
 }

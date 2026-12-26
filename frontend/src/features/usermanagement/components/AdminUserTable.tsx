@@ -4,6 +4,7 @@ import type { UserProfile } from '../types/profileTypes'
 
 type AdminUserTableProps = {
     users: UserProfile[]
+    currentUserId: string | undefined
     isUpdating: boolean
     onRoleChange: (userId: string, role: UserRole) => void
     onAccountStatusChange: (user: UserProfile) => void
@@ -22,6 +23,7 @@ const accountStatusLabels: Record<string, string> = {
 
 export default function AdminUserTable({
                                            users,
+                                           currentUserId,
                                            isUpdating,
                                            onRoleChange,
                                            onAccountStatusChange,
@@ -92,6 +94,7 @@ export default function AdminUserTable({
                     {users.map((user) => {
                         const isActive = user.accountStatus === 'ACTIVE'
                         const isInactive = user.accountStatus === 'INACTIVE'
+                        const isOwnAccount = user.id === currentUserId
 
                         const initials = [
                             user.firstName.trim().charAt(0),
@@ -174,7 +177,12 @@ export default function AdminUserTable({
                                     {(isActive || isInactive) && (
                                         <button
                                             type="button"
-                                            disabled={isUpdating}
+                                            disabled={isUpdating || (isActive && isOwnAccount)}
+                                            aria-describedby={
+                                                isActive && isOwnAccount
+                                                    ? `self-deactivation-${user.id}`
+                                                    : undefined
+                                            }
                                             onClick={() =>
                                                 onAccountStatusChange(user)
                                             }
@@ -200,6 +208,14 @@ export default function AdminUserTable({
                                                 ? 'Deaktivieren'
                                                 : 'Aktivieren'}
                                         </button>
+                                    )}
+                                    {isActive && isOwnAccount && (
+                                        <p
+                                            id={`self-deactivation-${user.id}`}
+                                            className="mt-1 text-xs text-slate-500"
+                                        >
+                                            Das eigene Benutzerkonto kann nicht deaktiviert werden.
+                                        </p>
                                     )}
                                 </td>
                             </tr>
