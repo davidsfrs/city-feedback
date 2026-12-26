@@ -608,4 +608,117 @@ describe('AdminDashboard', () => {
             'Das Benutzerkonto wurde deaktiviert, aber die Benutzerliste konnte nicht aktualisiert werden.',
         )
     })
+
+    it('displays the administration dashboard heading', async () => {
+        renderAdminDashboard()
+
+        await screen.findByRole('table')
+
+        expect(
+            screen.getByRole('heading', {
+                name: 'Administrationsübersicht',
+                level: 1,
+            }),
+        ).toBeInTheDocument()
+    })
+
+    it('displays the total number of registered users', async () => {
+        renderAdminDashboard()
+
+        const statistics = await screen.findByRole('region', {
+            name: 'Benutzerstatistiken',
+        })
+
+        expect(
+            within(statistics).getByRole('group', {
+                name: 'Nutzer gesamt',
+            }),
+        ).toHaveTextContent('3')
+    })
+
+    it('displays the number of registered citizens', async () => {
+        renderAdminDashboard()
+
+        const statistics = await screen.findByRole('region', {
+            name: 'Benutzerstatistiken',
+        })
+
+        expect(
+            within(statistics).getByRole('group', {
+                name: 'Bürger:innen',
+            }),
+        ).toHaveTextContent('1')
+    })
+
+    it('displays the number of registered staff members', async () => {
+        renderAdminDashboard()
+
+        const statistics = await screen.findByRole('region', {
+            name: 'Benutzerstatistiken',
+        })
+
+        expect(
+            within(statistics).getByRole('group', {
+                name: 'Mitarbeitende',
+            }),
+        ).toHaveTextContent('1')
+    })
+
+    it('displays zero users when the user list is empty', async () => {
+        vi.mocked(apiClient.get).mockResolvedValueOnce([])
+
+        renderAdminDashboard()
+
+        const statistics = await screen.findByRole('region', {
+            name: 'Benutzerstatistiken',
+        })
+
+        expect(
+            within(statistics).getByRole('group', {
+                name: 'Nutzer gesamt',
+            }),
+        ).toHaveTextContent('0')
+    })
+
+    it('updates the statistics after a successful role change', async () => {
+        const user = userEvent.setup()
+
+        vi.spyOn(apiClient, 'patch').mockResolvedValue(undefined)
+
+        vi.mocked(apiClient.get)
+            .mockResolvedValueOnce(mockUsers)
+            .mockResolvedValueOnce(
+                mockUsers.map((currentUser) =>
+                    currentUser.id === 'user-1'
+                        ? { ...currentUser, role: 'STAFF' }
+                        : currentUser,
+                ),
+            )
+
+        renderAdminDashboard()
+
+        const roleSelect = await screen.findByRole('combobox', {
+            name: 'Benutzerrolle von Anna Schmidt',
+        })
+
+        await user.selectOptions(roleSelect, 'STAFF')
+
+        await screen.findByRole('status')
+
+        const statistics = screen.getByRole('region', {
+            name: 'Benutzerstatistiken',
+        })
+
+        expect(
+            within(statistics).getByRole('group', {
+                name: 'Bürger:innen',
+            }),
+        ).toHaveTextContent('0')
+
+        expect(
+            within(statistics).getByRole('group', {
+                name: 'Mitarbeitende',
+            }),
+        ).toHaveTextContent('2')
+    })
 })
