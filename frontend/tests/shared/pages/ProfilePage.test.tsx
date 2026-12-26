@@ -59,13 +59,11 @@ describe('ProfilePage', () => {
         expect(emailInput).toHaveAttribute('readonly')
     })
 
-    it('displays the user role as read-only', async () => {
+    it('displays the user role as non-editable text', async () => {
         renderProfilePage()
 
-        const roleInput = await screen.findByLabelText('Benutzerrolle')
-
-        expect(roleInput).toHaveValue('Bürger')
-        expect(roleInput).toHaveAttribute('readonly')
+        expect(await screen.findByText('Bürger')).toBeInTheDocument()
+        expect(screen.queryByLabelText('Benutzerrolle')).not.toBeInTheDocument()
     })
 
     it('requests the signed-in user profile with the authentication token', async () => {
@@ -140,7 +138,7 @@ describe('ProfilePage', () => {
         await user.clear(lastNameInput)
         await user.type(lastNameInput, 'Müller')
 
-        await user.click(screen.getByRole('button', { name: 'Speichern' }))
+        await user.click(screen.getByRole('button', { name: 'Änderungen speichern' }))
 
         expect(patchSpy).toHaveBeenCalledTimes(1)
         expect(patchSpy).toHaveBeenCalledWith(
@@ -176,7 +174,7 @@ describe('ProfilePage', () => {
         await user.clear(lastNameInput)
         await user.type(lastNameInput, 'müller')
 
-        await user.click(screen.getByRole('button', { name: 'Speichern' }))
+        await user.click(screen.getByRole('button', { name: 'Änderungen speichern' }))
 
         await waitFor(() => {
             expect(firstNameInput).toHaveValue('Maria')
@@ -203,7 +201,9 @@ describe('ProfilePage', () => {
         await user.clear(firstNameInput)
         await user.type(firstNameInput, 'Maria')
 
-        await user.click(screen.getByRole('button', { name: 'Speichern' }))
+        await user.click(
+            screen.getByRole('button', { name: 'Änderungen speichern' }),
+        )
 
         expect(await screen.findByRole('status')).toHaveTextContent(
             'Das Profil wurde erfolgreich aktualisiert.',
@@ -219,7 +219,7 @@ describe('ProfilePage', () => {
         const firstNameInput = await screen.findByLabelText('Vorname')
 
         await user.clear(firstNameInput)
-        await user.click(screen.getByRole('button', { name: 'Speichern' }))
+        await user.click(screen.getByRole('button', { name: 'Änderungen speichern' }))
 
         expect(await screen.findByRole('alert')).toHaveTextContent(
             'Der Vorname darf nicht leer sein.',
@@ -246,7 +246,7 @@ describe('ProfilePage', () => {
             await user.type(input, value)
         }
 
-        await user.click(screen.getByRole('button', { name: 'Speichern' }))
+        await user.click(screen.getByRole('button', { name: 'Änderungen speichern' }))
 
         expect(await screen.findByRole('alert')).toHaveTextContent(message)
         expect(patchSpy).not.toHaveBeenCalled()
@@ -266,7 +266,7 @@ describe('ProfilePage', () => {
         await user.clear(firstNameInput)
         await user.type(firstNameInput, 'Maria')
 
-        await user.click(screen.getByRole('button', { name: 'Speichern' }))
+        await user.click(screen.getByRole('button', { name: 'Änderungen speichern' }))
 
         expect(await screen.findByRole('alert')).toHaveTextContent(
             'Das Profil konnte nicht aktualisiert werden.',
@@ -293,7 +293,7 @@ describe('ProfilePage', () => {
         await user.clear(lastNameInput)
         await user.type(lastNameInput, 'Müller')
 
-        await user.click(screen.getByRole('button', { name: 'Speichern' }))
+        await user.click(screen.getByRole('button', { name: 'Änderungen speichern' }))
 
         await screen.findByRole('alert')
 
@@ -309,7 +309,7 @@ describe('ProfilePage', () => {
         renderProfilePage()
 
         await user.click(
-            await screen.findByRole('button', { name: 'Speichern' }),
+            await screen.findByRole('button', { name: 'Änderungen speichern' }),
         )
 
         expect(await screen.findByRole('alert')).toHaveTextContent(
@@ -336,7 +336,7 @@ describe('ProfilePage', () => {
         await user.clear(firstNameInput)
         await user.type(firstNameInput, 'Maria')
 
-        await user.click(screen.getByRole('button', { name: 'Speichern' }))
+        await user.click(screen.getByRole('button', { name: 'Änderungen speichern' }))
 
         await screen.findByRole('status')
 
@@ -344,4 +344,43 @@ describe('ProfilePage', () => {
 
         expect(screen.queryByRole('status')).not.toBeInTheDocument()
     })
+
+    it('displays the full name of the signed-in user in the profile header', async () => {
+        renderProfilePage()
+
+        expect(
+            await screen.findByRole('heading', { name: 'Anna Schmidt' }),
+        ).toBeInTheDocument()
+    })
+
+    it('displays the user role as non-editable text', async () => {
+        renderProfilePage()
+
+        expect(await screen.findByText('Bürger')).toBeInTheDocument()
+        expect(screen.queryByLabelText('Benutzerrolle')).not.toBeInTheDocument()
+    })
+
+    it('displays the profile page heading', async () => {
+        renderProfilePage()
+
+        expect(
+            await screen.findByRole('heading', { name: 'Mein Profil' }),
+        ).toBeInTheDocument()
+    })
+
+    it('displays the initials of the signed-in user', async () => {
+        renderProfilePage()
+
+        expect(await screen.findByText('AS')).toBeInTheDocument()
+    })
+
+    it('displays the profile page subtitle', async () => {
+        renderProfilePage()
+
+        expect(
+            await screen.findByText('Persönliche Daten und Kontoeinstellungen'),
+        ).toBeInTheDocument()
+    })
+
+
 })
