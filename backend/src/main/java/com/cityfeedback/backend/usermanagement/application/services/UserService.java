@@ -12,6 +12,8 @@ import com.cityfeedback.backend.usermanagement.domain.model.User;
 import com.cityfeedback.backend.usermanagement.domain.repositories.UserRepository;
 import com.cityfeedback.backend.usermanagement.domain.valueobjects.EmailAddress;
 import org.springframework.stereotype.Service;
+import com.cityfeedback.backend.usermanagement.domain.exceptions.SelfDeactivationException;
+import com.cityfeedback.backend.usermanagement.domain.exceptions.LastActiveAdminException;
 
 import java.util.List;
 import java.util.Objects;
@@ -102,20 +104,38 @@ public class UserService {
         return user;
     }
 
-    public void deactivateUser(UUID userId) {
+    public synchronized void deactivateUser(UUID userId, UUID actingUserId) {
+        Objects.requireNonNull(actingUserId, "Acting user ID must not be null");
+
+        if (actingUserId.equals(userId)) {
+            throw new SelfDeactivationException();
+        }
+
         User user = findUserOrThrow(userId);
+
+        ensureAnotherActiveAdminExists(user);
+
         user.deactivate();
         userRepository.save(user);
     }
 
-    public void activateUser(UUID userId) {
+    public synchronized void activateUser(UUID userId) {
         User user = findUserOrThrow(userId);
         user.activate();
         userRepository.save(user);
     }
 
-    public void changeUserRole(UUID userId, UserRole newRole) {
+    public synchronized void changeUserRole(UUID userId, UserRole newRole) {
         User user = findUserOrThrow(userId);
+
+        if (newRole == null) {
+            throw new IllegalArgumentException("Role must not be null");
+        }
+
+        if (newRole != UserRole.ADMIN) {
+            ensureAnotherActiveAdminExists(user);
+        }
+
         user.changeRole(newRole);
         userRepository.save(user);
     }
@@ -140,6 +160,18 @@ public class UserService {
     private User findUserOrThrow(UUID userId) {
         return userRepository.findById(userId)
                 .orElseThrow(UserNotFoundException::new);
+    }
+
+    private boolean isActiveAdmin(User user) {
+        return user.getRole() == UserRole.ADMIN
+                && user.getAccountStatus() == AccountStatus.ACTIVE;
+    }
+
+    private void ensureAnotherActiveAdminExists(User targetUser) {
+        if (isActiveAdmin(targetUser)
+                && !userRepository.existsAnotherActiveAdmin(targetUser.getId())) {
+            throw new LastActiveAdminException();
+        }
     }
 
     public User findById(UUID userId) {

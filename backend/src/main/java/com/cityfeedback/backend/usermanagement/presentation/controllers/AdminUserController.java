@@ -14,6 +14,8 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.UUID;
+import com.cityfeedback.backend.common.security.AuthenticatedUser;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 
 @Tag(
         name = "User - Admin",
@@ -56,7 +58,11 @@ public class AdminUserController {
             @ApiResponse(responseCode = "400", description = "Invalid role"),
             @ApiResponse(responseCode = "401", description = "Authentication required"),
             @ApiResponse(responseCode = "403", description = "Administrator role required"),
-            @ApiResponse(responseCode = "404", description = "User not found")
+            @ApiResponse(responseCode = "404", description = "User not found"),
+            @ApiResponse(
+                    responseCode = "409",
+                    description = "At least one active administrator must remain"
+            )
     })
     @PatchMapping("/{userId}/role")
     @ResponseStatus(HttpStatus.NO_CONTENT)
@@ -75,12 +81,16 @@ public class AdminUserController {
             @ApiResponse(responseCode = "204", description = "User account successfully deactivated"),
             @ApiResponse(responseCode = "401", description = "Authentication required"),
             @ApiResponse(responseCode = "403", description = "Administrator role required"),
-            @ApiResponse(responseCode = "404", description = "User not found")
+            @ApiResponse(responseCode = "404", description = "User not found"),
+            @ApiResponse(
+                    responseCode = "409",
+                    description = "Self-deactivation or deactivation of the last active administrator is not allowed"
+            )
     })
     @PatchMapping("/{userId}/deactivate")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deactivateUser(@PathVariable UUID userId) {
-        userService.deactivateUser(userId);
+    public void deactivateUser(@PathVariable UUID userId, @AuthenticationPrincipal AuthenticatedUser authenticatedUser) {
+        userService.deactivateUser(userId, authenticatedUser.getUserId());
     }
 
     @Operation(
