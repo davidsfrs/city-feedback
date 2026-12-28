@@ -18,4 +18,6 @@ public interface UserRepository {
     boolean existsByEmail(EmailAddress email);
 
     List<User> findAll();
+
+    boolean existsAnotherActiveAdmin(UUID excludedUserId);
 }

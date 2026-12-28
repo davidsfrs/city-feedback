@@ -1,6 +1,8 @@
 package com.cityfeedback.backend.usermanagement.infrastructure.persistence;
 
+import com.cityfeedback.backend.common.security.UserRole;
 import com.cityfeedback.backend.usermanagement.domain.exceptions.EmailAlreadyRegisteredException;
+import com.cityfeedback.backend.usermanagement.domain.model.AccountStatus;
 import com.cityfeedback.backend.usermanagement.domain.valueobjects.EmailAddress;
 import com.cityfeedback.backend.usermanagement.domain.model.User;
 import com.cityfeedback.backend.usermanagement.domain.repositories.UserRepository;
@@ -17,7 +19,7 @@ public class InMemoryUserRepository implements UserRepository {
     private final Map<UUID, User> users = new HashMap<>();
 
     @Override
-    public void save(User user) {
+    public synchronized void save(User user) {
 
         if (user == null) {
             throw new IllegalArgumentException(
@@ -40,12 +42,12 @@ public class InMemoryUserRepository implements UserRepository {
     }
 
     @Override
-    public Optional<User> findById(UUID id) {
+    public synchronized Optional<User> findById(UUID id) {
         return Optional.ofNullable(users.get(id));
     }
 
     @Override
-    public Optional<User> findByEmail(EmailAddress email) {
+    public synchronized Optional<User> findByEmail(EmailAddress email) {
         return users.values()
                 .stream()
                 .filter(user -> user.getEmail().equals(email))
@@ -53,14 +55,24 @@ public class InMemoryUserRepository implements UserRepository {
     }
 
     @Override
-    public boolean existsByEmail(EmailAddress email) {
+    public synchronized boolean existsByEmail(EmailAddress email) {
         return users.values()
                 .stream()
                 .anyMatch(user -> user.getEmail().equals(email));
     }
 
     @Override
-    public List<User> findAll() {
+    public synchronized List<User> findAll() {
         return List.copyOf(users.values());
+    }
+
+    @Override
+    public synchronized boolean existsAnotherActiveAdmin(UUID excludedUserId) {
+        return users.values().stream()
+                .filter(user -> !user.getId().equals(excludedUserId))
+                .anyMatch(user ->
+                        user.getRole() == UserRole.ADMIN
+                                && user.getAccountStatus() == AccountStatus.ACTIVE
+                );
     }
 }
