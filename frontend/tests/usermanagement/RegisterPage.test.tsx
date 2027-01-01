@@ -117,6 +117,7 @@ describe('RegisterPage', () => {
                 password: 'secure-password',
             })
         })
+        expect(await screen.findByRole('alert')).toHaveTextContent('Registrierung fehlgeschlagen')
     })
 
     it('shows an error when the email is already registered', async () => {

@@ -80,6 +80,7 @@ describe('LoginPage', () => {
                 password: 'secure-password',
             })
         })
+        expect(await screen.findByRole('alert')).toHaveTextContent('Anmeldung fehlgeschlagen')
     })
 
     it('shows an error when login fails', async () => {

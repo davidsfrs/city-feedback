@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { AuthProvider } from '../../../src/shared/auth/AuthProvider'
 import { useAuth } from '../../../src/shared/auth/useAuth'
 
@@ -74,6 +74,30 @@ describe('AuthContext', () => {
         expect(screen.getByText('Token: none')).toBeInTheDocument()
         expect(screen.getByText('Email: none')).toBeInTheDocument()
         expect(sessionStorage.getItem('cityfeedback.auth')).toBeNull()
+    })
+
+    it('clears the authentication state even if session storage removal fails', () => {
+        render(
+            <AuthProvider>
+                <AuthStateProbe />
+            </AuthProvider>,
+        )
+
+        fireEvent.click(screen.getByRole('button', { name: 'Apply login' }))
+
+        const removeItemSpy = vi.spyOn(Storage.prototype, 'removeItem').mockImplementation(() => {
+            throw new Error('Storage unavailable')
+        })
+
+        try {
+            fireEvent.click(screen.getByRole('button', { name: 'Logout' }))
+
+            expect(screen.getByText('Token: none')).toBeInTheDocument()
+            expect(screen.getByText('Email: none')).toBeInTheDocument()
+        } finally {
+            removeItemSpy.mockRestore()
+            sessionStorage.clear()
+        }
     })
 
     it('persists the session after login', () => {

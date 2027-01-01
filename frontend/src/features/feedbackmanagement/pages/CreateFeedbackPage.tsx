@@ -3,13 +3,7 @@ import { AlertCircle, ArrowLeft, Check } from 'lucide-react'
 import { Link, useNavigate } from 'react-router'
 
 import { useAuthenticatedApi } from '../../../shared/api/useAuthenticatedApi'
-
-type Category = {
-    categoryId: string
-    name: string
-    description: string
-    active: boolean
-}
+import type { Category } from '../types/category'
 
 export default function CreateFeedbackPage() {
     const { get, post } = useAuthenticatedApi()

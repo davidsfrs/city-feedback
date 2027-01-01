@@ -34,17 +34,20 @@ export default function LoginPage() {
 
             const response = await apiClient.post<AuthResponse>('/api/auth/login', request)
 
-            if (response) {
-                const dashboardPath = dashboardPaths[response.role]
-
-                if (!dashboardPath) {
-                    setLoginError('Unbekannte Benutzerrolle')
-                    return
-                }
-
-                login(response)
-                navigate(dashboardPath, { replace: true })
+            if (!response) {
+                setLoginError('Anmeldung fehlgeschlagen')
+                return
             }
+
+            const dashboardPath = dashboardPaths[response.role]
+
+            if (!dashboardPath) {
+                setLoginError('Unbekannte Benutzerrolle')
+                return
+            }
+
+            login(response)
+            navigate(dashboardPath, { replace: true })
         } catch {
             setLoginError('Anmeldung fehlgeschlagen')
         }
