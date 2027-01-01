@@ -11,6 +11,7 @@ import com.cityfeedback.backend.feedbackmanagement.domain.model.FeedbackCategory
 import com.cityfeedback.backend.feedbackmanagement.domain.model.FeedbackStatus;
 import com.cityfeedback.backend.feedbackmanagement.domain.repositories.FeedbackCategoryRepository;
 import com.cityfeedback.backend.feedbackmanagement.domain.repositories.FeedbackRepository;
+import com.cityfeedback.backend.usermanagement.application.commands.ChangeUserRoleCommand;
 import com.cityfeedback.backend.usermanagement.application.commands.RegisterUserCommand;
 import com.cityfeedback.backend.usermanagement.application.services.UserService;
 import com.cityfeedback.backend.usermanagement.domain.exceptions.UserNotFoundException;
@@ -33,9 +34,7 @@ public class DevDataSeeder {
     private static final Logger logger = LoggerFactory.getLogger(DevDataSeeder.class);
 
     private static final String ADMIN_EMAIL = "admin@cityfeedback.local";
-
     private static final String CITIZEN_EMAIL = "citizen@cityfeedback.local";
-
     private static final String STAFF_EMAIL = "staff@cityfeedback.local";
 
     private static final List<FeedbackSeed> SAMPLE_FEEDBACKS = List.of(
@@ -118,11 +117,8 @@ public class DevDataSeeder {
 
     private void initializeUsers(UserService userService) {
         ensureUser(userService, "Max", "Mustermann", CITIZEN_EMAIL, UserRole.CITIZEN);
-
         ensureUser(userService, "Anna", "Mitarbeiter", STAFF_EMAIL, UserRole.STAFF);
-
         ensureUser(userService, "Dev", "Admin", ADMIN_EMAIL, UserRole.ADMIN);
-
         logger.info("Development users are ready.");
     }
 
@@ -140,7 +136,7 @@ public class DevDataSeeder {
         }
 
         if (user.getRole() != role) {
-            userService.changeUserRole(user.getId(), role);
+            userService.changeUserRole(new ChangeUserRoleCommand(user.getId(), role));
             user = userService.findByEmail(email);
         }
 
@@ -219,16 +215,11 @@ public class DevDataSeeder {
             Feedback feedback, FeedbackStatus targetStatus, FeedbackService feedbackService) {
         List<FeedbackStatus> transitions = switch (targetStatus) {
             case SUBMITTED -> List.of();
-
             case UNDER_REVIEW -> List.of(FeedbackStatus.UNDER_REVIEW);
-
             case ACCEPTED -> List.of(FeedbackStatus.UNDER_REVIEW, FeedbackStatus.ACCEPTED);
-
             case REJECTED -> List.of(FeedbackStatus.UNDER_REVIEW, FeedbackStatus.REJECTED);
-
             case IN_PROGRESS ->
                 List.of(FeedbackStatus.UNDER_REVIEW, FeedbackStatus.ACCEPTED, FeedbackStatus.IN_PROGRESS);
-
             case RESOLVED ->
                 List.of(
                         FeedbackStatus.UNDER_REVIEW,

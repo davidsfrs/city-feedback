@@ -2,6 +2,10 @@ package com.cityfeedback.backend.feedbackmanagement.application;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import com.cityfeedback.backend.feedbackmanagement.application.commands.ActivateCategoryCommand;
+import com.cityfeedback.backend.feedbackmanagement.application.commands.CreateCategoryCommand;
+import com.cityfeedback.backend.feedbackmanagement.application.commands.DeactivateCategoryCommand;
+import com.cityfeedback.backend.feedbackmanagement.application.commands.UpdateCategoryCommand;
 import com.cityfeedback.backend.feedbackmanagement.application.exceptions.CategoryNotFoundException;
 import com.cityfeedback.backend.feedbackmanagement.application.services.CategoryService;
 import com.cityfeedback.backend.feedbackmanagement.domain.exceptions.DuplicateCategoryNameException;
@@ -33,7 +37,7 @@ class CategoryServiceTest {
         String description = "Feedback about roads";
 
         // Act
-        FeedbackCategory category = categoryService.createCategory(name, description);
+        FeedbackCategory category = categoryService.createCategory(new CreateCategoryCommand(name, description));
 
         // Assert
         assertNotNull(category);
@@ -49,7 +53,7 @@ class CategoryServiceTest {
         String description = "Feedback about roads";
 
         // Act
-        FeedbackCategory category = categoryService.createCategory(name, description);
+        FeedbackCategory category = categoryService.createCategory(new CreateCategoryCommand(name, description));
 
         // Assert
         assertTrue(categoryRepository.findById(category.getCategoryId()).isPresent());
@@ -62,7 +66,9 @@ class CategoryServiceTest {
         String description = "Feedback about roads";
 
         // Act & Assert
-        assertThrows(IllegalArgumentException.class, () -> categoryService.createCategory(name, description));
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> categoryService.createCategory(new CreateCategoryCommand(name, description)));
     }
 
     @Test
@@ -117,7 +123,7 @@ class CategoryServiceTest {
         categoryRepository.save(category);
 
         // Act
-        categoryService.deactivateCategory(category.getCategoryId());
+        categoryService.deactivateCategory(new DeactivateCategoryCommand(category.getCategoryId()));
 
         // Assert
         FeedbackCategory updatedCategory =
@@ -135,7 +141,7 @@ class CategoryServiceTest {
         categoryRepository.save(category);
 
         // Act
-        categoryService.activateCategory(category.getCategoryId());
+        categoryService.activateCategory(new ActivateCategoryCommand(category.getCategoryId()));
 
         // Assert
         FeedbackCategory updatedCategory =
@@ -150,7 +156,9 @@ class CategoryServiceTest {
         UUID unknownId = UUID.randomUUID();
 
         // Act & Assert
-        assertThrows(CategoryNotFoundException.class, () -> categoryService.deactivateCategory(unknownId));
+        assertThrows(
+                CategoryNotFoundException.class,
+                () -> categoryService.deactivateCategory(new DeactivateCategoryCommand(unknownId)));
     }
 
     @Test
@@ -205,8 +213,8 @@ class CategoryServiceTest {
         FeedbackCategory category = new FeedbackCategory("Alte Kategorie", "Alte Beschreibung");
         categoryRepository.save(category);
 
-        FeedbackCategory updated =
-                categoryService.updateCategory(category.getCategoryId(), "Neue Kategorie", "Neue Beschreibung", false);
+        FeedbackCategory updated = categoryService.updateCategory(
+                new UpdateCategoryCommand(category.getCategoryId(), "Neue Kategorie", "Neue Beschreibung", false));
 
         // Rückgabewert des Service prüfen
         assertEquals("Neue Kategorie", updated.getName());
@@ -235,8 +243,8 @@ class CategoryServiceTest {
         // Act & Assert
         assertThrows(
                 DuplicateCategoryNameException.class,
-                () -> categoryService.updateCategory(
-                        categoryToUpdate.getCategoryId(), "Environment", "Changed description", false));
+                () -> categoryService.updateCategory(new UpdateCategoryCommand(
+                        categoryToUpdate.getCategoryId(), "Environment", "Changed description", false)));
 
         // Verify that the original category remains unchanged
         FeedbackCategory persistedCategory =
@@ -260,8 +268,8 @@ class CategoryServiceTest {
         // Act & Assert
         assertThrows(
                 DuplicateCategoryNameException.class,
-                () -> categoryService.updateCategory(
-                        categoryToUpdate.getCategoryId(), " Environment ", "Changed description", false));
+                () -> categoryService.updateCategory(new UpdateCategoryCommand(
+                        categoryToUpdate.getCategoryId(), " Environment ", "Changed description", false)));
 
         // Assert: Original category must remain unchanged
         FeedbackCategory persistedCategory =
@@ -333,7 +341,8 @@ class CategoryServiceTest {
             // Act
             Future<Boolean> firstUpdate = executor.submit(() -> {
                 try {
-                    service.updateCategory(first.getCategoryId(), "Shared", "Updated description", null);
+                    service.updateCategory(
+                            new UpdateCategoryCommand(first.getCategoryId(), "Shared", "Updated description", null));
                     return true;
                 } catch (DuplicateCategoryNameException expected) {
                     return false;
@@ -342,7 +351,8 @@ class CategoryServiceTest {
 
             Future<Boolean> secondUpdate = executor.submit(() -> {
                 try {
-                    service.updateCategory(second.getCategoryId(), "Shared", "Updated description", null);
+                    service.updateCategory(
+                            new UpdateCategoryCommand(second.getCategoryId(), "Shared", "Updated description", null));
                     return true;
                 } catch (DuplicateCategoryNameException expected) {
                     return false;

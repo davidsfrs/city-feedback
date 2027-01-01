@@ -4,6 +4,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.cityfeedback.backend.common.security.UserRole;
+import com.cityfeedback.backend.usermanagement.application.commands.ChangeUserRoleCommand;
 import com.cityfeedback.backend.usermanagement.application.commands.RegisterUserCommand;
 import com.cityfeedback.backend.usermanagement.application.services.UserService;
 import com.cityfeedback.backend.usermanagement.presentation.responses.AuthResponse;
@@ -33,7 +34,7 @@ public class TestAuthenticationHelper {
         var user = userService.registerCitizen(new RegisterUserCommand(firstName, lastName, email, PASSWORD));
 
         if (role != UserRole.CITIZEN) {
-            userService.changeUserRole(user.getId(), role);
+            userService.changeUserRole(new ChangeUserRoleCommand(user.getId(), role));
         }
 
         String loginBody = """

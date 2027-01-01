@@ -1,5 +1,7 @@
 package com.cityfeedback.backend.feedbackmanagement.presentation.controllers;
 
+import com.cityfeedback.backend.feedbackmanagement.application.commands.CreateCategoryCommand;
+import com.cityfeedback.backend.feedbackmanagement.application.commands.UpdateCategoryCommand;
 import com.cityfeedback.backend.feedbackmanagement.application.services.CategoryService;
 import com.cityfeedback.backend.feedbackmanagement.domain.model.FeedbackCategory;
 import com.cityfeedback.backend.feedbackmanagement.presentation.requests.CreateCategoryRequest;
@@ -76,7 +78,8 @@ public class CategoryController {
         @ApiResponse(responseCode = "403", description = "Administrator permissions required")
     })
     public ResponseEntity<CategoryResponse> createCategory(@Valid @RequestBody CreateCategoryRequest request) {
-        FeedbackCategory category = categoryService.createCategory(request.name(), request.description());
+        FeedbackCategory category =
+                categoryService.createCategory(new CreateCategoryCommand(request.name(), request.description()));
 
         return ResponseEntity.status(HttpStatus.CREATED).body(CategoryResponse.from(category));
     }
@@ -96,8 +99,8 @@ public class CategoryController {
     })
     public ResponseEntity<CategoryResponse> updateCategory(
             @PathVariable UUID categoryId, @Valid @RequestBody UpdateCategoryRequest request) {
-        FeedbackCategory category =
-                categoryService.updateCategory(categoryId, request.name(), request.description(), request.active());
+        FeedbackCategory category = categoryService.updateCategory(
+                new UpdateCategoryCommand(categoryId, request.name(), request.description(), request.active()));
 
         return ResponseEntity.ok(CategoryResponse.from(category));
     }

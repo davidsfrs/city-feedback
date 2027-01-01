@@ -1,6 +1,9 @@
 package com.cityfeedback.backend.usermanagement.presentation.controllers;
 
 import com.cityfeedback.backend.common.security.AuthenticatedUser;
+import com.cityfeedback.backend.usermanagement.application.commands.ActivateUserCommand;
+import com.cityfeedback.backend.usermanagement.application.commands.ChangeUserRoleCommand;
+import com.cityfeedback.backend.usermanagement.application.commands.DeactivateUserCommand;
 import com.cityfeedback.backend.usermanagement.application.services.UserService;
 import com.cityfeedback.backend.usermanagement.presentation.requests.ChangeUserRoleRequest;
 import com.cityfeedback.backend.usermanagement.presentation.responses.UserResponse;
@@ -64,7 +67,7 @@ public class AdminUserController {
             throw new AccessDeniedException("Administrators cannot change their own role");
         }
 
-        userService.changeUserRole(userId, request.role());
+        userService.changeUserRole(new ChangeUserRoleCommand(userId, request.role()));
     }
 
     @Operation(
@@ -83,7 +86,7 @@ public class AdminUserController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deactivateUser(
             @PathVariable UUID userId, @AuthenticationPrincipal AuthenticatedUser authenticatedUser) {
-        userService.deactivateUser(userId, authenticatedUser.getUserId());
+        userService.deactivateUser(new DeactivateUserCommand(userId, authenticatedUser.getUserId()));
     }
 
     @Operation(
@@ -98,6 +101,6 @@ public class AdminUserController {
     @PatchMapping("/{userId}/activate")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void activateUser(@PathVariable UUID userId) {
-        userService.activateUser(userId);
+        userService.activateUser(new ActivateUserCommand(userId));
     }
 }

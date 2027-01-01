@@ -6,7 +6,11 @@ import static org.mockito.Mockito.*;
 
 import com.cityfeedback.backend.common.application.ports.DomainEventPublisher;
 import com.cityfeedback.backend.common.security.UserRole;
+import com.cityfeedback.backend.usermanagement.application.commands.ActivateUserCommand;
+import com.cityfeedback.backend.usermanagement.application.commands.ChangeUserRoleCommand;
+import com.cityfeedback.backend.usermanagement.application.commands.DeactivateUserCommand;
 import com.cityfeedback.backend.usermanagement.application.commands.RegisterUserCommand;
+import com.cityfeedback.backend.usermanagement.application.commands.UpdateOwnNameCommand;
 import com.cityfeedback.backend.usermanagement.application.exceptions.InvalidCredentialsException;
 import com.cityfeedback.backend.usermanagement.application.ports.PasswordHasher;
 import com.cityfeedback.backend.usermanagement.application.services.UserService;
@@ -64,7 +68,7 @@ class UserServiceTest {
     private User registerAdmin(String email) {
         User admin = userService.registerCitizen(registrationCommand("Admin", "User", email, "securePassword123"));
 
-        userService.changeUserRole(admin.getId(), UserRole.ADMIN);
+        userService.changeUserRole(new ChangeUserRoleCommand(admin.getId(), UserRole.ADMIN));
 
         return admin;
     }
@@ -106,7 +110,7 @@ class UserServiceTest {
         User user = userService.registerCitizen(
                 registrationCommand("Max", "Mustermann", "max@example.com", "securePassword123"));
 
-        userService.deactivateUser(user.getId(), UUID.randomUUID());
+        userService.deactivateUser(new DeactivateUserCommand(user.getId(), UUID.randomUUID()));
 
         assertEquals(AccountStatus.INACTIVE, user.getAccountStatus());
     }
@@ -114,7 +118,8 @@ class UserServiceTest {
     @Test
     void shouldThrowExceptionWhenDeactivatingUnknownUser() {
         assertThrows(
-                UserNotFoundException.class, () -> userService.deactivateUser(UUID.randomUUID(), UUID.randomUUID()));
+                UserNotFoundException.class,
+                () -> userService.deactivateUser(new DeactivateUserCommand(UUID.randomUUID(), UUID.randomUUID())));
     }
 
     @Test
@@ -122,15 +127,17 @@ class UserServiceTest {
         User user = userService.registerCitizen(
                 registrationCommand("Max", "Mustermann", "max@example.com", "securePassword123"));
 
-        userService.deactivateUser(user.getId(), UUID.randomUUID());
-        userService.activateUser(user.getId());
+        userService.deactivateUser(new DeactivateUserCommand(user.getId(), UUID.randomUUID()));
+        userService.activateUser(new ActivateUserCommand(user.getId()));
 
         assertEquals(AccountStatus.ACTIVE, user.getAccountStatus());
     }
 
     @Test
     void shouldThrowExceptionWhenActivatingUnknownUser() {
-        assertThrows(UserNotFoundException.class, () -> userService.activateUser(UUID.randomUUID()));
+        assertThrows(
+                UserNotFoundException.class,
+                () -> userService.activateUser(new ActivateUserCommand(UUID.randomUUID())));
     }
 
     @Test
@@ -181,7 +188,7 @@ class UserServiceTest {
         User user = userService.registerCitizen(
                 registrationCommand("Max", "Mustermann", "max@example.com", "securePassword123"));
 
-        userService.deactivateUser(user.getId(), UUID.randomUUID());
+        userService.deactivateUser(new DeactivateUserCommand(user.getId(), UUID.randomUUID()));
 
         assertThrows(
                 InvalidCredentialsException.class, () -> userService.login("max@example.com", "securePassword123"));
@@ -197,7 +204,7 @@ class UserServiceTest {
         User user = userService.registerCitizen(
                 registrationCommand("Max", "Mustermann", "max@example.com", "securePassword123"));
 
-        userService.deactivateUser(user.getId(), UUID.randomUUID());
+        userService.deactivateUser(new DeactivateUserCommand(user.getId(), UUID.randomUUID()));
 
         InvalidCredentialsException exception = assertThrows(
                 InvalidCredentialsException.class, () -> userService.login("max@example.com", "securePassword123"));
@@ -210,7 +217,7 @@ class UserServiceTest {
         User user = userService.registerCitizen(
                 registrationCommand("Max", "Mustermann", "max@example.com", "securePassword123"));
 
-        userService.changeUserRole(user.getId(), UserRole.STAFF);
+        userService.changeUserRole(new ChangeUserRoleCommand(user.getId(), UserRole.STAFF));
 
         assertEquals(UserRole.STAFF, user.getRole());
 
@@ -220,7 +227,9 @@ class UserServiceTest {
 
     @Test
     void shouldRejectRoleChangeForUnknownUser() {
-        assertThrows(UserNotFoundException.class, () -> userService.changeUserRole(UUID.randomUUID(), UserRole.STAFF));
+        assertThrows(
+                UserNotFoundException.class,
+                () -> userService.changeUserRole(new ChangeUserRoleCommand(UUID.randomUUID(), UserRole.STAFF)));
     }
 
     @Test
@@ -253,7 +262,7 @@ class UserServiceTest {
         User user = userService.registerCitizen(
                 registrationCommand("Max", "Mustermann", "max.service-update@example.com", "password123"));
 
-        userService.updateOwnName(user.getId(), "Maximilian", "Muster");
+        userService.updateOwnName(new UpdateOwnNameCommand(user.getId(), "Maximilian", "Muster"));
 
         User updatedUser = repository.findById(user.getId()).orElseThrow();
 
@@ -309,9 +318,11 @@ class UserServiceTest {
         User admin = userService.registerCitizen(
                 registrationCommand("Maria", "Schneider", "admin@example.com", "securePassword123"));
 
-        userService.changeUserRole(admin.getId(), UserRole.ADMIN);
+        userService.changeUserRole(new ChangeUserRoleCommand(admin.getId(), UserRole.ADMIN));
 
-        assertThrows(SelfDeactivationException.class, () -> userService.deactivateUser(admin.getId(), admin.getId()));
+        assertThrows(
+                SelfDeactivationException.class,
+                () -> userService.deactivateUser(new DeactivateUserCommand(admin.getId(), admin.getId())));
 
         assertEquals(AccountStatus.ACTIVE, admin.getAccountStatus());
     }
@@ -324,10 +335,10 @@ class UserServiceTest {
         User targetAdmin = userService.registerCitizen(
                 registrationCommand("Thomas", "Müller", "other-admin@example.com", "securePassword123"));
 
-        userService.changeUserRole(actingAdmin.getId(), UserRole.ADMIN);
-        userService.changeUserRole(targetAdmin.getId(), UserRole.ADMIN);
+        userService.changeUserRole(new ChangeUserRoleCommand(actingAdmin.getId(), UserRole.ADMIN));
+        userService.changeUserRole(new ChangeUserRoleCommand(targetAdmin.getId(), UserRole.ADMIN));
 
-        userService.deactivateUser(targetAdmin.getId(), actingAdmin.getId());
+        userService.deactivateUser(new DeactivateUserCommand(targetAdmin.getId(), actingAdmin.getId()));
 
         assertEquals(AccountStatus.INACTIVE, targetAdmin.getAccountStatus());
         assertEquals(AccountStatus.ACTIVE, actingAdmin.getAccountStatus());
@@ -337,7 +348,9 @@ class UserServiceTest {
     void shouldRejectDemotingLastActiveAdminToCitizen() {
         User admin = registerAdmin("admin@example.com");
 
-        assertThrows(LastActiveAdminException.class, () -> userService.changeUserRole(admin.getId(), UserRole.CITIZEN));
+        assertThrows(
+                LastActiveAdminException.class,
+                () -> userService.changeUserRole(new ChangeUserRoleCommand(admin.getId(), UserRole.CITIZEN)));
 
         assertEquals(UserRole.ADMIN, admin.getRole());
     }
@@ -346,7 +359,9 @@ class UserServiceTest {
     void shouldRejectDemotingLastActiveAdminToStaff() {
         User admin = registerAdmin("admin@example.com");
 
-        assertThrows(LastActiveAdminException.class, () -> userService.changeUserRole(admin.getId(), UserRole.STAFF));
+        assertThrows(
+                LastActiveAdminException.class,
+                () -> userService.changeUserRole(new ChangeUserRoleCommand(admin.getId(), UserRole.STAFF)));
 
         assertEquals(UserRole.ADMIN, admin.getRole());
     }
@@ -356,7 +371,8 @@ class UserServiceTest {
         User admin = registerAdmin("admin@example.com");
 
         assertThrows(
-                LastActiveAdminException.class, () -> userService.deactivateUser(admin.getId(), UUID.randomUUID()));
+                LastActiveAdminException.class,
+                () -> userService.deactivateUser(new DeactivateUserCommand(admin.getId(), UUID.randomUUID())));
 
         assertEquals(AccountStatus.ACTIVE, admin.getAccountStatus());
     }
@@ -366,7 +382,7 @@ class UserServiceTest {
         User firstAdmin = registerAdmin("first-admin@example.com");
         User secondAdmin = registerAdmin("second-admin@example.com");
 
-        userService.changeUserRole(firstAdmin.getId(), UserRole.CITIZEN);
+        userService.changeUserRole(new ChangeUserRoleCommand(firstAdmin.getId(), UserRole.CITIZEN));
 
         assertEquals(UserRole.CITIZEN, firstAdmin.getRole());
         assertEquals(UserRole.ADMIN, secondAdmin.getRole());
@@ -377,10 +393,11 @@ class UserServiceTest {
         User activeAdmin = registerAdmin("active-admin@example.com");
         User inactiveAdmin = registerAdmin("inactive-admin@example.com");
 
-        userService.deactivateUser(inactiveAdmin.getId(), activeAdmin.getId());
+        userService.deactivateUser(new DeactivateUserCommand(inactiveAdmin.getId(), activeAdmin.getId()));
 
         assertThrows(
-                LastActiveAdminException.class, () -> userService.changeUserRole(activeAdmin.getId(), UserRole.STAFF));
+                LastActiveAdminException.class,
+                () -> userService.changeUserRole(new ChangeUserRoleCommand(activeAdmin.getId(), UserRole.STAFF)));
 
         assertEquals(UserRole.ADMIN, activeAdmin.getRole());
     }
@@ -390,9 +407,9 @@ class UserServiceTest {
         User activeAdmin = registerAdmin("active-admin@example.com");
         User inactiveAdmin = registerAdmin("inactive-admin@example.com");
 
-        userService.deactivateUser(inactiveAdmin.getId(), activeAdmin.getId());
+        userService.deactivateUser(new DeactivateUserCommand(inactiveAdmin.getId(), activeAdmin.getId()));
 
-        userService.changeUserRole(inactiveAdmin.getId(), UserRole.CITIZEN);
+        userService.changeUserRole(new ChangeUserRoleCommand(inactiveAdmin.getId(), UserRole.CITIZEN));
 
         assertEquals(UserRole.CITIZEN, inactiveAdmin.getRole());
         assertEquals(AccountStatus.INACTIVE, inactiveAdmin.getAccountStatus());
@@ -402,7 +419,7 @@ class UserServiceTest {
     void shouldAllowKeepingTheAdminRoleForTheLastActiveAdmin() {
         User admin = registerAdmin("admin@example.com");
 
-        assertDoesNotThrow(() -> userService.changeUserRole(admin.getId(), UserRole.ADMIN));
+        assertDoesNotThrow(() -> userService.changeUserRole(new ChangeUserRoleCommand(admin.getId(), UserRole.ADMIN)));
 
         assertEquals(UserRole.ADMIN, admin.getRole());
     }
@@ -412,11 +429,11 @@ class UserServiceTest {
         User firstAdmin = registerAdmin("first-admin@example.com");
         User secondAdmin = registerAdmin("second-admin@example.com");
 
-        userService.deactivateUser(secondAdmin.getId(), firstAdmin.getId());
+        userService.deactivateUser(new DeactivateUserCommand(secondAdmin.getId(), firstAdmin.getId()));
 
-        userService.activateUser(secondAdmin.getId());
+        userService.activateUser(new ActivateUserCommand(secondAdmin.getId()));
 
-        userService.changeUserRole(firstAdmin.getId(), UserRole.STAFF);
+        userService.changeUserRole(new ChangeUserRoleCommand(firstAdmin.getId(), UserRole.STAFF));
 
         assertEquals(UserRole.STAFF, firstAdmin.getRole());
         assertEquals(AccountStatus.ACTIVE, secondAdmin.getAccountStatus());
@@ -436,7 +453,7 @@ class UserServiceTest {
                 start.await();
 
                 try {
-                    userService.changeUserRole(firstAdmin.getId(), UserRole.CITIZEN);
+                    userService.changeUserRole(new ChangeUserRoleCommand(firstAdmin.getId(), UserRole.CITIZEN));
                     return true;
                 } catch (LastActiveAdminException exception) {
                     return false;
@@ -448,7 +465,7 @@ class UserServiceTest {
                 start.await();
 
                 try {
-                    userService.deactivateUser(secondAdmin.getId(), firstAdmin.getId());
+                    userService.deactivateUser(new DeactivateUserCommand(secondAdmin.getId(), firstAdmin.getId()));
                     return true;
                 } catch (LastActiveAdminException exception) {
                     return false;
