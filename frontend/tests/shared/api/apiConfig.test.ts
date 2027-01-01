@@ -1,5 +1,5 @@
-import {afterEach, describe, expect, it, vi} from 'vitest'
-import {getApiBaseUrl} from "../../../src/shared/api/apiConfig.ts";
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { getApiBaseUrl } from '../../../src/shared/api/apiConfig.ts'
 
 describe('API configuration', () => {
     afterEach(() => {
@@ -16,17 +16,13 @@ describe('API configuration', () => {
 it('throws an error when the backend base URL is missing', () => {
     vi.stubEnv('VITE_API_BASE_URL', undefined)
 
-    expect(() => getApiBaseUrl()).toThrow(
-        'VITE_API_BASE_URL is not configured',
-    )
+    expect(() => getApiBaseUrl()).toThrow('VITE_API_BASE_URL is not configured')
 })
 
 it('throws an error when the backend base URL is empty', () => {
     vi.stubEnv('VITE_API_BASE_URL', '')
 
-    expect(() => getApiBaseUrl()).toThrow(
-        'VITE_API_BASE_URL is not configured',
-    )
+    expect(() => getApiBaseUrl()).toThrow('VITE_API_BASE_URL is not configured')
 })
 
 it('removes a trailing slash from the backend base URL', () => {

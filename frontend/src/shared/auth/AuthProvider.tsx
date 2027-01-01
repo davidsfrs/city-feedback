@@ -1,6 +1,6 @@
-import {type ReactNode, useState} from 'react'
-import {AuthContext} from './AuthContext'
-import type {AuthResponse} from './authTypes'
+import { type ReactNode, useState } from 'react'
+import { AuthContext } from './AuthContext'
+import type { AuthResponse } from './authTypes'
 
 const SESSION_STORAGE_KEY = 'cityfeedback.auth'
 
@@ -54,17 +54,12 @@ function readStoredSession(): AuthResponse | null {
     }
 }
 
-export function AuthProvider({children}: { children: ReactNode }) {
-    const [session, setSession] = useState<AuthResponse | null>(
-        readStoredSession,
-    )
+export function AuthProvider({ children }: { children: ReactNode }) {
+    const [session, setSession] = useState<AuthResponse | null>(readStoredSession)
 
     const login = (response: AuthResponse) => {
         try {
-            sessionStorage.setItem(
-                SESSION_STORAGE_KEY,
-                JSON.stringify(response),
-            )
+            sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(response))
         } catch {
             // Die Anmeldung funktioniert auch ohne verfügbare Speicherung.
         }
@@ -79,10 +74,10 @@ export function AuthProvider({children}: { children: ReactNode }) {
 
     const user = session
         ? {
-            userId: session.userId,
-            email: session.email,
-            role: session.role,
-        }
+              userId: session.userId,
+              email: session.email,
+              role: session.role,
+          }
         : null
 
     return (

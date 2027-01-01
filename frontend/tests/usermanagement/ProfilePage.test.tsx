@@ -1,19 +1,22 @@
-import {render, screen, waitFor} from '@testing-library/react'
-import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
+import { render, screen, waitFor } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import ProfilePage from '../../src/features/usermanagement/pages/ProfilePage.tsx'
-import {apiClient} from '../../src/shared/api/apiClient.ts'
-import {AuthProvider} from '../../src/shared/auth/AuthProvider.tsx'
+import { apiClient } from '../../src/shared/api/apiClient.ts'
+import { AuthProvider } from '../../src/shared/auth/AuthProvider.tsx'
 import userEvent from '@testing-library/user-event'
 
 describe('ProfilePage', () => {
     beforeEach(() => {
-        sessionStorage.setItem('cityfeedback.auth', JSON.stringify({
-            token: 'test-token',
-            tokenType: 'Bearer',
-            userId: 'user-1',
-            email: 'anna@example.com',
-            role: 'CITIZEN',
-        }))
+        sessionStorage.setItem(
+            'cityfeedback.auth',
+            JSON.stringify({
+                token: 'test-token',
+                tokenType: 'Bearer',
+                userId: 'user-1',
+                email: 'anna@example.com',
+                role: 'CITIZEN',
+            }),
+        )
 
         vi.spyOn(apiClient, 'get').mockResolvedValue({
             id: 'user-1',
@@ -33,7 +36,7 @@ describe('ProfilePage', () => {
     function renderProfilePage() {
         return render(
             <AuthProvider>
-                <ProfilePage/>
+                <ProfilePage />
             </AuthProvider>,
         )
     }
@@ -71,16 +74,11 @@ describe('ProfilePage', () => {
 
         await screen.findByLabelText('Vorname')
 
-        expect(apiClient.get).toHaveBeenCalledWith(
-            '/api/users/me',
-            'test-token',
-        )
+        expect(apiClient.get).toHaveBeenCalledWith('/api/users/me', 'test-token')
     })
 
     it('displays an error message when loading the profile fails', async () => {
-        vi.mocked(apiClient.get).mockRejectedValueOnce(
-            new Error('Network request failed'),
-        )
+        vi.mocked(apiClient.get).mockRejectedValueOnce(new Error('Network request failed'))
 
         renderProfilePage()
 
@@ -138,7 +136,7 @@ describe('ProfilePage', () => {
         await user.clear(lastNameInput)
         await user.type(lastNameInput, 'Müller')
 
-        await user.click(screen.getByRole('button', {name: 'Änderungen speichern'}))
+        await user.click(screen.getByRole('button', { name: 'Änderungen speichern' }))
 
         expect(patchSpy).toHaveBeenCalledTimes(1)
         expect(patchSpy).toHaveBeenCalledWith(
@@ -174,7 +172,7 @@ describe('ProfilePage', () => {
         await user.clear(lastNameInput)
         await user.type(lastNameInput, 'müller')
 
-        await user.click(screen.getByRole('button', {name: 'Änderungen speichern'}))
+        await user.click(screen.getByRole('button', { name: 'Änderungen speichern' }))
 
         await waitFor(() => {
             expect(firstNameInput).toHaveValue('Maria')
@@ -201,9 +199,7 @@ describe('ProfilePage', () => {
         await user.clear(firstNameInput)
         await user.type(firstNameInput, 'Maria')
 
-        await user.click(
-            screen.getByRole('button', {name: 'Änderungen speichern'}),
-        )
+        await user.click(screen.getByRole('button', { name: 'Änderungen speichern' }))
 
         expect(await screen.findByRole('status')).toHaveTextContent(
             'Das Profil wurde erfolgreich aktualisiert.',
@@ -219,7 +215,7 @@ describe('ProfilePage', () => {
         const firstNameInput = await screen.findByLabelText('Vorname')
 
         await user.clear(firstNameInput)
-        await user.click(screen.getByRole('button', {name: 'Änderungen speichern'}))
+        await user.click(screen.getByRole('button', { name: 'Änderungen speichern' }))
 
         expect(await screen.findByRole('alert')).toHaveTextContent(
             'Der Vorname darf nicht leer sein.',
@@ -246,7 +242,7 @@ describe('ProfilePage', () => {
             await user.type(input, value)
         }
 
-        await user.click(screen.getByRole('button', {name: 'Änderungen speichern'}))
+        await user.click(screen.getByRole('button', { name: 'Änderungen speichern' }))
 
         expect(await screen.findByRole('alert')).toHaveTextContent(message)
         expect(patchSpy).not.toHaveBeenCalled()
@@ -255,9 +251,7 @@ describe('ProfilePage', () => {
     it('displays an error message when updating the profile fails', async () => {
         const user = userEvent.setup()
 
-        vi.spyOn(apiClient, 'patch').mockRejectedValueOnce(
-            new Error('Network request failed'),
-        )
+        vi.spyOn(apiClient, 'patch').mockRejectedValueOnce(new Error('Network request failed'))
 
         renderProfilePage()
 
@@ -266,7 +260,7 @@ describe('ProfilePage', () => {
         await user.clear(firstNameInput)
         await user.type(firstNameInput, 'Maria')
 
-        await user.click(screen.getByRole('button', {name: 'Änderungen speichern'}))
+        await user.click(screen.getByRole('button', { name: 'Änderungen speichern' }))
 
         expect(await screen.findByRole('alert')).toHaveTextContent(
             'Das Profil konnte nicht aktualisiert werden.',
@@ -278,9 +272,7 @@ describe('ProfilePage', () => {
     it('preserves unsaved changes after a failed update', async () => {
         const user = userEvent.setup()
 
-        vi.spyOn(apiClient, 'patch').mockRejectedValueOnce(
-            new Error('Network request failed'),
-        )
+        vi.spyOn(apiClient, 'patch').mockRejectedValueOnce(new Error('Network request failed'))
 
         renderProfilePage()
 
@@ -293,7 +285,7 @@ describe('ProfilePage', () => {
         await user.clear(lastNameInput)
         await user.type(lastNameInput, 'Müller')
 
-        await user.click(screen.getByRole('button', {name: 'Änderungen speichern'}))
+        await user.click(screen.getByRole('button', { name: 'Änderungen speichern' }))
 
         await screen.findByRole('alert')
 
@@ -308,9 +300,7 @@ describe('ProfilePage', () => {
 
         renderProfilePage()
 
-        await user.click(
-            await screen.findByRole('button', {name: 'Änderungen speichern'}),
-        )
+        await user.click(await screen.findByRole('button', { name: 'Änderungen speichern' }))
 
         expect(await screen.findByRole('alert')).toHaveTextContent(
             'Das Profil konnte nicht aktualisiert werden.',
@@ -336,7 +326,7 @@ describe('ProfilePage', () => {
         await user.clear(firstNameInput)
         await user.type(firstNameInput, 'Maria')
 
-        await user.click(screen.getByRole('button', {name: 'Änderungen speichern'}))
+        await user.click(screen.getByRole('button', { name: 'Änderungen speichern' }))
 
         await screen.findByRole('status')
 
@@ -348,9 +338,7 @@ describe('ProfilePage', () => {
     it('displays the full name of the signed-in user in the profile header', async () => {
         renderProfilePage()
 
-        expect(
-            await screen.findByRole('heading', {name: 'Anna Schmidt'}),
-        ).toBeInTheDocument()
+        expect(await screen.findByRole('heading', { name: 'Anna Schmidt' })).toBeInTheDocument()
     })
 
     it('displays the user role as non-editable text', async () => {
@@ -363,9 +351,7 @@ describe('ProfilePage', () => {
     it('displays the profile page heading', async () => {
         renderProfilePage()
 
-        expect(
-            await screen.findByRole('heading', {name: 'Mein Profil'}),
-        ).toBeInTheDocument()
+        expect(await screen.findByRole('heading', { name: 'Mein Profil' })).toBeInTheDocument()
     })
 
     it('displays the initials of the signed-in user', async () => {
@@ -381,6 +367,4 @@ describe('ProfilePage', () => {
             await screen.findByText('Persönliche Daten und Kontoeinstellungen'),
         ).toBeInTheDocument()
     })
-
-
 })

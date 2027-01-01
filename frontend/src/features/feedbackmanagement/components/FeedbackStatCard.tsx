@@ -1,4 +1,4 @@
-import type {LucideIcon} from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
 
 type FeedbackStatCardProps = {
     id: string
@@ -18,13 +18,13 @@ const statTones = {
 }
 
 export default function FeedbackStatCard({
-                                             id,
-                                             label,
-                                             value,
-                                             icon: Icon,
-                                             tone = 'blue',
-                                             hint,
-                                         }: FeedbackStatCardProps) {
+    id,
+    label,
+    value,
+    icon: Icon,
+    tone = 'blue',
+    hint,
+}: FeedbackStatCardProps) {
     return (
         <div
             data-testid={id}
@@ -32,27 +32,17 @@ export default function FeedbackStatCard({
         >
             <div className="flex items-start justify-between">
                 <div>
-                    <p className="text-sm font-medium text-slate-500">
-                        {label}
-                    </p>
+                    <p className="text-sm font-medium text-slate-500">{label}</p>
 
-                    <p className="mt-2 text-3xl font-bold tracking-tight text-[#172B4D]">
-                        {value}
-                    </p>
+                    <p className="mt-2 text-3xl font-bold tracking-tight text-[#172B4D]">{value}</p>
                 </div>
 
-                <div
-                    className={`grid h-11 w-11 place-items-center rounded-xl ${statTones[tone]}`}
-                >
-                    <Icon size={21}/>
+                <div className={`grid h-11 w-11 place-items-center rounded-xl ${statTones[tone]}`}>
+                    <Icon size={21} />
                 </div>
             </div>
 
-            {hint && (
-                <p className="mt-3 text-xs text-slate-400">
-                    {hint}
-                </p>
-            )}
+            {hint && <p className="mt-3 text-xs text-slate-400">{hint}</p>}
         </div>
     )
 }

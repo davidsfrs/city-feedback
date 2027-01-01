@@ -1,10 +1,10 @@
-import {act, renderHook} from '@testing-library/react'
-import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
-import {AuthProvider} from '../../../src/shared/auth/AuthProvider'
-import {useAuth} from '../../../src/shared/auth/useAuth'
-import {apiClient} from '../../../src/shared/api/apiClient'
-import {useAuthenticatedApi} from '../../../src/shared/api/useAuthenticatedApi'
-import {ApiError} from '../../../src/shared/api/apiError'
+import { act, renderHook } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { AuthProvider } from '../../../src/shared/auth/AuthProvider'
+import { useAuth } from '../../../src/shared/auth/useAuth'
+import { apiClient } from '../../../src/shared/api/apiClient'
+import { useAuthenticatedApi } from '../../../src/shared/api/useAuthenticatedApi'
+import { ApiError } from '../../../src/shared/api/apiError'
 
 describe('useAuthenticatedApi', () => {
     beforeEach(() => {
@@ -19,12 +19,12 @@ describe('useAuthenticatedApi', () => {
     it('passes the current token to authenticated GET requests', async () => {
         const getSpy = vi.spyOn(apiClient, 'get').mockResolvedValue(null)
 
-        const {result} = renderHook(
+        const { result } = renderHook(
             () => ({
                 auth: useAuth(),
                 api: useAuthenticatedApi(),
             }),
-            {wrapper: AuthProvider},
+            { wrapper: AuthProvider },
         )
 
         act(() => {
@@ -39,10 +39,7 @@ describe('useAuthenticatedApi', () => {
 
         await result.current.api.get('/api/users/me')
 
-        expect(getSpy).toHaveBeenCalledWith(
-            '/api/users/me',
-            'jwt-test-token',
-        )
+        expect(getSpy).toHaveBeenCalledWith('/api/users/me', 'jwt-test-token')
     })
 
     it.each(['post', 'patch'] as const)(
@@ -50,12 +47,12 @@ describe('useAuthenticatedApi', () => {
         async (method) => {
             const spy = vi.spyOn(apiClient, method).mockResolvedValue(null)
 
-            const {result} = renderHook(
+            const { result } = renderHook(
                 () => ({
                     auth: useAuth(),
                     api: useAuthenticatedApi(),
                 }),
-                {wrapper: AuthProvider},
+                { wrapper: AuthProvider },
             )
 
             act(() => {
@@ -68,15 +65,11 @@ describe('useAuthenticatedApi', () => {
                 })
             })
 
-            const requestBody = {firstName: 'Anna'}
+            const requestBody = { firstName: 'Anna' }
 
             await result.current.api[method]('/api/example', requestBody)
 
-            expect(spy).toHaveBeenCalledWith(
-                '/api/example',
-                requestBody,
-                'jwt-test-token',
-            )
+            expect(spy).toHaveBeenCalledWith('/api/example', requestBody, 'jwt-test-token')
         },
     )
 
@@ -85,14 +78,9 @@ describe('useAuthenticatedApi', () => {
         async (method) => {
             const spy = vi.spyOn(apiClient, method).mockResolvedValue(null)
 
-            const {result} = renderHook(
-                () => useAuthenticatedApi(),
-                {wrapper: AuthProvider},
-            )
+            const { result } = renderHook(() => useAuthenticatedApi(), { wrapper: AuthProvider })
 
-            await expect(
-                result.current[method]('/api/example'),
-            ).rejects.toBeInstanceOf(ApiError)
+            await expect(result.current[method]('/api/example')).rejects.toBeInstanceOf(ApiError)
 
             expect(spy).not.toHaveBeenCalled()
         },
@@ -103,12 +91,12 @@ describe('useAuthenticatedApi', () => {
 
         vi.spyOn(apiClient, 'get').mockRejectedValue(error)
 
-        const {result} = renderHook(
+        const { result } = renderHook(
             () => ({
                 auth: useAuth(),
                 api: useAuthenticatedApi(),
             }),
-            {wrapper: AuthProvider},
+            { wrapper: AuthProvider },
         )
 
         act(() => {
@@ -122,9 +110,7 @@ describe('useAuthenticatedApi', () => {
         })
 
         await act(async () => {
-            await expect(
-                result.current.api.get('/api/users/me'),
-            ).rejects.toBe(error)
+            await expect(result.current.api.get('/api/users/me')).rejects.toBe(error)
         })
 
         expect(result.current.auth.token).toBeNull()
@@ -139,12 +125,12 @@ describe('useAuthenticatedApi', () => {
 
             vi.spyOn(apiClient, 'get').mockRejectedValue(error)
 
-            const {result} = renderHook(
+            const { result } = renderHook(
                 () => ({
                     auth: useAuth(),
                     api: useAuthenticatedApi(),
                 }),
-                {wrapper: AuthProvider},
+                { wrapper: AuthProvider },
             )
 
             act(() => {
@@ -158,9 +144,7 @@ describe('useAuthenticatedApi', () => {
             })
 
             await act(async () => {
-                await expect(
-                    result.current.api.get('/api/users/me'),
-                ).rejects.toBe(error)
+                await expect(result.current.api.get('/api/users/me')).rejects.toBe(error)
             })
 
             expect(result.current.auth.token).toBe('valid-token')

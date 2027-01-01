@@ -1,12 +1,12 @@
-import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
-import {render, screen, within} from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
 import CategoryManagementPage from '../../src/features/feedbackmanagement/pages/CategoryManagementPage'
-import type {Category} from '../../src/features/feedbackmanagement/types/category'
-import {apiClient} from '../../src/shared/api/apiClient'
-import {AuthProvider} from '../../src/shared/auth/AuthProvider'
-import {ApiError} from '../../src/shared/api/apiError'
+import type { Category } from '../../src/features/feedbackmanagement/types/category'
+import { apiClient } from '../../src/shared/api/apiClient'
+import { AuthProvider } from '../../src/shared/auth/AuthProvider'
+import { ApiError } from '../../src/shared/api/apiError'
 
 const mockCategories: Category[] = [
     {
@@ -47,7 +47,7 @@ describe('CategoryManagementPage', () => {
     function renderCategoryManagementPage() {
         return render(
             <AuthProvider>
-                <CategoryManagementPage/>
+                <CategoryManagementPage />
             </AuthProvider>,
         )
     }
@@ -55,22 +55,20 @@ describe('CategoryManagementPage', () => {
     it('loads all categories for the administrator', async () => {
         renderCategoryManagementPage()
 
-        expect(await screen.findByRole('heading', {name: 'Kategorien verwalten'}))
-            .toBeInTheDocument()
+        expect(
+            await screen.findByRole('heading', { name: 'Kategorien verwalten' }),
+        ).toBeInTheDocument()
 
-        expect(apiClient.get).toHaveBeenCalledWith(
-            '/api/admin/categories',
-            'test-token',
-        )
+        expect(apiClient.get).toHaveBeenCalledWith('/api/admin/categories', 'test-token')
     })
 
     it('displays active and inactive categories', async () => {
         renderCategoryManagementPage()
 
-        expect(await screen.findByRole('heading', {name: 'Straßen und Verkehr'}))
-            .toBeInTheDocument()
-        expect(screen.getByRole('heading', {name: 'Müll und Sauberkeit'}))
-            .toBeInTheDocument()
+        expect(
+            await screen.findByRole('heading', { name: 'Straßen und Verkehr' }),
+        ).toBeInTheDocument()
+        expect(screen.getByRole('heading', { name: 'Müll und Sauberkeit' })).toBeInTheDocument()
         expect(screen.getByText('Aktiv')).toBeInTheDocument()
         expect(screen.getByText('Inaktiv')).toBeInTheDocument()
     })
@@ -82,20 +80,15 @@ describe('CategoryManagementPage', () => {
     })
 
     it('displays a loading message while categories are fetched', () => {
-        vi.mocked(apiClient.get).mockReturnValueOnce(new Promise(() => {
-        }))
+        vi.mocked(apiClient.get).mockReturnValueOnce(new Promise(() => {}))
 
         renderCategoryManagementPage()
 
-        expect(screen.getByRole('status')).toHaveTextContent(
-            'Kategorien werden geladen.',
-        )
+        expect(screen.getByRole('status')).toHaveTextContent('Kategorien werden geladen.')
     })
 
     it('displays an error when loading categories fails', async () => {
-        vi.mocked(apiClient.get).mockRejectedValueOnce(
-            new Error('Network request failed'),
-        )
+        vi.mocked(apiClient.get).mockRejectedValueOnce(new Error('Network request failed'))
 
         renderCategoryManagementPage()
 
@@ -109,20 +102,18 @@ describe('CategoryManagementPage', () => {
 
         renderCategoryManagementPage()
 
-        expect(await screen.findByText('Es sind noch keine Kategorien vorhanden.'))
-            .toBeInTheDocument()
+        expect(
+            await screen.findByText('Es sind noch keine Kategorien vorhanden.'),
+        ).toBeInTheDocument()
     })
 
     it('opens the create category dialog', async () => {
         const user = userEvent.setup()
         renderCategoryManagementPage()
 
-        await user.click(
-            await screen.findByRole('button', {name: 'Kategorie erstellen'}),
-        )
+        await user.click(await screen.findByRole('button', { name: 'Kategorie erstellen' }))
 
-        expect(screen.getByRole('dialog', {name: 'Neue Kategorie'}))
-            .toBeInTheDocument()
+        expect(screen.getByRole('dialog', { name: 'Neue Kategorie' })).toBeInTheDocument()
         expect(screen.getByLabelText('Name')).toBeInTheDocument()
         expect(screen.getByLabelText('Beschreibung')).toBeInTheDocument()
     })
@@ -139,15 +130,13 @@ describe('CategoryManagementPage', () => {
 
         renderCategoryManagementPage()
 
-        await user.click(
-            await screen.findByRole('button', {name: 'Kategorie erstellen'}),
-        )
+        await user.click(await screen.findByRole('button', { name: 'Kategorie erstellen' }))
         await user.type(screen.getByLabelText('Name'), 'Straßenbeleuchtung')
         await user.type(
             screen.getByLabelText('Beschreibung'),
             'Defekte oder fehlende Straßenlaternen.',
         )
-        await user.click(screen.getByRole('button', {name: 'Speichern'}))
+        await user.click(screen.getByRole('button', { name: 'Speichern' }))
 
         expect(postSpy).toHaveBeenCalledWith(
             '/api/admin/categories',
@@ -157,11 +146,10 @@ describe('CategoryManagementPage', () => {
             },
             'test-token',
         )
-        expect(await screen.findByRole('heading', {name: 'Straßenbeleuchtung'}))
-            .toBeInTheDocument()
-        expect(await screen.findByRole('status')).toHaveTextContent(
-            'Die Kategorie wurde erstellt.',
-        )
+        expect(
+            await screen.findByRole('heading', { name: 'Straßenbeleuchtung' }),
+        ).toBeInTheDocument()
+        expect(await screen.findByRole('status')).toHaveTextContent('Die Kategorie wurde erstellt.')
     })
 
     it('does not create a category with blank fields', async () => {
@@ -170,10 +158,8 @@ describe('CategoryManagementPage', () => {
 
         renderCategoryManagementPage()
 
-        await user.click(
-            await screen.findByRole('button', {name: 'Kategorie erstellen'}),
-        )
-        await user.click(screen.getByRole('button', {name: 'Speichern'}))
+        await user.click(await screen.findByRole('button', { name: 'Kategorie erstellen' }))
+        await user.click(screen.getByRole('button', { name: 'Speichern' }))
 
         expect(postSpy).not.toHaveBeenCalled()
         expect(await screen.findByRole('alert')).toHaveTextContent(
@@ -197,8 +183,7 @@ describe('CategoryManagementPage', () => {
             }),
         )
 
-        expect(screen.getByRole('dialog', {name: 'Kategorie bearbeiten'}))
-            .toBeInTheDocument()
+        expect(screen.getByRole('dialog', { name: 'Kategorie bearbeiten' })).toBeInTheDocument()
         expect(screen.getByLabelText('Name')).toHaveValue('Straßen und Verkehr')
         expect(screen.getByLabelText('Beschreibung')).toHaveValue(
             'Schäden an Straßen, Gehwegen und Verkehrsanlagen.',
@@ -219,14 +204,12 @@ describe('CategoryManagementPage', () => {
             name: 'Straßen und Verkehr',
         })
         const categoryCard = categoryHeading.closest('article') as HTMLElement
-        await user.click(
-            within(categoryCard).getByRole('button', {name: 'Bearbeiten'}),
-        )
+        await user.click(within(categoryCard).getByRole('button', { name: 'Bearbeiten' }))
 
         const nameInput = screen.getByLabelText('Name')
         await user.clear(nameInput)
         await user.type(nameInput, 'Straßen, Wege und Verkehr')
-        await user.click(screen.getByRole('button', {name: 'Speichern'}))
+        await user.click(screen.getByRole('button', { name: 'Speichern' }))
 
         expect(patchSpy).toHaveBeenCalledWith(
             '/api/admin/categories/category-1',
@@ -237,9 +220,11 @@ describe('CategoryManagementPage', () => {
             },
             'test-token',
         )
-        expect(await screen.findByRole('heading', {
-            name: 'Straßen, Wege und Verkehr',
-        })).toBeInTheDocument()
+        expect(
+            await screen.findByRole('heading', {
+                name: 'Straßen, Wege und Verkehr',
+            }),
+        ).toBeInTheDocument()
         expect(await screen.findByRole('status')).toHaveTextContent(
             'Die Kategorie wurde aktualisiert.',
         )
@@ -258,13 +243,11 @@ describe('CategoryManagementPage', () => {
             name: 'Straßen und Verkehr',
         })
         const categoryCard = categoryHeading.closest('article') as HTMLElement
-        await user.click(
-            within(categoryCard).getByRole('button', {name: 'Deaktivieren'}),
-        )
+        await user.click(within(categoryCard).getByRole('button', { name: 'Deaktivieren' }))
 
         expect(patchSpy).toHaveBeenCalledWith(
             '/api/admin/categories/category-1',
-            {active: false},
+            { active: false },
             'test-token',
         )
         expect(await within(categoryCard).findByText('Inaktiv')).toBeInTheDocument()
@@ -283,13 +266,11 @@ describe('CategoryManagementPage', () => {
             name: 'Müll und Sauberkeit',
         })
         const categoryCard = categoryHeading.closest('article') as HTMLElement
-        await user.click(
-            within(categoryCard).getByRole('button', {name: 'Aktivieren'}),
-        )
+        await user.click(within(categoryCard).getByRole('button', { name: 'Aktivieren' }))
 
         expect(patchSpy).toHaveBeenCalledWith(
             '/api/admin/categories/category-2',
-            {active: true},
+            { active: true },
             'test-token',
         )
         expect(await within(categoryCard).findByText('Aktiv')).toBeInTheDocument()
@@ -303,15 +284,13 @@ describe('CategoryManagementPage', () => {
 
         renderCategoryManagementPage()
 
-        await user.click(
-            await screen.findByRole('button', {name: 'Kategorie erstellen'}),
-        )
+        await user.click(await screen.findByRole('button', { name: 'Kategorie erstellen' }))
         await user.type(screen.getByLabelText('Name'), 'Straßen und Verkehr')
         await user.type(
             screen.getByLabelText('Beschreibung'),
             'Eine weitere Kategorie mit diesem Namen.',
         )
-        await user.click(screen.getByRole('button', {name: 'Speichern'}))
+        await user.click(screen.getByRole('button', { name: 'Speichern' }))
 
         expect(await screen.findByRole('alert')).toHaveTextContent(
             'Eine Kategorie mit diesem Namen existiert bereits.',

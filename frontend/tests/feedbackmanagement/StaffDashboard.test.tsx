@@ -1,10 +1,10 @@
-import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
-import {render, screen} from '@testing-library/react'
-import {MemoryRouter} from 'react-router'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { render, screen } from '@testing-library/react'
+import { MemoryRouter } from 'react-router'
 
 import StaffDashboard from '../../src/features/feedbackmanagement/pages/StaffDashboard'
-import {AuthProvider} from '../../src/shared/auth/AuthProvider'
-import {apiClient} from '../../src/shared/api/apiClient'
+import { AuthProvider } from '../../src/shared/auth/AuthProvider'
+import { apiClient } from '../../src/shared/api/apiClient'
 
 const categories = [
     {
@@ -93,14 +93,12 @@ const feedbacks = [
 ]
 
 function mockDashboardRequests(data = feedbacks) {
-    return vi.spyOn(apiClient, 'get').mockImplementation(
-        async (path) => {
-            if (path === '/api/staff/feedbacks') return data as never
-            if (path === '/api/categories') return categories as never
+    return vi.spyOn(apiClient, 'get').mockImplementation(async (path) => {
+        if (path === '/api/staff/feedbacks') return data as never
+        if (path === '/api/categories') return categories as never
 
-            return null
-        },
-    )
+        return null
+    })
 }
 
 function renderStaffDashboard() {
@@ -118,7 +116,7 @@ function renderStaffDashboard() {
     return render(
         <MemoryRouter initialEntries={['/staff']}>
             <AuthProvider>
-                <StaffDashboard/>
+                <StaffDashboard />
             </AuthProvider>
         </MemoryRouter>,
     )
@@ -145,25 +143,15 @@ describe('StaffDashboard', () => {
             }),
         ).toBeInTheDocument()
 
-        expect(
-            screen.getByText('Aktueller Stand aller städtischen Anliegen'),
-        ).toBeInTheDocument()
+        expect(screen.getByText('Aktueller Stand aller städtischen Anliegen')).toBeInTheDocument()
 
         expect(screen.getByText('Aktuelle Meldungen')).toBeInTheDocument()
 
-        expect(
-            screen.getByText('Schlagloch in der Hauptstraße'),
-        ).toBeInTheDocument()
+        expect(screen.getByText('Schlagloch in der Hauptstraße')).toBeInTheDocument()
 
-        expect(getSpy).toHaveBeenCalledWith(
-            '/api/staff/feedbacks',
-            'jwt-test-token',
-        )
+        expect(getSpy).toHaveBeenCalledWith('/api/staff/feedbacks', 'jwt-test-token')
 
-        expect(getSpy).toHaveBeenCalledWith(
-            '/api/categories',
-            'jwt-test-token',
-        )
+        expect(getSpy).toHaveBeenCalledWith('/api/categories', 'jwt-test-token')
     })
 
     it('calculates the dashboard statistics correctly', async () => {
@@ -171,9 +159,7 @@ describe('StaffDashboard', () => {
 
         renderStaffDashboard()
 
-        expect(
-            await screen.findByTestId('stat-total'),
-        ).toHaveTextContent('6')
+        expect(await screen.findByTestId('stat-total')).toHaveTextContent('6')
 
         expect(screen.getByTestId('stat-new')).toHaveTextContent('1')
         expect(screen.getByTestId('stat-review')).toHaveTextContent('1')
@@ -186,17 +172,11 @@ describe('StaffDashboard', () => {
 
         renderStaffDashboard()
 
-        expect(
-            await screen.findByTestId('feedback-row-feedback-1'),
-        ).toBeInTheDocument()
+        expect(await screen.findByTestId('feedback-row-feedback-1')).toBeInTheDocument()
 
-        expect(
-            screen.getByTestId('feedback-row-feedback-5'),
-        ).toBeInTheDocument()
+        expect(screen.getByTestId('feedback-row-feedback-5')).toBeInTheDocument()
 
-        expect(
-            screen.queryByTestId('feedback-row-feedback-6'),
-        ).not.toBeInTheDocument()
+        expect(screen.queryByTestId('feedback-row-feedback-6')).not.toBeInTheDocument()
     })
 
     it('sorts feedbacks by creation date with the newest first', async () => {
@@ -204,13 +184,9 @@ describe('StaffDashboard', () => {
 
         renderStaffDashboard()
 
-        const firstFiveRows = await screen.findAllByTestId(
-            /^feedback-row-feedback-/,
-        )
+        const firstFiveRows = await screen.findAllByTestId(/^feedback-row-feedback-/)
 
-        expect(
-            firstFiveRows.map((row) => row.getAttribute('data-testid')),
-        ).toEqual([
+        expect(firstFiveRows.map((row) => row.getAttribute('data-testid'))).toEqual([
             'feedback-row-feedback-1',
             'feedback-row-feedback-2',
             'feedback-row-feedback-3',
@@ -218,10 +194,7 @@ describe('StaffDashboard', () => {
             'feedback-row-feedback-5',
         ])
 
-        expect(firstFiveRows[0]).toHaveAttribute(
-            'href',
-            '/staff/feedback/feedback-1',
-        )
+        expect(firstFiveRows[0]).toHaveAttribute('href', '/staff/feedback/feedback-1')
     })
 
     it('provides a link to all feedbacks', async () => {
@@ -241,25 +214,21 @@ describe('StaffDashboard', () => {
 
         renderStaffDashboard()
 
-        expect(
-            await screen.findByText('Noch keine Meldungen eingegangen.'),
-        ).toBeInTheDocument()
+        expect(await screen.findByText('Noch keine Meldungen eingegangen.')).toBeInTheDocument()
 
         expect(screen.getByTestId('stat-total')).toHaveTextContent('0')
     })
 
     it('shows an error when loading feedbacks fails', async () => {
-        vi.spyOn(apiClient, 'get').mockImplementation(
-            async (path) => {
-                if (path === '/api/staff/feedbacks') {
-                    throw new Error('Network request failed')
-                }
+        vi.spyOn(apiClient, 'get').mockImplementation(async (path) => {
+            if (path === '/api/staff/feedbacks') {
+                throw new Error('Network request failed')
+            }
 
-                if (path === '/api/categories') return categories as never
+            if (path === '/api/categories') return categories as never
 
-                return null
-            },
-        )
+            return null
+        })
 
         renderStaffDashboard()
 

@@ -1,5 +1,5 @@
-import {BarChart3, CircleUserRound, FileText, UserCog, Users,} from 'lucide-react'
-import type {UserProfile} from '../types/profileTypes'
+import { BarChart3, CircleUserRound, FileText, UserCog, Users } from 'lucide-react'
+import type { UserProfile } from '../types/profileTypes'
 
 type AdminStatisticsProps = {
     users: UserProfile[]
@@ -8,16 +8,12 @@ type AdminStatisticsProps = {
 }
 
 export default function AdminStatistics({
-                                            users,
-                                            feedbackCount,
-                                            activeCategoryCount,
-                                        }: AdminStatisticsProps) {
-    const citizenCount = users.filter(
-        (user) => user.role === 'CITIZEN',
-    ).length
-    const staffCount = users.filter(
-        (user) => user.role === 'STAFF',
-    ).length
+    users,
+    feedbackCount,
+    activeCategoryCount,
+}: AdminStatisticsProps) {
+    const citizenCount = users.filter((user) => user.role === 'CITIZEN').length
+    const staffCount = users.filter((user) => user.role === 'STAFF').length
 
     const statistics = [
         {
@@ -43,21 +39,21 @@ export default function AdminStatistics({
         },
         ...(feedbackCount !== undefined && activeCategoryCount !== undefined
             ? [
-                {
-                    label: 'Anliegen',
-                    value: feedbackCount,
-                    hint: 'Alle eingegangenen Anliegen',
-                    icon: FileText,
-                    iconClassName: 'bg-amber-50 text-amber-600',
-                },
-                {
-                    label: 'Aktive Kategorien',
-                    value: activeCategoryCount,
-                    hint: 'Aktuell nutzbare Themenbereiche',
-                    icon: BarChart3,
-                    iconClassName: 'bg-emerald-50 text-emerald-600',
-                },
-            ]
+                  {
+                      label: 'Anliegen',
+                      value: feedbackCount,
+                      hint: 'Alle eingegangenen Anliegen',
+                      icon: FileText,
+                      iconClassName: 'bg-amber-50 text-amber-600',
+                  },
+                  {
+                      label: 'Aktive Kategorien',
+                      value: activeCategoryCount,
+                      hint: 'Aktuell nutzbare Themenbereiche',
+                      icon: BarChart3,
+                      iconClassName: 'bg-emerald-50 text-emerald-600',
+                  },
+              ]
             : []),
     ]
 
@@ -96,12 +92,10 @@ export default function AdminStatistics({
                             <div
                                 className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl ${statistic.iconClassName}`}
                             >
-                                <Icon size={21} aria-hidden="true"/>
+                                <Icon size={21} aria-hidden="true" />
                             </div>
                         </div>
-                        <p className="mt-3 text-xs text-slate-400">
-                            {statistic.hint}
-                        </p>
+                        <p className="mt-3 text-xs text-slate-400">{statistic.hint}</p>
                     </div>
                 )
             })}

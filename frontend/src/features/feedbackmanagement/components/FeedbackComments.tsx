@@ -1,8 +1,8 @@
-import {type FormEvent, useEffect, useState} from 'react'
-import {MessageSquare} from 'lucide-react'
+import { type FormEvent, useEffect, useState } from 'react'
+import { MessageSquare } from 'lucide-react'
 
-import {useAuthenticatedApi} from '../../../shared/api/useAuthenticatedApi'
-import {useAuth} from '../../../shared/auth/useAuth'
+import { useAuthenticatedApi } from '../../../shared/api/useAuthenticatedApi'
+import { useAuth } from '../../../shared/auth/useAuth'
 
 type FeedbackComment = {
     id: string
@@ -19,11 +19,9 @@ type FeedbackCommentsProps = {
     feedbackId: string
 }
 
-export default function FeedbackComments({
-                                             feedbackId,
-                                         }: FeedbackCommentsProps) {
-    const {get, post} = useAuthenticatedApi()
-    const {user} = useAuth()
+export default function FeedbackComments({ feedbackId }: FeedbackCommentsProps) {
+    const { get, post } = useAuthenticatedApi()
+    const { user } = useAuth()
 
     const [comments, setComments] = useState<FeedbackComment[]>([])
     const [content, setContent] = useState('')
@@ -40,18 +38,14 @@ export default function FeedbackComments({
             setLoadError(null)
 
             try {
-                const data = await get<FeedbackComment[]>(
-                    `/api/feedbacks/${feedbackId}/comments`,
-                )
+                const data = await get<FeedbackComment[]>(`/api/feedbacks/${feedbackId}/comments`)
 
                 if (isMounted) {
                     setComments(data ?? [])
                 }
             } catch {
                 if (isMounted) {
-                    setLoadError(
-                        'Die Kommentare konnten nicht geladen werden.',
-                    )
+                    setLoadError('Die Kommentare konnten nicht geladen werden.')
                 }
             } finally {
                 if (isMounted) {
@@ -83,7 +77,7 @@ export default function FeedbackComments({
         try {
             const newComment = await post<FeedbackComment>(
                 `/api/feedbacks/${feedbackId}/comments`,
-                {content: normalizedContent},
+                { content: normalizedContent },
             )
 
             if (newComment) {
@@ -92,9 +86,7 @@ export default function FeedbackComments({
 
             setContent('')
         } catch {
-            setSubmitError(
-                'Der Kommentar konnte nicht gesendet werden.',
-            )
+            setSubmitError('Der Kommentar konnte nicht gesendet werden.')
         } finally {
             setIsSubmitting(false)
         }
@@ -108,8 +100,7 @@ export default function FeedbackComments({
                 </h2>
 
                 <p className="mt-1 text-sm text-slate-500">
-                    {comments.length}{' '}
-                    {comments.length === 1 ? 'Beitrag' : 'Beiträge'}
+                    {comments.length} {comments.length === 1 ? 'Beitrag' : 'Beiträge'}
                 </p>
             </div>
 
@@ -135,8 +126,7 @@ export default function FeedbackComments({
                 <div className="space-y-4">
                     {comments.map((comment) => {
                         const isCityStaff =
-                            comment.authorRole === 'STAFF' ||
-                            comment.authorRole === 'ADMIN'
+                            comment.authorRole === 'STAFF' || comment.authorRole === 'ADMIN'
 
                         const isOwnComment = comment.authorId === user?.userId
 
@@ -159,9 +149,7 @@ export default function FeedbackComments({
                                     <div className="flex flex-wrap items-center gap-2">
                                         <div
                                             className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-[10px] font-bold text-white ${
-                                                isCityStaff
-                                                    ? 'bg-[#2457A6]'
-                                                    : 'bg-[#16A6A1]'
+                                                isCityStaff ? 'bg-[#2457A6]' : 'bg-[#16A6A1]'
                                             }`}
                                         >
                                             {authorInitials || '?'}
@@ -172,17 +160,14 @@ export default function FeedbackComments({
                                         </span>
 
                                         {isCityStaff && (
-                                            <span
-                                                className="rounded-full bg-blue-100 px-2 py-1 text-[10px] font-semibold text-[#2457A6]">
+                                            <span className="rounded-full bg-blue-100 px-2 py-1 text-[10px] font-semibold text-[#2457A6]">
                                                 Stadtverwaltung
                                             </span>
                                         )}
                                     </div>
 
                                     <span className="text-[10px] text-slate-400">
-                                        {new Date(
-                                            comment.createdAt,
-                                        ).toLocaleString('de-DE', {
+                                        {new Date(comment.createdAt).toLocaleString('de-DE', {
                                             dateStyle: 'short',
                                             timeStyle: 'short',
                                         })}
@@ -198,10 +183,7 @@ export default function FeedbackComments({
                 </div>
             )}
 
-            <form
-                onSubmit={(event) => void handleSubmit(event)}
-                className="mt-5"
-            >
+            <form onSubmit={(event) => void handleSubmit(event)} className="mt-5">
                 <label htmlFor="comment-content" className="sr-only">
                     Kommentar hinzufügen
                 </label>
@@ -229,11 +211,9 @@ export default function FeedbackComments({
                         disabled={isSubmitting || !content.trim()}
                         className="inline-flex items-center gap-2 rounded-lg bg-[#2457A6] px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#1c4789] disabled:cursor-not-allowed disabled:opacity-50"
                     >
-                        <MessageSquare size={16}/>
+                        <MessageSquare size={16} />
 
-                        {isSubmitting
-                            ? 'Wird gesendet ...'
-                            : 'Kommentar senden'}
+                        {isSubmitting ? 'Wird gesendet ...' : 'Kommentar senden'}
                     </button>
                 </div>
             </form>

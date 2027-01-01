@@ -1,7 +1,7 @@
-import {type FormEvent, useState} from 'react'
-import {X} from 'lucide-react'
-import type {Category} from '../types/category'
-import type {CreateCategoryRequest} from '../api/useAdminCategoriesApi'
+import { type FormEvent, useState } from 'react'
+import { X } from 'lucide-react'
+import type { Category } from '../types/category'
+import type { CreateCategoryRequest } from '../api/useAdminCategoriesApi'
 
 type CategoryFormModalProps = {
     category: Category | null
@@ -15,12 +15,12 @@ const inputClassName =
     'mt-2 w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-[#172B4D] outline-none transition placeholder:text-slate-400 focus:border-[#2457A6] focus:ring-3 focus:ring-blue-100 disabled:cursor-not-allowed disabled:bg-slate-50'
 
 export default function CategoryFormModal({
-                                              category,
-                                              isSaving,
-                                              errorMessage,
-                                              onClose,
-                                              onSave,
-                                          }: CategoryFormModalProps) {
+    category,
+    isSaving,
+    errorMessage,
+    onClose,
+    onSave,
+}: CategoryFormModalProps) {
     const [name, setName] = useState(category?.name ?? '')
     const [description, setDescription] = useState(category?.description ?? '')
     const [validationError, setValidationError] = useState<string | null>(null)
@@ -35,9 +35,7 @@ export default function CategoryFormModal({
         const normalizedDescription = description.trim()
 
         if (!normalizedName || !normalizedDescription) {
-            setValidationError(
-                'Bitte gib einen Namen und eine Beschreibung ein.',
-            )
+            setValidationError('Bitte gib einen Namen und eine Beschreibung ein.')
             return
         }
 
@@ -47,9 +45,7 @@ export default function CategoryFormModal({
         }
 
         if (normalizedDescription.length > 500) {
-            setValidationError(
-                'Die Beschreibung darf höchstens 500 Zeichen enthalten.',
-            )
+            setValidationError('Die Beschreibung darf höchstens 500 Zeichen enthalten.')
             return
         }
 
@@ -76,10 +72,7 @@ export default function CategoryFormModal({
             >
                 <div className="mb-5 flex items-start justify-between gap-4">
                     <div>
-                        <h2
-                            id="category-dialog-title"
-                            className="text-lg font-bold text-[#172B4D]"
-                        >
+                        <h2 id="category-dialog-title" className="text-lg font-bold text-[#172B4D]">
                             {isEditing ? 'Kategorie bearbeiten' : 'Neue Kategorie'}
                         </h2>
                         <p className="mt-1 text-sm text-slate-500">
@@ -96,16 +89,13 @@ export default function CategoryFormModal({
                         disabled={isSaving}
                         className="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 disabled:cursor-not-allowed disabled:opacity-50"
                     >
-                        <X size={18} aria-hidden="true"/>
+                        <X size={18} aria-hidden="true" />
                     </button>
                 </div>
 
                 <form onSubmit={handleSubmit}>
                     <div>
-                        <label
-                            htmlFor="category-name"
-                            className="text-sm font-bold text-slate-700"
-                        >
+                        <label htmlFor="category-name" className="text-sm font-bold text-slate-700">
                             Name
                         </label>
                         <input
@@ -138,9 +128,7 @@ export default function CategoryFormModal({
                             rows={4}
                             maxLength={500}
                             value={description}
-                            onChange={(event) =>
-                                setDescription(event.target.value)
-                            }
+                            onChange={(event) => setDescription(event.target.value)}
                             placeholder="Kurze Beschreibung der Kategorie"
                             disabled={isSaving}
                             className={`${inputClassName} min-h-28 resize-y leading-6`}
@@ -168,8 +156,7 @@ export default function CategoryFormModal({
                         </p>
                     )}
 
-                    <div
-                        className="mt-6 flex flex-col-reverse gap-3 border-t border-slate-100 pt-5 sm:flex-row sm:justify-end">
+                    <div className="mt-6 flex flex-col-reverse gap-3 border-t border-slate-100 pt-5 sm:flex-row sm:justify-end">
                         <button
                             type="button"
                             onClick={onClose}

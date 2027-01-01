@@ -1,10 +1,10 @@
-import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
-import {fireEvent, render, screen} from '@testing-library/react'
-import {MemoryRouter, Route, Routes} from 'react-router'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { fireEvent, render, screen } from '@testing-library/react'
+import { MemoryRouter, Route, Routes } from 'react-router'
 
 import StaffFeedbackDetailPage from '../../src/features/feedbackmanagement/pages/StaffFeedbackDetailPage'
-import {AuthProvider} from '../../src/shared/auth/AuthProvider'
-import {apiClient} from '../../src/shared/api/apiClient'
+import { AuthProvider } from '../../src/shared/auth/AuthProvider'
+import { apiClient } from '../../src/shared/api/apiClient'
 
 const feedback = {
     id: 'feedback-123',
@@ -30,21 +30,19 @@ const categories = [
 ]
 
 function mockRequests(data = feedback) {
-    return vi.spyOn(apiClient, 'get').mockImplementation(
-        async (path) => {
-            if (path === '/api/staff/feedbacks/feedback-123') {
-                return data as never
-            }
+    return vi.spyOn(apiClient, 'get').mockImplementation(async (path) => {
+        if (path === '/api/staff/feedbacks/feedback-123') {
+            return data as never
+        }
 
-            if (path === '/api/categories') return categories as never
+        if (path === '/api/categories') return categories as never
 
-            if (path === '/api/feedbacks/feedback-123/comments') {
-                return [] as never
-            }
+        if (path === '/api/feedbacks/feedback-123/comments') {
+            return [] as never
+        }
 
-            return null
-        },
-    )
+        return null
+    })
 }
 
 function renderStaffFeedbackDetailPage() {
@@ -65,7 +63,7 @@ function renderStaffFeedbackDetailPage() {
                 <Routes>
                     <Route
                         path="/staff/feedback/:feedbackId"
-                        element={<StaffFeedbackDetailPage/>}
+                        element={<StaffFeedbackDetailPage />}
                     />
                 </Routes>
             </AuthProvider>
@@ -98,20 +96,11 @@ describe('StaffFeedbackDetailPage', () => {
         expect(screen.getByText('Max Mustermann')).toBeInTheDocument()
         expect(screen.getByText('max@example.de')).toBeInTheDocument()
 
-        expect(getSpy).toHaveBeenCalledWith(
-            '/api/staff/feedbacks/feedback-123',
-            'jwt-test-token',
-        )
+        expect(getSpy).toHaveBeenCalledWith('/api/staff/feedbacks/feedback-123', 'jwt-test-token')
 
-        expect(getSpy).toHaveBeenCalledWith(
-            '/api/categories',
-            'jwt-test-token',
-        )
+        expect(getSpy).toHaveBeenCalledWith('/api/categories', 'jwt-test-token')
 
-        expect(getSpy).not.toHaveBeenCalledWith(
-            '/api/staff/users/citizen-123',
-            'jwt-test-token',
-        )
+        expect(getSpy).not.toHaveBeenCalledWith('/api/staff/users/citizen-123', 'jwt-test-token')
     })
 
     it('offers only the allowed next status', async () => {
@@ -123,13 +112,9 @@ describe('StaffFeedbackDetailPage', () => {
             name: 'Neuer Status',
         })
 
-        expect(
-            screen.getByRole('option', {name: 'Wird geprüft'}),
-        ).toBeInTheDocument()
+        expect(screen.getByRole('option', { name: 'Wird geprüft' })).toBeInTheDocument()
 
-        expect(
-            screen.queryByRole('option', {name: 'Angenommen'}),
-        ).not.toBeInTheDocument()
+        expect(screen.queryByRole('option', { name: 'Angenommen' })).not.toBeInTheDocument()
 
         expect(select).toHaveValue('')
     })
@@ -143,9 +128,7 @@ describe('StaffFeedbackDetailPage', () => {
             updatedAt: '2026-12-15T12:00:00',
         }
 
-        const patchSpy = vi
-            .spyOn(apiClient, 'patch')
-            .mockResolvedValue(updatedFeedback as never)
+        const patchSpy = vi.spyOn(apiClient, 'patch').mockResolvedValue(updatedFeedback as never)
 
         renderStaffFeedbackDetailPage()
 
@@ -154,7 +137,7 @@ describe('StaffFeedbackDetailPage', () => {
         })
 
         fireEvent.change(select, {
-            target: {value: 'UNDER_REVIEW'},
+            target: { value: 'UNDER_REVIEW' },
         })
 
         fireEvent.click(
@@ -167,13 +150,11 @@ describe('StaffFeedbackDetailPage', () => {
             await screen.findByText('Der Status wurde erfolgreich aktualisiert.'),
         ).toBeInTheDocument()
 
-        expect(
-            screen.getAllByText('Wird geprüft').length,
-        ).toBeGreaterThan(0)
+        expect(screen.getAllByText('Wird geprüft').length).toBeGreaterThan(0)
 
         expect(patchSpy).toHaveBeenCalledWith(
             '/api/staff/feedbacks/feedback-123/status',
-            {status: 'UNDER_REVIEW'},
+            { status: 'UNDER_REVIEW' },
             'jwt-test-token',
         )
     })
@@ -203,9 +184,7 @@ describe('StaffFeedbackDetailPage', () => {
     )
 
     it('shows an error when loading the feedback fails', async () => {
-        vi.spyOn(apiClient, 'get').mockRejectedValue(
-            new Error('Network request failed'),
-        )
+        vi.spyOn(apiClient, 'get').mockRejectedValue(new Error('Network request failed'))
 
         renderStaffFeedbackDetailPage()
 
@@ -217,9 +196,7 @@ describe('StaffFeedbackDetailPage', () => {
     it('shows an error when the status update fails', async () => {
         mockRequests()
 
-        vi.spyOn(apiClient, 'patch').mockRejectedValue(
-            new Error('Network request failed'),
-        )
+        vi.spyOn(apiClient, 'patch').mockRejectedValue(new Error('Network request failed'))
 
         renderStaffFeedbackDetailPage()
 
@@ -228,7 +205,7 @@ describe('StaffFeedbackDetailPage', () => {
         })
 
         fireEvent.change(select, {
-            target: {value: 'UNDER_REVIEW'},
+            target: { value: 'UNDER_REVIEW' },
         })
 
         fireEvent.click(

@@ -1,8 +1,8 @@
-import {type FormEvent, useEffect, useState} from 'react'
-import {AlertCircle, ArrowLeft, Check} from 'lucide-react'
-import {Link, useNavigate} from 'react-router'
+import { type FormEvent, useEffect, useState } from 'react'
+import { AlertCircle, ArrowLeft, Check } from 'lucide-react'
+import { Link, useNavigate } from 'react-router'
 
-import {useAuthenticatedApi} from '../../../shared/api/useAuthenticatedApi'
+import { useAuthenticatedApi } from '../../../shared/api/useAuthenticatedApi'
 
 type Category = {
     categoryId: string
@@ -12,7 +12,7 @@ type Category = {
 }
 
 export default function CreateFeedbackPage() {
-    const {get, post} = useAuthenticatedApi()
+    const { get, post } = useAuthenticatedApi()
     const navigate = useNavigate()
 
     const [categories, setCategories] = useState<Category[]>([])
@@ -24,9 +24,7 @@ export default function CreateFeedbackPage() {
     const [attempted, setAttempted] = useState(false)
     const [error, setError] = useState<string | null>(null)
 
-    const activeCategories = categories.filter(
-        (category) => category.active,
-    )
+    const activeCategories = categories.filter((category) => category.active)
 
     useEffect(() => {
         let isMounted = true
@@ -98,7 +96,7 @@ export default function CreateFeedbackPage() {
                 to="/citizen"
                 className="mb-5 flex w-fit items-center gap-2 text-sm font-semibold text-slate-500 transition hover:text-[#2457A6]"
             >
-                <ArrowLeft size={16}/>
+                <ArrowLeft size={16} />
                 Zurück
             </Link>
 
@@ -108,8 +106,7 @@ export default function CreateFeedbackPage() {
                 </h2>
 
                 <p className="mt-1 text-sm text-slate-500">
-                    Beschreiben Sie Ihr Anliegen möglichst genau.
-                    Pflichtfelder sind mit * markiert.
+                    Beschreiben Sie Ihr Anliegen möglichst genau. Pflichtfelder sind mit * markiert.
                 </p>
             </div>
 
@@ -120,10 +117,7 @@ export default function CreateFeedbackPage() {
             >
                 <div className="space-y-6">
                     <div>
-                        <label
-                            htmlFor="title"
-                            className="block text-sm font-bold text-[#172B4D]"
-                        >
+                        <label htmlFor="title" className="block text-sm font-bold text-[#172B4D]">
                             Titel des Anliegens *
                         </label>
 
@@ -135,13 +129,9 @@ export default function CreateFeedbackPage() {
                             value={title}
                             onChange={(event) => setTitle(event.target.value)}
                             aria-invalid={titleIsInvalid}
-                            aria-describedby={
-                                titleIsInvalid ? 'title-error' : undefined
-                            }
+                            aria-describedby={titleIsInvalid ? 'title-error' : undefined}
                             className={`input mt-2 ${
-                                titleIsInvalid
-                                    ? 'border-red-400 ring-2 ring-red-50'
-                                    : ''
+                                titleIsInvalid ? 'border-red-400 ring-2 ring-red-50' : ''
                             }`}
                             placeholder="z. B. Defekte Straßenlaterne"
                         />
@@ -151,7 +141,7 @@ export default function CreateFeedbackPage() {
                                 id="title-error"
                                 className="mt-1 flex items-center gap-1 text-xs text-red-600"
                             >
-                                <AlertCircle size={12}/>
+                                <AlertCircle size={12} />
                                 Bitte geben Sie einen Titel ein.
                             </span>
                         )}
@@ -171,15 +161,11 @@ export default function CreateFeedbackPage() {
                             maxLength={1500}
                             rows={6}
                             value={description}
-                            onChange={(event) =>
-                                setDescription(event.target.value)
-                            }
+                            onChange={(event) => setDescription(event.target.value)}
                             aria-invalid={descriptionIsInvalid}
                             aria-describedby="description-counter"
                             className={`input mt-2 min-h-36 resize-none py-3 ${
-                                descriptionIsInvalid
-                                    ? 'border-red-400'
-                                    : ''
+                                descriptionIsInvalid ? 'border-red-400' : ''
                             }`}
                             placeholder="Was ist passiert? Seit wann besteht das Problem?"
                         />
@@ -190,11 +176,11 @@ export default function CreateFeedbackPage() {
                                     className="flex items-center gap-1 text-xs text-red-600"
                                     role="alert"
                                 >
-                                    <AlertCircle size={12}/>
+                                    <AlertCircle size={12} />
                                     Bitte beschreiben Sie Ihr Anliegen.
                                 </span>
                             ) : (
-                                <span/>
+                                <span />
                             )}
 
                             <span
@@ -218,31 +204,18 @@ export default function CreateFeedbackPage() {
                             id="category"
                             required
                             value={categoryId}
-                            onChange={(event) =>
-                                setCategoryId(event.target.value)
-                            }
+                            onChange={(event) => setCategoryId(event.target.value)}
                             disabled={isLoading || activeCategories.length === 0}
                             aria-invalid={categoryIsInvalid}
-                            aria-describedby={
-                                categoryIsInvalid
-                                    ? 'category-error'
-                                    : undefined
-                            }
-                            className={`input mt-2 ${
-                                categoryIsInvalid ? 'border-red-400' : ''
-                            }`}
+                            aria-describedby={categoryIsInvalid ? 'category-error' : undefined}
+                            className={`input mt-2 ${categoryIsInvalid ? 'border-red-400' : ''}`}
                         >
                             <option value="">
-                                {isLoading
-                                    ? 'Kategorien werden geladen ...'
-                                    : 'Bitte wählen'}
+                                {isLoading ? 'Kategorien werden geladen ...' : 'Bitte wählen'}
                             </option>
 
                             {activeCategories.map((category) => (
-                                <option
-                                    key={category.categoryId}
-                                    value={category.categoryId}
-                                >
+                                <option key={category.categoryId} value={category.categoryId}>
                                     {category.name}
                                 </option>
                             ))}
@@ -253,7 +226,7 @@ export default function CreateFeedbackPage() {
                                 id="category-error"
                                 className="mt-1 flex items-center gap-1 text-xs text-red-600"
                             >
-                                <AlertCircle size={12}/>
+                                <AlertCircle size={12} />
                                 Bitte wählen Sie eine Kategorie.
                             </span>
                         )}
@@ -261,10 +234,7 @@ export default function CreateFeedbackPage() {
                 </div>
 
                 {error && (
-                    <p
-                        role="alert"
-                        className="mt-5 text-sm text-red-600"
-                    >
+                    <p role="alert" className="mt-5 text-sm text-red-600">
                         {error}
                     </p>
                 )}
@@ -280,17 +250,11 @@ export default function CreateFeedbackPage() {
 
                     <button
                         type="submit"
-                        disabled={
-                            isLoading ||
-                            isSubmitting ||
-                            activeCategories.length === 0
-                        }
+                        disabled={isLoading || isSubmitting || activeCategories.length === 0}
                         className="btn-primary disabled:cursor-not-allowed disabled:opacity-50"
                     >
-                        <Check size={17}/>
-                        {isSubmitting
-                            ? 'Wird eingereicht ...'
-                            : 'Anliegen einreichen'}
+                        <Check size={17} />
+                        {isSubmitting ? 'Wird eingereicht ...' : 'Anliegen einreichen'}
                     </button>
                 </div>
             </form>

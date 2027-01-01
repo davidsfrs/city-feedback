@@ -1,4 +1,4 @@
-import type {ComponentProps} from 'react'
+import type { ComponentProps } from 'react'
 
 type AuthFormFieldProps = ComponentProps<'input'> & {
     id: string
@@ -6,16 +6,13 @@ type AuthFormFieldProps = ComponentProps<'input'> & {
 }
 
 export default function AuthFormField({
-                                          id,
-                                          label,
-                                          className = '',
-                                          ...inputProps
-                                      }: AuthFormFieldProps) {
+    id,
+    label,
+    className = '',
+    ...inputProps
+}: AuthFormFieldProps) {
     return (
-        <label
-            htmlFor={id}
-            className="block text-sm font-semibold text-slate-700"
-        >
+        <label htmlFor={id} className="block text-sm font-semibold text-slate-700">
             {label}
 
             <input

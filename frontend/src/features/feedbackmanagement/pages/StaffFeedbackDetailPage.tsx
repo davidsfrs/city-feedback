@@ -1,26 +1,24 @@
-import {useEffect, useState} from 'react'
-import {ArrowLeft, Save} from 'lucide-react'
-import {Link, useParams} from 'react-router'
+import { useEffect, useState } from 'react'
+import { ArrowLeft, Save } from 'lucide-react'
+import { Link, useParams } from 'react-router'
 
-import {useAuthenticatedApi} from '../../../shared/api/useAuthenticatedApi'
+import { useAuthenticatedApi } from '../../../shared/api/useAuthenticatedApi'
 import FeedbackComments from '../components/FeedbackComments'
 import FeedbackOverviewCard from '../components/FeedbackOverviewCard'
 import FeedbackStatusBadge from '../components/FeedbackStatusBadge'
 import FeedbackStatusTimeline from '../components/FeedbackStatusTimeline'
 import FeedbackSubmitterCard from '../components/FeedbackSubmitterCard'
-import type {Category} from '../types/category'
-import type {StaffFeedback} from '../types/feedback'
-import {feedbackStatusTransitions} from '../utils/feedbackStatus'
-import {getInitials} from '../utils/feedbackUtils'
+import type { Category } from '../types/category'
+import type { StaffFeedback } from '../types/feedback'
+import { feedbackStatusTransitions } from '../utils/feedbackStatus'
+import { getInitials } from '../utils/feedbackUtils'
 
 export default function StaffFeedbackDetailPage() {
-    const {feedbackId} = useParams<{ feedbackId: string }>()
-    const {get, patch} = useAuthenticatedApi()
+    const { feedbackId } = useParams<{ feedbackId: string }>()
+    const { get, patch } = useAuthenticatedApi()
 
     const [feedback, setFeedback] = useState<StaffFeedback | null>(null)
-    const [categoryName, setCategoryName] = useState(
-        'Kategorie nicht verfügbar',
-    )
+    const [categoryName, setCategoryName] = useState('Kategorie nicht verfügbar')
     const [selectedStatus, setSelectedStatus] = useState('')
     const [isLoading, setIsLoading] = useState(true)
     const [isUpdating, setIsUpdating] = useState(false)
@@ -39,28 +37,20 @@ export default function StaffFeedbackDetailPage() {
             }
 
             try {
-                const data = await get<StaffFeedback>(
-                    `/api/staff/feedbacks/${feedbackId}`,
-                )
+                const data = await get<StaffFeedback>(`/api/staff/feedbacks/${feedbackId}`)
 
                 if (!data) {
                     throw new Error('Feedback not found')
                 }
 
-                const categories = await get<Category[]>('/api/categories').catch(
-                    () => [],
-                )
+                const categories = await get<Category[]>('/api/categories').catch(() => [])
 
                 if (isMounted) {
                     setFeedback(data)
 
-                    const category = categories?.find(
-                        (item) => item.categoryId === data.categoryId,
-                    )
+                    const category = categories?.find((item) => item.categoryId === data.categoryId)
 
-                    setCategoryName(
-                        category?.name ?? 'Kategorie nicht verfügbar',
-                    )
+                    setCategoryName(category?.name ?? 'Kategorie nicht verfügbar')
                 }
             } catch {
                 if (isMounted) {
@@ -80,9 +70,7 @@ export default function StaffFeedbackDetailPage() {
         }
     }, [feedbackId, get])
 
-    const availableTransitions = feedback
-        ? feedbackStatusTransitions[feedback.status] ?? []
-        : []
+    const availableTransitions = feedback ? (feedbackStatusTransitions[feedback.status] ?? []) : []
 
     async function handleStatusUpdate() {
         if (!feedback || !selectedStatus) {
@@ -96,7 +84,7 @@ export default function StaffFeedbackDetailPage() {
         try {
             const updatedFeedback = await patch<StaffFeedback>(
                 `/api/staff/feedbacks/${feedback.id}/status`,
-                {status: selectedStatus},
+                { status: selectedStatus },
             )
 
             setFeedback(
@@ -120,10 +108,7 @@ export default function StaffFeedbackDetailPage() {
         ? `${feedback.citizenFirstName} ${feedback.citizenLastName}`
         : 'Bürgerinformationen nicht verfügbar'
     const citizenInitials = feedback
-        ? getInitials(
-            `${feedback.citizenFirstName} ${feedback.citizenLastName}`,
-            'B',
-        )
+        ? getInitials(`${feedback.citizenFirstName} ${feedback.citizenLastName}`, 'B')
         : 'B'
     const citizenEmail = feedback?.citizenEmail ?? ''
 
@@ -133,7 +118,7 @@ export default function StaffFeedbackDetailPage() {
                 to="/staff"
                 className="mb-5 inline-flex items-center gap-2 text-sm font-semibold text-slate-500 transition hover:text-[#2457A6]"
             >
-                <ArrowLeft size={16}/>
+                <ArrowLeft size={16} />
                 Zurück zur Übersicht
             </Link>
 
@@ -158,17 +143,14 @@ export default function StaffFeedbackDetailPage() {
                             className="shadow-[0_1px_2px_rgba(23,43,77,.03)]"
                         />
 
-                        <FeedbackComments feedbackId={feedback.id}/>
+                        <FeedbackComments feedbackId={feedback.id} />
                     </div>
 
                     <aside className="space-y-6">
-                        <FeedbackStatusTimeline status={feedback.status}/>
+                        <FeedbackStatusTimeline status={feedback.status} />
 
-                        <section
-                            className="rounded-xl border border-slate-200 bg-white p-5 shadow-[0_1px_2px_rgba(23,43,77,.03)]">
-                            <h2 className="font-bold text-[#172B4D]">
-                                Meldung bearbeiten
-                            </h2>
+                        <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-[0_1px_2px_rgba(23,43,77,.03)]">
+                            <h2 className="font-bold text-[#172B4D]">Meldung bearbeiten</h2>
 
                             <div className="mt-4">
                                 <p className="text-xs font-medium text-slate-500">
@@ -176,7 +158,7 @@ export default function StaffFeedbackDetailPage() {
                                 </p>
 
                                 <div className="mt-2">
-                                    <FeedbackStatusBadge status={feedback.status}/>
+                                    <FeedbackStatusBadge status={feedback.status} />
                                 </div>
                             </div>
 
@@ -192,37 +174,26 @@ export default function StaffFeedbackDetailPage() {
                                     <select
                                         id="new-status"
                                         value={selectedStatus}
-                                        onChange={(event) =>
-                                            setSelectedStatus(event.target.value)
-                                        }
+                                        onChange={(event) => setSelectedStatus(event.target.value)}
                                         className="mt-2 w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none transition focus:border-[#2457A6] focus:ring-2 focus:ring-blue-100"
                                     >
                                         <option value="">Bitte wählen</option>
 
                                         {availableTransitions.map((option) => (
-                                            <option
-                                                key={option.value}
-                                                value={option.value}
-                                            >
+                                            <option key={option.value} value={option.value}>
                                                 {option.label}
                                             </option>
                                         ))}
                                     </select>
 
                                     {updateError && (
-                                        <p
-                                            role="alert"
-                                            className="mt-2 text-xs text-red-600"
-                                        >
+                                        <p role="alert" className="mt-2 text-xs text-red-600">
                                             {updateError}
                                         </p>
                                     )}
 
                                     {successMessage && (
-                                        <p
-                                            role="status"
-                                            className="mt-2 text-xs text-emerald-700"
-                                        >
+                                        <p role="status" className="mt-2 text-xs text-emerald-700">
                                             {successMessage}
                                         </p>
                                     )}
@@ -233,7 +204,7 @@ export default function StaffFeedbackDetailPage() {
                                         disabled={!selectedStatus || isUpdating}
                                         className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#2457A6] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#1c4789] disabled:cursor-not-allowed disabled:opacity-50"
                                     >
-                                        <Save size={16}/>
+                                        <Save size={16} />
                                         {isUpdating
                                             ? 'Wird gespeichert ...'
                                             : 'Status aktualisieren'}
@@ -241,20 +212,16 @@ export default function StaffFeedbackDetailPage() {
                                 </div>
                             ) : (
                                 <p className="mt-4 rounded-lg bg-slate-50 p-3 text-xs leading-5 text-slate-500">
-                                    Dieser Status ist abgeschlossen. Es sind
-                                    keine weiteren Statusänderungen möglich.
+                                    Dieser Status ist abgeschlossen. Es sind keine weiteren
+                                    Statusänderungen möglich.
                                 </p>
                             )}
 
-                            {successMessage &&
-                                availableTransitions.length === 0 && (
-                                    <p
-                                        role="status"
-                                        className="mt-3 text-xs text-emerald-700"
-                                    >
-                                        {successMessage}
-                                    </p>
-                                )}
+                            {successMessage && availableTransitions.length === 0 && (
+                                <p role="status" className="mt-3 text-xs text-emerald-700">
+                                    {successMessage}
+                                </p>
+                            )}
                         </section>
 
                         <FeedbackSubmitterCard

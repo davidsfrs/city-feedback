@@ -1,6 +1,6 @@
-import {useCallback} from 'react'
-import {useAuthenticatedApi} from '../../../shared/api/useAuthenticatedApi'
-import type {Category} from '../types/category'
+import { useCallback } from 'react'
+import { useAuthenticatedApi } from '../../../shared/api/useAuthenticatedApi'
+import type { Category } from '../types/category'
 
 export type CreateCategoryRequest = {
     name: string
@@ -12,16 +12,12 @@ export type UpdateCategoryRequest = Partial<CreateCategoryRequest> & {
 }
 
 export function useAdminCategoriesApi() {
-    const {get, post, patch} = useAuthenticatedApi()
+    const { get, post, patch } = useAuthenticatedApi()
 
-    const getAllCategories = useCallback(
-        () => get<Category[]>('/api/admin/categories'),
-        [get],
-    )
+    const getAllCategories = useCallback(() => get<Category[]>('/api/admin/categories'), [get])
 
     const createCategory = useCallback(
-        (request: CreateCategoryRequest) =>
-            post<Category>('/api/admin/categories', request),
+        (request: CreateCategoryRequest) => post<Category>('/api/admin/categories', request),
         [post],
     )
 

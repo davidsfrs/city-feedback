@@ -1,21 +1,16 @@
-import {useEffect, useState} from 'react'
-import {AlertCircle, CheckCircle2} from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { AlertCircle, CheckCircle2 } from 'lucide-react'
 
-import {useAdminUsersApi, type UserRole} from '../api/useAdminUsersApi'
+import { useAdminUsersApi, type UserRole } from '../api/useAdminUsersApi'
 import AdminStatistics from '../components/AdminStatistics'
 import AdminUserTable from '../components/AdminUserTable'
-import type {UserProfile} from '../types/profileTypes'
-import {useAuth} from '../../../shared/auth/useAuth'
-import {ApiError} from '../../../shared/api/apiError'
+import type { UserProfile } from '../types/profileTypes'
+import { useAuth } from '../../../shared/auth/useAuth'
+import { ApiError } from '../../../shared/api/apiError'
 
 export default function AdminUserManagementPage() {
-    const {user: currentUser} = useAuth()
-    const {
-        getAllUsers,
-        changeUserRole,
-        activateUser,
-        deactivateUser,
-    } = useAdminUsersApi()
+    const { user: currentUser } = useAuth()
+    const { getAllUsers, changeUserRole, activateUser, deactivateUser } = useAdminUsersApi()
 
     const [users, setUsers] = useState<UserProfile[]>([])
     const [isLoading, setIsLoading] = useState(true)
@@ -80,17 +75,13 @@ export default function AdminUserManagementPage() {
                 error.status === 409 &&
                 error.message === 'At least one active administrator must remain'
             ) {
-                setErrorMessage(
-                    'Mindestens ein aktiver Administrator muss erhalten bleiben.',
-                )
+                setErrorMessage('Mindestens ein aktiver Administrator muss erhalten bleiben.')
             } else if (
                 error instanceof ApiError &&
                 error.status === 409 &&
                 error.message === 'Administrators cannot deactivate their own account'
             ) {
-                setErrorMessage(
-                    'Das eigene Benutzerkonto kann nicht deaktiviert werden.',
-                )
+                setErrorMessage('Das eigene Benutzerkonto kann nicht deaktiviert werden.')
             } else {
                 setErrorMessage(messages.error)
             }
@@ -117,41 +108,32 @@ export default function AdminUserManagementPage() {
     }
 
     async function handleRoleChange(userId: string, role: UserRole) {
-        await updateUser(
-            () => changeUserRole(userId, role),
-            {
-                success: 'Die Benutzerrolle wurde erfolgreich geändert.',
-                error: 'Die Benutzerrolle konnte nicht geändert werden.',
-                refreshError:
-                    'Die Benutzerrolle wurde geändert, aber die Benutzerliste konnte nicht aktualisiert werden.',
-            },
-        )
+        await updateUser(() => changeUserRole(userId, role), {
+            success: 'Die Benutzerrolle wurde erfolgreich geändert.',
+            error: 'Die Benutzerrolle konnte nicht geändert werden.',
+            refreshError:
+                'Die Benutzerrolle wurde geändert, aber die Benutzerliste konnte nicht aktualisiert werden.',
+        })
     }
 
     async function handleAccountStatusChange(user: UserProfile) {
         if (user.accountStatus === 'ACTIVE') {
-            await updateUser(
-                () => deactivateUser(user.id),
-                {
-                    success: 'Das Benutzerkonto wurde erfolgreich deaktiviert.',
-                    error: 'Das Benutzerkonto konnte nicht deaktiviert werden.',
-                    refreshError:
-                        'Das Benutzerkonto wurde deaktiviert, aber die Benutzerliste konnte nicht aktualisiert werden.',
-                },
-            )
+            await updateUser(() => deactivateUser(user.id), {
+                success: 'Das Benutzerkonto wurde erfolgreich deaktiviert.',
+                error: 'Das Benutzerkonto konnte nicht deaktiviert werden.',
+                refreshError:
+                    'Das Benutzerkonto wurde deaktiviert, aber die Benutzerliste konnte nicht aktualisiert werden.',
+            })
             return
         }
 
         if (user.accountStatus === 'INACTIVE') {
-            await updateUser(
-                () => activateUser(user.id),
-                {
-                    success: 'Das Benutzerkonto wurde erfolgreich aktiviert.',
-                    error: 'Das Benutzerkonto konnte nicht aktiviert werden.',
-                    refreshError:
-                        'Das Benutzerkonto wurde aktiviert, aber die Benutzerliste konnte nicht aktualisiert werden.',
-                },
-            )
+            await updateUser(() => activateUser(user.id), {
+                success: 'Das Benutzerkonto wurde erfolgreich aktiviert.',
+                error: 'Das Benutzerkonto konnte nicht aktiviert werden.',
+                refreshError:
+                    'Das Benutzerkonto wurde aktiviert, aber die Benutzerliste konnte nicht aktualisiert werden.',
+            })
         }
     }
 
@@ -180,7 +162,7 @@ export default function AdminUserManagementPage() {
                     role="alert"
                     className="flex items-center gap-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
                 >
-                    <AlertCircle size={18} aria-hidden="true"/>
+                    <AlertCircle size={18} aria-hidden="true" />
                     Die Benutzer konnten nicht geladen werden.
                 </p>
             )}
@@ -192,11 +174,7 @@ export default function AdminUserManagementPage() {
                             role="status"
                             className="mb-4 flex items-center gap-3 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700"
                         >
-                            <CheckCircle2
-                                size={18}
-                                className="shrink-0"
-                                aria-hidden="true"
-                            />
+                            <CheckCircle2 size={18} className="shrink-0" aria-hidden="true" />
                             {successMessage}
                         </p>
                     )}
@@ -206,16 +184,12 @@ export default function AdminUserManagementPage() {
                             role="alert"
                             className="mb-4 flex items-center gap-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
                         >
-                            <AlertCircle
-                                size={18}
-                                className="shrink-0"
-                                aria-hidden="true"
-                            />
+                            <AlertCircle size={18} className="shrink-0" aria-hidden="true" />
                             {errorMessage}
                         </p>
                     )}
 
-                    <AdminStatistics users={users}/>
+                    <AdminStatistics users={users} />
 
                     <div className="mt-8">
                         <AdminUserTable

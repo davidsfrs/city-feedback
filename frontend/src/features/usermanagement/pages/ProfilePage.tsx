@@ -1,7 +1,7 @@
-import {type SubmitEvent, useEffect, useState} from 'react'
-import {useAuth} from '../../../shared/auth/useAuth'
-import {getOwnProfile, updateOwnProfile} from '../api/profileApi'
-import type {UserProfile} from '../types/profileTypes'
+import { type SubmitEvent, useEffect, useState } from 'react'
+import { useAuth } from '../../../shared/auth/useAuth'
+import { getOwnProfile, updateOwnProfile } from '../api/profileApi'
+import type { UserProfile } from '../types/profileTypes'
 
 const roleLabels: Record<string, string> = {
     CITIZEN: 'Bürger',
@@ -12,7 +12,7 @@ const inputClassName =
     'mt-2 h-12 w-full rounded-lg border border-slate-200 bg-white px-4 text-sm font-normal text-[#172B4D] outline-none transition focus:border-[#2457A6] focus:ring-3 focus:ring-blue-100'
 
 export default function ProfilePage() {
-    const {token} = useAuth()
+    const { token } = useAuth()
     const [profile, setProfile] = useState<UserProfile | null>(null)
     const [loadError, setLoadError] = useState(false)
     const [saveSuccess, setSaveSuccess] = useState(false)
@@ -53,7 +53,10 @@ export default function ProfilePage() {
     if (loadError) {
         return (
             <div className="mx-auto max-w-2xl">
-                <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                <p
+                    role="alert"
+                    className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+                >
                     Das Profil konnte nicht geladen werden.
                 </p>
             </div>
@@ -66,10 +69,9 @@ export default function ProfilePage() {
 
     const displayName = `${profile.firstName} ${profile.lastName}`
 
-    const initials = [
-        profile.firstName.trim().charAt(0),
-        profile.lastName.trim().charAt(0),
-    ].join('').toUpperCase()
+    const initials = [profile.firstName.trim().charAt(0), profile.lastName.trim().charAt(0)]
+        .join('')
+        .toUpperCase()
 
     const displayRole = roleLabels[profile.role] ?? profile.role
 
@@ -78,9 +80,7 @@ export default function ProfilePage() {
         setSaveError(null)
 
         setProfile((currentProfile) =>
-            currentProfile
-                ? {...currentProfile, [field]: value}
-                : null,
+            currentProfile ? { ...currentProfile, [field]: value } : null,
         )
     }
 
@@ -127,9 +127,7 @@ export default function ProfilePage() {
     return (
         <div className="mx-auto max-w-2xl">
             <div className="mb-6">
-                <h1 className="text-2xl font-bold text-[#172B4D]">
-                    Mein Profil
-                </h1>
+                <h1 className="text-2xl font-bold text-[#172B4D]">Mein Profil</h1>
 
                 <p className="mt-1 text-sm text-slate-500">
                     Persönliche Daten und Kontoeinstellungen
@@ -146,23 +144,16 @@ export default function ProfilePage() {
                     </div>
 
                     <div className="min-w-0">
-                        <h2 className="break-words font-bold text-[#172B4D]">
-                            {displayName}
-                        </h2>
+                        <h2 className="break-words font-bold text-[#172B4D]">{displayName}</h2>
 
-                        <p className="text-sm text-slate-500">
-                            {displayRole}
-                        </p>
+                        <p className="text-sm text-slate-500">{displayRole}</p>
                     </div>
                 </div>
 
                 <form onSubmit={handleSubmit}>
                     <div className="mt-6 grid gap-5 sm:grid-cols-2">
                         <div>
-                            <label
-                                htmlFor="firstName"
-                                className="text-sm font-bold text-slate-700"
-                            >
+                            <label htmlFor="firstName" className="text-sm font-bold text-slate-700">
                                 Vorname
                             </label>
 
@@ -179,10 +170,7 @@ export default function ProfilePage() {
                         </div>
 
                         <div>
-                            <label
-                                htmlFor="lastName"
-                                className="text-sm font-bold text-slate-700"
-                            >
+                            <label htmlFor="lastName" className="text-sm font-bold text-slate-700">
                                 Nachname
                             </label>
 
@@ -199,10 +187,7 @@ export default function ProfilePage() {
                         </div>
 
                         <div className="sm:col-span-2">
-                            <label
-                                htmlFor="email"
-                                className="text-sm font-bold text-slate-700"
-                            >
+                            <label htmlFor="email" className="text-sm font-bold text-slate-700">
                                 E-Mail-Adresse
                             </label>
 

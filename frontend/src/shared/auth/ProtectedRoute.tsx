@@ -1,5 +1,5 @@
-import {Navigate, Outlet} from 'react-router'
-import {useAuth} from './useAuth'
+import { Navigate, Outlet } from 'react-router'
+import { useAuth } from './useAuth'
 
 type ProtectedRouteProps = {
     allowedRoles: readonly string[]
@@ -11,20 +11,18 @@ const roleDashboardPaths: Record<string, string> = {
     ADMIN: '/admin',
 }
 
-export default function ProtectedRoute({
-                                           allowedRoles,
-                                       }: ProtectedRouteProps) {
-    const {user} = useAuth()
+export default function ProtectedRoute({ allowedRoles }: ProtectedRouteProps) {
+    const { user } = useAuth()
 
     if (!user) {
-        return <Navigate to="/login" replace/>
+        return <Navigate to="/login" replace />
     }
 
     if (!allowedRoles.includes(user.role)) {
         const redirectPath = roleDashboardPaths[user.role] ?? '/login'
 
-        return <Navigate to={redirectPath} replace/>
+        return <Navigate to={redirectPath} replace />
     }
 
-    return <Outlet/>
+    return <Outlet />
 }

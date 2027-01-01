@@ -1,4 +1,4 @@
-import {NavLink, Outlet} from 'react-router'
+import { NavLink, Outlet } from 'react-router'
 
 export default function MainLayout() {
     return (
@@ -18,7 +18,7 @@ export default function MainLayout() {
             </header>
 
             <main>
-                <Outlet/>
+                <Outlet />
             </main>
         </>
     )

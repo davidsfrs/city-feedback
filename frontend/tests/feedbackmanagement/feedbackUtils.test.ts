@@ -1,7 +1,10 @@
-import {describe, expect, it} from 'vitest'
+import { describe, expect, it } from 'vitest'
 
-import type {Feedback} from '../../src/features/feedbackmanagement/types/feedback'
-import {countFeedbacksByStatus, filterFeedbacks,} from '../../src/features/feedbackmanagement/utils/feedbackUtils'
+import type { Feedback } from '../../src/features/feedbackmanagement/types/feedback'
+import {
+    countFeedbacksByStatus,
+    filterFeedbacks,
+} from '../../src/features/feedbackmanagement/utils/feedbackUtils'
 
 function createFeedback(
     id: string,
@@ -25,13 +28,7 @@ function createFeedback(
 }
 
 const feedbacks = [
-    createFeedback(
-        'feedback-1',
-        'Schlagloch',
-        'SUBMITTED',
-        'category-1',
-        '2026-12-10T10:00:00',
-    ),
+    createFeedback('feedback-1', 'Schlagloch', 'SUBMITTED', 'category-1', '2026-12-10T10:00:00'),
     createFeedback(
         'feedback-2',
         'Defekte Laterne',
@@ -49,8 +46,7 @@ describe('feedbackUtils', () => {
             search: 'laterne',
             selectedStatus: 'UNDER_REVIEW',
             selectedCategory: 'category-2',
-            getSearchText: (feedback) =>
-                `${feedback.title} ${feedback.description}`,
+            getSearchText: (feedback) => `${feedback.title} ${feedback.description}`,
         })
 
         expect(result.map((feedback) => feedback.id)).toEqual(['feedback-2'])
@@ -61,8 +57,7 @@ describe('feedbackUtils', () => {
             search: 'citizen-2',
             selectedStatus: 'ALL',
             selectedCategory: 'ALL',
-            getSearchText: (feedback) =>
-                `${feedback.title} ${feedback.citizenId}`,
+            getSearchText: (feedback) => `${feedback.title} ${feedback.citizenId}`,
         })
 
         expect(result.map((feedback) => feedback.id)).toEqual(['feedback-2'])

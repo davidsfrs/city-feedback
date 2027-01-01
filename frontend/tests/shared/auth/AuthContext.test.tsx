@@ -1,7 +1,7 @@
-import {fireEvent, render, screen} from '@testing-library/react'
-import {beforeEach, describe, expect, it} from 'vitest'
-import {AuthProvider} from '../../../src/shared/auth/AuthProvider'
-import {useAuth} from '../../../src/shared/auth/useAuth'
+import { fireEvent, render, screen } from '@testing-library/react'
+import { beforeEach, describe, expect, it } from 'vitest'
+import { AuthProvider } from '../../../src/shared/auth/AuthProvider'
+import { useAuth } from '../../../src/shared/auth/useAuth'
 
 const loginResponse = {
     token: 'jwt-test-token',
@@ -12,7 +12,7 @@ const loginResponse = {
 }
 
 function AuthStateProbe() {
-    const {token, user, login, logout} = useAuth()
+    const { token, user, login, logout } = useAuth()
 
     return (
         <>
@@ -36,11 +36,11 @@ describe('AuthContext', () => {
     it('makes the token and user available after login', () => {
         render(
             <AuthProvider>
-                <AuthStateProbe/>
+                <AuthStateProbe />
             </AuthProvider>,
         )
 
-        fireEvent.click(screen.getByRole('button', {name: 'Apply login'}))
+        fireEvent.click(screen.getByRole('button', { name: 'Apply login' }))
 
         expect(screen.getByText('Token: jwt-test-token')).toBeInTheDocument()
         expect(screen.getByText('Email: anna.weber@example.de')).toBeInTheDocument()
@@ -49,7 +49,7 @@ describe('AuthContext', () => {
     it('starts without an authenticated user', () => {
         render(
             <AuthProvider>
-                <AuthStateProbe/>
+                <AuthStateProbe />
             </AuthProvider>,
         )
 
@@ -60,16 +60,16 @@ describe('AuthContext', () => {
     it('clears the token and user after logout', () => {
         render(
             <AuthProvider>
-                <AuthStateProbe/>
+                <AuthStateProbe />
             </AuthProvider>,
         )
 
-        fireEvent.click(screen.getByRole('button', {name: 'Apply login'}))
+        fireEvent.click(screen.getByRole('button', { name: 'Apply login' }))
 
         expect(screen.getByText('Token: jwt-test-token')).toBeInTheDocument()
         expect(screen.getByText('Email: anna.weber@example.de')).toBeInTheDocument()
 
-        fireEvent.click(screen.getByRole('button', {name: 'Logout'}))
+        fireEvent.click(screen.getByRole('button', { name: 'Logout' }))
 
         expect(screen.getByText('Token: none')).toBeInTheDocument()
         expect(screen.getByText('Email: none')).toBeInTheDocument()
@@ -79,26 +79,21 @@ describe('AuthContext', () => {
     it('persists the session after login', () => {
         render(
             <AuthProvider>
-                <AuthStateProbe/>
+                <AuthStateProbe />
             </AuthProvider>,
         )
 
-        fireEvent.click(screen.getByRole('button', {name: 'Apply login'}))
+        fireEvent.click(screen.getByRole('button', { name: 'Apply login' }))
 
-        expect(sessionStorage.getItem('cityfeedback.auth')).toBe(
-            JSON.stringify(loginResponse),
-        )
+        expect(sessionStorage.getItem('cityfeedback.auth')).toBe(JSON.stringify(loginResponse))
     })
 
     it('restores an existing session when the provider is initialized', () => {
-        sessionStorage.setItem(
-            'cityfeedback.auth',
-            JSON.stringify(loginResponse),
-        )
+        sessionStorage.setItem('cityfeedback.auth', JSON.stringify(loginResponse))
 
         render(
             <AuthProvider>
-                <AuthStateProbe/>
+                <AuthStateProbe />
             </AuthProvider>,
         )
 
@@ -111,7 +106,7 @@ describe('AuthContext', () => {
 
         render(
             <AuthProvider>
-                <AuthStateProbe/>
+                <AuthStateProbe />
             </AuthProvider>,
         )
 

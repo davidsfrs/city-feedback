@@ -1,5 +1,5 @@
-import {Lightbulb, Pencil, Power} from 'lucide-react'
-import type {Category} from '../types/category'
+import { Lightbulb, Pencil, Power } from 'lucide-react'
+import type { Category } from '../types/category'
 
 type CategoryCardProps = {
     category: Category
@@ -9,18 +9,17 @@ type CategoryCardProps = {
 }
 
 export default function CategoryCard({
-                                         category,
-                                         isUpdating,
-                                         onEdit,
-                                         onToggleActive,
-                                     }: CategoryCardProps) {
+    category,
+    isUpdating,
+    onEdit,
+    onToggleActive,
+}: CategoryCardProps) {
     return (
-        <article
-            className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-blue-200 hover:shadow-md">
+        <article className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-blue-200 hover:shadow-md">
             <div className="flex items-start justify-between gap-4">
                 <div className="flex min-w-0 gap-3">
                     <div className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-blue-50 text-[#2457A6]">
-                        <Lightbulb size={19} aria-hidden="true"/>
+                        <Lightbulb size={19} aria-hidden="true" />
                     </div>
 
                     <div className="min-w-0">
@@ -51,7 +50,7 @@ export default function CategoryCard({
                     disabled={isUpdating}
                     className="inline-flex h-9 items-center gap-2 rounded-lg px-3 text-xs font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-[#2457A6] disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                    <Pencil size={14} aria-hidden="true"/>
+                    <Pencil size={14} aria-hidden="true" />
                     Bearbeiten
                 </button>
 
@@ -61,12 +60,12 @@ export default function CategoryCard({
                     disabled={isUpdating}
                     className="inline-flex h-9 items-center gap-2 rounded-lg px-3 text-xs font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-[#2457A6] disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                    <Power size={14} aria-hidden="true"/>
+                    <Power size={14} aria-hidden="true" />
                     {isUpdating
                         ? 'Wird gespeichert …'
                         : category.active
-                            ? 'Deaktivieren'
-                            : 'Aktivieren'}
+                          ? 'Deaktivieren'
+                          : 'Aktivieren'}
                 </button>
             </div>
         </article>

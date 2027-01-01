@@ -1,7 +1,7 @@
-import {Search} from 'lucide-react'
+import { Search } from 'lucide-react'
 
-import type {Category} from '../types/category'
-import {feedbackStatusOptions} from '../utils/feedbackStatus'
+import type { Category } from '../types/category'
+import { feedbackStatusOptions } from '../utils/feedbackStatus'
 
 type FeedbackFiltersProps = {
     search: string
@@ -15,22 +15,19 @@ type FeedbackFiltersProps = {
 }
 
 export default function FeedbackFilters({
-                                            search,
-                                            selectedStatus,
-                                            selectedCategory,
-                                            categories,
-                                            searchPlaceholder,
-                                            onSearchChange,
-                                            onStatusChange,
-                                            onCategoryChange,
-                                        }: FeedbackFiltersProps) {
+    search,
+    selectedStatus,
+    selectedCategory,
+    categories,
+    searchPlaceholder,
+    onSearchChange,
+    onStatusChange,
+    onCategoryChange,
+}: FeedbackFiltersProps) {
     return (
         <div className="mb-5 flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 md:flex-row">
             <div className="relative flex-1">
-                <Search
-                    size={17}
-                    className="absolute left-3 top-3 text-slate-400"
-                />
+                <Search size={17} className="absolute left-3 top-3 text-slate-400" />
 
                 <input
                     type="search"
@@ -69,10 +66,7 @@ export default function FeedbackFilters({
                     {categories
                         .filter((category) => category.active)
                         .map((category) => (
-                            <option
-                                key={category.categoryId}
-                                value={category.categoryId}
-                            >
+                            <option key={category.categoryId} value={category.categoryId}>
                                 {category.name}
                             </option>
                         ))}

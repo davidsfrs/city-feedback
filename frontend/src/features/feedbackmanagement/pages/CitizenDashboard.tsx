@@ -1,15 +1,19 @@
-import {useEffect, useMemo, useState} from 'react'
-import {CheckCircle2, Clock3, FileText, Plus, Search, Settings,} from 'lucide-react'
-import {Link} from 'react-router'
+import { useEffect, useMemo, useState } from 'react'
+import { CheckCircle2, Clock3, FileText, Plus, Search, Settings } from 'lucide-react'
+import { Link } from 'react-router'
 
-import {useAuthenticatedApi} from '../../../shared/api/useAuthenticatedApi'
+import { useAuthenticatedApi } from '../../../shared/api/useAuthenticatedApi'
 import FeedbackEmptyState from '../components/FeedbackEmptyState'
 import FeedbackSectionHeader from '../components/FeedbackSectionHeader'
 import FeedbackStatCard from '../components/FeedbackStatCard'
 import FeedbackTable from '../components/FeedbackTable'
-import type {Category} from '../types/category'
-import type {Feedback} from '../types/feedback'
-import {countFeedbacksByStatus, createCategoryNameMap, sortFeedbackNewestFirst,} from '../utils/feedbackUtils'
+import type { Category } from '../types/category'
+import type { Feedback } from '../types/feedback'
+import {
+    countFeedbacksByStatus,
+    createCategoryNameMap,
+    sortFeedbackNewestFirst,
+} from '../utils/feedbackUtils'
 
 type UserProfile = {
     id: string
@@ -21,7 +25,7 @@ type UserProfile = {
 }
 
 export default function CitizenDashboard() {
-    const {get} = useAuthenticatedApi()
+    const { get } = useAuthenticatedApi()
 
     const [feedbacks, setFeedbacks] = useState<Feedback[]>([])
     const [categories, setCategories] = useState<Category[]>([])
@@ -34,12 +38,11 @@ export default function CitizenDashboard() {
 
         async function loadDashboard() {
             try {
-                const [feedbackData, categoryData, userProfile] =
-                    await Promise.all([
-                        get<Feedback[]>('/api/feedbacks/me'),
-                        get<Category[]>('/api/categories').catch(() => []),
-                        get<UserProfile>('/api/users/me').catch(() => null),
-                    ])
+                const [feedbackData, categoryData, userProfile] = await Promise.all([
+                    get<Feedback[]>('/api/feedbacks/me'),
+                    get<Category[]>('/api/categories').catch(() => []),
+                    get<UserProfile>('/api/users/me').catch(() => null),
+                ])
 
                 if (isMounted) {
                     setFeedbacks(feedbackData ?? [])
@@ -64,30 +67,18 @@ export default function CitizenDashboard() {
         }
     }, [get])
 
-    const sortedFeedbacks = useMemo(
-        () => sortFeedbackNewestFirst(feedbacks),
-        [feedbacks],
-    )
-    const categoryNames = useMemo(
-        () => createCategoryNameMap(categories),
-        [categories],
-    )
-    const statusCounts = useMemo(
-        () => countFeedbacksByStatus(feedbacks),
-        [feedbacks],
-    )
+    const sortedFeedbacks = useMemo(() => sortFeedbackNewestFirst(feedbacks), [feedbacks])
+    const categoryNames = useMemo(() => createCategoryNameMap(categories), [categories])
+    const statusCounts = useMemo(() => countFeedbacksByStatus(feedbacks), [feedbacks])
 
     const totalFeedbacks = feedbacks.length
     const underReviewCount = statusCounts.get('UNDER_REVIEW') ?? 0
     const inProgressCount =
-        (statusCounts.get('ACCEPTED') ?? 0) +
-        (statusCounts.get('IN_PROGRESS') ?? 0)
+        (statusCounts.get('ACCEPTED') ?? 0) + (statusCounts.get('IN_PROGRESS') ?? 0)
     const resolvedCount = statusCounts.get('RESOLVED') ?? 0
 
     const visibleFeedbacks = sortedFeedbacks.slice(0, 4)
-    const greeting = profile?.firstName
-        ? `Guten Morgen, ${profile.firstName}`
-        : 'Guten Morgen'
+    const greeting = profile?.firstName ? `Guten Morgen, ${profile.firstName}` : 'Guten Morgen'
 
     return (
         <div>
@@ -100,7 +91,7 @@ export default function CitizenDashboard() {
                         aria-label="Neues Anliegen erstellen"
                         className="btn-primary"
                     >
-                        <Plus size={17}/>
+                        <Plus size={17} />
                         Neues Anliegen
                     </Link>
                 }
@@ -171,21 +162,17 @@ export default function CitizenDashboard() {
                     }
                 />
 
-                {!isLoading && !error &&
+                {!isLoading &&
+                    !error &&
                     (visibleFeedbacks.length > 0 ? (
                         <FeedbackTable
                             items={visibleFeedbacks}
                             categoryNames={categoryNames}
-                            getDetailPath={(feedback) =>
-                                `/citizen/feedback/${feedback.id}`
-                            }
+                            getDetailPath={(feedback) => `/citizen/feedback/${feedback.id}`}
                             identifierDisplay="short"
                         />
                     ) : (
-                        <FeedbackEmptyState
-                            text="Noch keine Anliegen vorhanden."
-                            icon={Search}
-                        />
+                        <FeedbackEmptyState text="Noch keine Anliegen vorhanden." icon={Search} />
                     ))}
             </div>
         </div>

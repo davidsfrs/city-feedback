@@ -1,16 +1,16 @@
-import {useEffect, useMemo, useState} from 'react'
+import { useEffect, useMemo, useState } from 'react'
 
-import {useAuthenticatedApi} from '../../../shared/api/useAuthenticatedApi'
+import { useAuthenticatedApi } from '../../../shared/api/useAuthenticatedApi'
 import FeedbackEmptyState from '../components/FeedbackEmptyState'
 import FeedbackFilters from '../components/FeedbackFilters'
 import FeedbackSectionHeader from '../components/FeedbackSectionHeader'
 import FeedbackTable from '../components/FeedbackTable'
-import type {Category} from '../types/category'
-import type {Feedback} from '../types/feedback'
-import {createCategoryNameMap, filterFeedbacks} from '../utils/feedbackUtils'
+import type { Category } from '../types/category'
+import type { Feedback } from '../types/feedback'
+import { createCategoryNameMap, filterFeedbacks } from '../utils/feedbackUtils'
 
 export default function MyFeedbackPage() {
-    const {get} = useAuthenticatedApi()
+    const { get } = useAuthenticatedApi()
 
     const [feedbacks, setFeedbacks] = useState<Feedback[]>([])
     const [categories, setCategories] = useState<Category[]>([])
@@ -52,10 +52,7 @@ export default function MyFeedbackPage() {
         }
     }, [get])
 
-    const categoryNames = useMemo(
-        () => createCategoryNameMap(categories),
-        [categories],
-    )
+    const categoryNames = useMemo(() => createCategoryNameMap(categories), [categories])
 
     const filteredFeedbacks = useMemo(
         () =>
@@ -69,8 +66,7 @@ export default function MyFeedbackPage() {
         [feedbacks, categoryNames, search, selectedStatus, selectedCategory],
     )
 
-    const resultLabel =
-        filteredFeedbacks.length === 1 ? 'Ergebnis' : 'Ergebnisse'
+    const resultLabel = filteredFeedbacks.length === 1 ? 'Ergebnis' : 'Ergebnisse'
 
     return (
         <div>
@@ -112,13 +108,11 @@ export default function MyFeedbackPage() {
                         <FeedbackTable
                             items={filteredFeedbacks}
                             categoryNames={categoryNames}
-                            getDetailPath={(feedback) =>
-                                `/citizen/feedback/${feedback.id}`
-                            }
+                            getDetailPath={(feedback) => `/citizen/feedback/${feedback.id}`}
                             identifierDisplay="full"
                         />
                     ) : (
-                        <FeedbackEmptyState text="Keine passenden Anliegen gefunden."/>
+                        <FeedbackEmptyState text="Keine passenden Anliegen gefunden." />
                     )}
                 </>
             )}
