@@ -142,7 +142,7 @@ describe('CreateFeedbackPage', () => {
             target: { value: 'Ein Testanliegen' },
         })
 
-        expect(screen.getByText('16 / 1.500 Zeichen')).toBeInTheDocument()
+        expect(screen.getByText('16 / 5.000 Zeichen')).toBeInTheDocument()
     })
 
     it('shows validation errors when submitting an empty form', async () => {

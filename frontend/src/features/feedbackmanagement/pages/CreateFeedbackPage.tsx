@@ -158,7 +158,7 @@ export default function CreateFeedbackPage() {
                         <textarea
                             id="description"
                             required
-                            maxLength={1500}
+                            maxLength={5000}
                             rows={6}
                             value={description}
                             onChange={(event) => setDescription(event.target.value)}
@@ -187,7 +187,7 @@ export default function CreateFeedbackPage() {
                                 id="description-counter"
                                 className="shrink-0 text-right text-xs font-normal text-slate-400"
                             >
-                                {description.length} / 1.500 Zeichen
+                                {description.length} / 5.000 Zeichen
                             </span>
                         </div>
                     </div>

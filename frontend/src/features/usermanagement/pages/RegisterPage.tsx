@@ -85,6 +85,7 @@ export default function RegisterPage() {
                         label="Vorname"
                         name="firstName"
                         type="text"
+                        maxLength={100}
                         autoComplete="given-name"
                         placeholder="Anna"
                         value={firstName}
@@ -97,6 +98,7 @@ export default function RegisterPage() {
                         label="Nachname"
                         name="lastName"
                         type="text"
+                        maxLength={100}
                         autoComplete="family-name"
                         placeholder="Weber"
                         value={lastName}

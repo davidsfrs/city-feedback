@@ -72,7 +72,16 @@ export default function ProfilePage() {
     }
 
     if (!profile) {
-        return null
+        return (
+            <div className="mx-auto max-w-2xl">
+                <p
+                    role="status"
+                    className="rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm text-slate-600"
+                >
+                    Profil wird geladen...
+                </p>
+            </div>
+        )
     }
 
     const displayName = `${profile.firstName} ${profile.lastName}`
@@ -168,6 +177,7 @@ export default function ProfilePage() {
                             <input
                                 id="firstName"
                                 type="text"
+                                maxLength={100}
                                 autoComplete="given-name"
                                 className={inputClassName}
                                 value={profile.firstName}
@@ -185,6 +195,7 @@ export default function ProfilePage() {
                             <input
                                 id="lastName"
                                 type="text"
+                                maxLength={100}
                                 autoComplete="family-name"
                                 className={inputClassName}
                                 value={profile.lastName}
