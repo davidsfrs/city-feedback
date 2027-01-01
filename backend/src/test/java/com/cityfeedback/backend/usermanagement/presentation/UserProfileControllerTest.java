@@ -1,5 +1,11 @@
 package com.cityfeedback.backend.usermanagement.presentation;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
 import com.cityfeedback.backend.usermanagement.application.commands.RegisterUserCommand;
 import com.cityfeedback.backend.usermanagement.application.services.UserService;
 import com.cityfeedback.backend.usermanagement.domain.model.User;
@@ -10,12 +16,6 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -31,23 +31,16 @@ class UserProfileControllerTest {
     private JwtService jwtService;
 
     private User registerUser(String firstName, String lastName, String email) {
-        return userService.registerCitizen(new RegisterUserCommand(
-                firstName, lastName, email, "password123"
-        ));
+        return userService.registerCitizen(new RegisterUserCommand(firstName, lastName, email, "password123"));
     }
 
     @Test
     void shouldReturnOwnProfileWhenAuthenticated() throws Exception {
-        User user = registerUser(
-                "Max", "Mustermann", "max.profile@example.com"
-        );
+        User user = registerUser("Max", "Mustermann", "max.profile@example.com");
 
-        String token = jwtService.generateToken(
-                user.getEmail().value(), user.getRole()
-        );
+        String token = jwtService.generateToken(user.getEmail().value(), user.getRole());
 
-        mockMvc.perform(get("/api/users/me")
-                        .header("Authorization", "Bearer " + token))
+        mockMvc.perform(get("/api/users/me").header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(user.getId().toString()))
                 .andExpect(jsonPath("$.firstName").value("Max"))
@@ -58,40 +51,28 @@ class UserProfileControllerTest {
 
     @Test
     void shouldReturnUnauthorizedWhenNoTokenIsProvided() throws Exception {
-        mockMvc.perform(get("/api/users/me"))
-                .andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/api/users/me")).andExpect(status().isUnauthorized());
     }
 
     @Test
     void shouldReturnOnlyAuthenticatedUsersOwnProfile() throws Exception {
-        User userA = registerUser(
-                "Max", "Mustermann", "max.usera@example.com"
-        );
+        User userA = registerUser("Max", "Mustermann", "max.usera@example.com");
 
         registerUser("Anna", "Beispiel", "anna.userb@example.com");
 
-        String token = jwtService.generateToken(
-                userA.getEmail().value(), userA.getRole()
-        );
+        String token = jwtService.generateToken(userA.getEmail().value(), userA.getRole());
 
-        mockMvc.perform(get("/api/users/me")
-                        .header("Authorization", "Bearer " + token))
+        mockMvc.perform(get("/api/users/me").header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.email").value("max.usera@example.com"))
-                .andExpect(jsonPath("$.email").value(
-                        org.hamcrest.Matchers.not("anna.userb@example.com")
-                ));
+                .andExpect(jsonPath("$.email").value(org.hamcrest.Matchers.not("anna.userb@example.com")));
     }
 
     @Test
     void shouldAllowUserToUpdateOwnName() throws Exception {
-        User user = registerUser(
-                "Max", "Mustermann", "max.update@example.com"
-        );
+        User user = registerUser("Max", "Mustermann", "max.update@example.com");
 
-        String token = jwtService.generateToken(
-                user.getEmail().value(), user.getRole()
-        );
+        String token = jwtService.generateToken(user.getEmail().value(), user.getRole());
 
         mockMvc.perform(patch("/api/users/me")
                         .header("Authorization", "Bearer " + token)
@@ -110,13 +91,9 @@ class UserProfileControllerTest {
 
     @Test
     void shouldRejectUpdateWhenFirstNameIsBlank() throws Exception {
-        User user = registerUser(
-                "Max", "Mustermann", "max.blank-test@example.com"
-        );
+        User user = registerUser("Max", "Mustermann", "max.blank-test@example.com");
 
-        String token = jwtService.generateToken(
-                user.getEmail().value(), user.getRole()
-        );
+        String token = jwtService.generateToken(user.getEmail().value(), user.getRole());
 
         mockMvc.perform(patch("/api/users/me")
                         .header("Authorization", "Bearer " + token)
@@ -132,13 +109,9 @@ class UserProfileControllerTest {
 
     @Test
     void shouldRejectUpdateWhenLastNameIsBlank() throws Exception {
-        User user = registerUser(
-                "Max", "Mustermann", "max.blank-lastname@example.com"
-        );
+        User user = registerUser("Max", "Mustermann", "max.blank-lastname@example.com");
 
-        String token = jwtService.generateToken(
-                user.getEmail().value(), user.getRole()
-        );
+        String token = jwtService.generateToken(user.getEmail().value(), user.getRole());
 
         mockMvc.perform(patch("/api/users/me")
                         .header("Authorization", "Bearer " + token)
@@ -154,13 +127,9 @@ class UserProfileControllerTest {
 
     @Test
     void shouldKeepOriginalNameWhenUpdateIsInvalid() throws Exception {
-        User user = registerUser(
-                "Max", "Mustermann", "max.invalid-update@example.com"
-        );
+        User user = registerUser("Max", "Mustermann", "max.invalid-update@example.com");
 
-        String token = jwtService.generateToken(
-                user.getEmail().value(), user.getRole()
-        );
+        String token = jwtService.generateToken(user.getEmail().value(), user.getRole());
 
         mockMvc.perform(patch("/api/users/me")
                         .header("Authorization", "Bearer " + token)
@@ -173,9 +142,7 @@ class UserProfileControllerTest {
                             """))
                 .andExpect(status().isBadRequest());
 
-        User unchangedUser = userService.findByEmail(
-                user.getEmail().value()
-        );
+        User unchangedUser = userService.findByEmail(user.getEmail().value());
 
         assertEquals("Max", unchangedUser.getFirstName());
         assertEquals("Mustermann", unchangedUser.getLastName());

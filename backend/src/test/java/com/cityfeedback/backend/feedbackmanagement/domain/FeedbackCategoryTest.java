@@ -1,10 +1,11 @@
 package com.cityfeedback.backend.feedbackmanagement.domain;
 
+import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+
 import com.cityfeedback.backend.feedbackmanagement.domain.exceptions.InactiveCategoryException;
 import com.cityfeedback.backend.feedbackmanagement.domain.model.FeedbackCategory;
 import org.junit.jupiter.api.Test;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.*;
 
 class FeedbackCategoryTest {
 
@@ -15,24 +16,18 @@ class FeedbackCategoryTest {
         String description = "Feedback about roads and public infrastructure";
 
         // Act
-        FeedbackCategory category = new FeedbackCategory(
-                name,
-                description
-        );
+        FeedbackCategory category = new FeedbackCategory(name, description);
 
         // Assert
         assertEquals(name, category.getName());
         assertEquals(description, category.getDescription());
     }
 
-
     @Test
     void shouldGenerateCategoryId() {
         // Arrange & Act
-        FeedbackCategory category = new FeedbackCategory(
-                "Infrastructure",
-                "Feedback about roads and public infrastructure"
-        );
+        FeedbackCategory category =
+                new FeedbackCategory("Infrastructure", "Feedback about roads and public infrastructure");
 
         // Assert
         assertNotNull(category.getCategoryId());
@@ -41,23 +36,14 @@ class FeedbackCategoryTest {
     @Test
     void shouldGenerateUniqueCategoryIds() {
         // Arrange & Act
-        FeedbackCategory firstCategory = new FeedbackCategory(
-                "Infrastructure",
-                "Feedback about roads and public infrastructure"
-        );
+        FeedbackCategory firstCategory =
+                new FeedbackCategory("Infrastructure", "Feedback about roads and public infrastructure");
 
-        FeedbackCategory secondCategory = new FeedbackCategory(
-                "Environment",
-                "Feedback about environmental issues"
-        );
+        FeedbackCategory secondCategory = new FeedbackCategory("Environment", "Feedback about environmental issues");
 
         // Assert
-        assertNotEquals(
-                firstCategory.getCategoryId(),
-                secondCategory.getCategoryId()
-        );
+        assertNotEquals(firstCategory.getCategoryId(), secondCategory.getCategoryId());
     }
-
 
     @Test
     void shouldRejectNullName() {
@@ -66,9 +52,7 @@ class FeedbackCategoryTest {
         String description = "Feedback about infrastructure";
 
         // Act & Assert
-        assertThrows(IllegalArgumentException.class, () ->
-                new FeedbackCategory(name, description)
-        );
+        assertThrows(IllegalArgumentException.class, () -> new FeedbackCategory(name, description));
     }
 
     @Test
@@ -78,9 +62,7 @@ class FeedbackCategoryTest {
         String description = "Feedback about infrastructure";
 
         // Act & Assert
-        assertThrows(IllegalArgumentException.class, () ->
-                new FeedbackCategory(name, description)
-        );
+        assertThrows(IllegalArgumentException.class, () -> new FeedbackCategory(name, description));
     }
 
     @Test
@@ -90,11 +72,8 @@ class FeedbackCategoryTest {
         String description = "Feedback about infrastructure";
 
         // Act & Assert
-        assertThrows(IllegalArgumentException.class, () ->
-                new FeedbackCategory(name, description)
-        );
+        assertThrows(IllegalArgumentException.class, () -> new FeedbackCategory(name, description));
     }
-
 
     @Test
     void shouldRejectNullDescription() {
@@ -103,9 +82,7 @@ class FeedbackCategoryTest {
         String description = null;
 
         // Act & Assert
-        assertThrows(IllegalArgumentException.class, () ->
-                new FeedbackCategory(name, description)
-        );
+        assertThrows(IllegalArgumentException.class, () -> new FeedbackCategory(name, description));
     }
 
     @Test
@@ -115,9 +92,7 @@ class FeedbackCategoryTest {
         String description = "";
 
         // Act & Assert
-        assertThrows(IllegalArgumentException.class, () ->
-                new FeedbackCategory(name, description)
-        );
+        assertThrows(IllegalArgumentException.class, () -> new FeedbackCategory(name, description));
     }
 
     @Test
@@ -127,32 +102,24 @@ class FeedbackCategoryTest {
         String description = "   ";
 
         // Act & Assert
-        assertThrows(IllegalArgumentException.class, () ->
-                new FeedbackCategory(name, description)
-        );
+        assertThrows(IllegalArgumentException.class, () -> new FeedbackCategory(name, description));
     }
-
 
     @Test
     void shouldCreateCategoryAsActive() {
         // Arrange & Act
-        FeedbackCategory category = new FeedbackCategory(
-                "Infrastructure",
-                "Feedback about roads and public infrastructure"
-        );
+        FeedbackCategory category =
+                new FeedbackCategory("Infrastructure", "Feedback about roads and public infrastructure");
 
         // Assert
         assertTrue(category.isActive());
     }
 
-
     @Test
     void shouldDeactivateCategory() {
         // Arrange
-        FeedbackCategory category = new FeedbackCategory(
-                "Infrastructure",
-                "Feedback about roads and public infrastructure"
-        );
+        FeedbackCategory category =
+                new FeedbackCategory("Infrastructure", "Feedback about roads and public infrastructure");
 
         // Act
         category.deactivate();
@@ -164,10 +131,8 @@ class FeedbackCategoryTest {
     @Test
     void shouldReactivateCategory() {
         // Arrange
-        FeedbackCategory category = new FeedbackCategory(
-                "Infrastructure",
-                "Feedback about roads and public infrastructure"
-        );
+        FeedbackCategory category =
+                new FeedbackCategory("Infrastructure", "Feedback about roads and public infrastructure");
 
         category.deactivate();
 
@@ -178,44 +143,30 @@ class FeedbackCategoryTest {
         assertTrue(category.isActive());
     }
 
-
     @Test
     void shouldAllowActiveCategoryForNewFeedback() {
         // Arrange
-        FeedbackCategory category = new FeedbackCategory(
-                "Infrastructure",
-                "Feedback about infrastructure"
-        );
+        FeedbackCategory category = new FeedbackCategory("Infrastructure", "Feedback about infrastructure");
 
         // Act & Assert
-        assertDoesNotThrow(
-                category::validateUsableForNewFeedback
-        );
+        assertDoesNotThrow(category::validateUsableForNewFeedback);
     }
 
     @Test
     void shouldRejectInactiveCategoryForNewFeedback() {
         // Arrange
-        FeedbackCategory category = new FeedbackCategory(
-                "Infrastructure",
-                "Feedback about infrastructure"
-        );
+        FeedbackCategory category = new FeedbackCategory("Infrastructure", "Feedback about infrastructure");
 
         category.deactivate();
 
         // Act & Assert
-        assertThrows(InactiveCategoryException.class,
-                category::validateUsableForNewFeedback
-        );
+        assertThrows(InactiveCategoryException.class, category::validateUsableForNewFeedback);
     }
 
     @Test
     void shouldTrimWhitespaceFromCategoryName() {
         // Arrange & Act
-        FeedbackCategory category = new FeedbackCategory(
-                "  Infrastructure  ",
-                "Feedback about roads"
-        );
+        FeedbackCategory category = new FeedbackCategory("  Infrastructure  ", "Feedback about roads");
 
         // Assert
         assertEquals("Infrastructure", category.getName());
@@ -224,10 +175,7 @@ class FeedbackCategoryTest {
     @Test
     void shouldTrimWhitespaceFromCategoryDescription() {
         // Arrange & Act
-        FeedbackCategory category = new FeedbackCategory(
-                "Infrastructure",
-                "  Feedback about roads  "
-        );
+        FeedbackCategory category = new FeedbackCategory("Infrastructure", "  Feedback about roads  ");
 
         // Assert
         assertEquals("Feedback about roads", category.getDescription());
@@ -235,15 +183,9 @@ class FeedbackCategoryTest {
 
     @Test
     void shouldUpdateNameAndDescription() {
-        FeedbackCategory category = new FeedbackCategory(
-                "Alte Kategorie",
-                "Alte Beschreibung"
-        );
+        FeedbackCategory category = new FeedbackCategory("Alte Kategorie", "Alte Beschreibung");
 
-        category.updateDetails(
-                " Neue Kategorie ",
-                " Neue Beschreibung "
-        );
+        category.updateDetails(" Neue Kategorie ", " Neue Beschreibung ");
 
         assertEquals("Neue Kategorie", category.getName());
         assertEquals("Neue Beschreibung", category.getDescription());

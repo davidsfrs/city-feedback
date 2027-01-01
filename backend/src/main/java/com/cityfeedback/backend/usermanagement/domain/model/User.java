@@ -4,7 +4,6 @@ import com.cityfeedback.backend.common.domain.events.DomainEvent;
 import com.cityfeedback.backend.common.security.UserRole;
 import com.cityfeedback.backend.usermanagement.domain.events.UserRegisteredEvent;
 import com.cityfeedback.backend.usermanagement.domain.valueobjects.EmailAddress;
-
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -25,14 +24,7 @@ public class User {
 
     private final List<DomainEvent> domainEvents = new ArrayList<>();
 
-    public User(
-            UUID id,
-            String firstName,
-            String lastName,
-            EmailAddress email,
-            String passwordHash,
-            UserRole role
-    ) {
+    public User(UUID id, String firstName, String lastName, EmailAddress email, String passwordHash, UserRole role) {
         if (id == null) {
             throw new IllegalArgumentException("ID must not be null");
         }
@@ -60,10 +52,7 @@ public class User {
         this.role = role;
         this.accountStatus = AccountStatus.ACTIVE;
 
-        registerEvent(new UserRegisteredEvent(
-                this.id,
-                LocalDateTime.now()
-        ));
+        registerEvent(new UserRegisteredEvent(this.id, LocalDateTime.now()));
     }
 
     public UUID getId() {
@@ -122,10 +111,7 @@ public class User {
         String normalizedName = name.trim();
 
         if (normalizedName.length() > MAX_NAME_LENGTH) {
-            throw new IllegalArgumentException(
-                    fieldName + " must not exceed "
-                            + MAX_NAME_LENGTH + " characters"
-            );
+            throw new IllegalArgumentException(fieldName + " must not exceed " + MAX_NAME_LENGTH + " characters");
         }
 
         return normalizedName;

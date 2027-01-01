@@ -1,14 +1,13 @@
 package com.cityfeedback.backend.usermanagement.application;
 
+import static org.junit.jupiter.api.Assertions.*;
+
 import com.cityfeedback.backend.usermanagement.infrastructure.security.BCryptPasswordHasher;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.*;
-
 class BCryptPasswordHasherTest {
 
-    private final BCryptPasswordHasher passwordHasher =
-            new BCryptPasswordHasher();
+    private final BCryptPasswordHasher passwordHasher = new BCryptPasswordHasher();
 
     @Test
     void shouldHashPassword() {
@@ -32,10 +31,7 @@ class BCryptPasswordHasherTest {
     void shouldRejectIncorrectPassword() {
         String hashedPassword = passwordHasher.hash("CorrectPassword123");
 
-        assertFalse(passwordHasher.matches(
-                "WrongPassword123",
-                hashedPassword
-        ));
+        assertFalse(passwordHasher.matches("WrongPassword123", hashedPassword));
     }
 
     @Test

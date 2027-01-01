@@ -1,5 +1,8 @@
 package com.cityfeedback.backend.config;
 
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.mock;
+
 import com.cityfeedback.backend.common.application.ports.DomainEventPublisher;
 import com.cityfeedback.backend.common.security.UserRole;
 import com.cityfeedback.backend.feedbackmanagement.application.services.CommentService;
@@ -18,16 +21,12 @@ import com.cityfeedback.backend.usermanagement.domain.model.User;
 import com.cityfeedback.backend.usermanagement.domain.repositories.UserRepository;
 import com.cityfeedback.backend.usermanagement.infrastructure.persistence.InMemoryUserRepository;
 import com.cityfeedback.backend.usermanagement.infrastructure.security.BCryptPasswordHasher;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.springframework.boot.CommandLineRunner;
-
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
-
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.mock;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.boot.CommandLineRunner;
 
 class DevDataSeederTest {
 
@@ -49,25 +48,14 @@ class DevDataSeederTest {
 
         DomainEventPublisher eventPublisher = mock(DomainEventPublisher.class);
 
-        userService = new UserService(
-                userRepository,
-                new BCryptPasswordHasher(),
-                eventPublisher
-        );
+        userService = new UserService(userRepository, new BCryptPasswordHasher(), eventPublisher);
 
         categoryRepository = new InMemoryFeedbackCategoryRepository();
         feedbackRepository = new InMemoryFeedbackRepository();
 
-        feedbackService = new FeedbackService(
-                feedbackRepository,
-                categoryRepository,
-                eventPublisher
-        );
+        feedbackService = new FeedbackService(feedbackRepository, categoryRepository, eventPublisher);
 
-        commentService = new CommentService(
-                feedbackRepository,
-                eventPublisher
-        );
+        commentService = new CommentService(feedbackRepository, eventPublisher);
 
         devDataSeeder = new DevDataSeeder(TEST_PASSWORD);
     }
@@ -101,14 +89,8 @@ class DevDataSeederTest {
 
     @Test
     void shouldPromoteExistingUserToAdmin() throws Exception {
-        User existingUser = userService.registerCitizen(
-                new RegisterUserCommand(
-                        "Existing",
-                        "User",
-                        ADMIN_EMAIL,
-                        TEST_PASSWORD
-                )
-        );
+        User existingUser =
+                userService.registerCitizen(new RegisterUserCommand("Existing", "User", ADMIN_EMAIL, TEST_PASSWORD));
 
         assertEquals(UserRole.CITIZEN, existingUser.getRole());
 
@@ -126,29 +108,18 @@ class DevDataSeederTest {
     void shouldThrowExceptionWhenPasswordIsMissingAndUserDoesNotExist() {
         DevDataSeeder seederWithoutPassword = new DevDataSeeder(null);
 
-        CommandLineRunner runner =
-                seederWithoutPassword.seedUserData(userService);
+        CommandLineRunner runner = seederWithoutPassword.seedUserData(userService);
 
-        IllegalStateException exception = assertThrows(
-                IllegalStateException.class,
-                () -> runner.run()
-        );
+        IllegalStateException exception = assertThrows(IllegalStateException.class, () -> runner.run());
 
-        assertEquals(
-                "CITYFEEDBACK_DEV_PASSWORD is not configured.",
-                exception.getMessage()
-        );
+        assertEquals("CITYFEEDBACK_DEV_PASSWORD is not configured.", exception.getMessage());
 
-        assertThrows(
-                UserNotFoundException.class,
-                () -> userService.findByEmail(CITIZEN_EMAIL)
-        );
+        assertThrows(UserNotFoundException.class, () -> userService.findByEmail(CITIZEN_EMAIL));
     }
 
     @Test
     void shouldSeedEightDefaultCategories() throws Exception {
-        CommandLineRunner runner =
-                devDataSeeder.seedCategoryData(categoryRepository);
+        CommandLineRunner runner = devDataSeeder.seedCategoryData(categoryRepository);
 
         runner.run();
 
@@ -157,29 +128,19 @@ class DevDataSeederTest {
         assertEquals(8, categories.size());
         assertTrue(categories.stream().allMatch(FeedbackCategory::isActive));
 
-        assertTrue(categories.stream()
-                .anyMatch(category ->
-                        category.getName().equals("Straßen und Verkehr")));
+        assertTrue(categories.stream().anyMatch(category -> category.getName().equals("Straßen und Verkehr")));
 
-        assertTrue(categories.stream()
-                .anyMatch(category ->
-                        category.getName().equals("Müll und Sauberkeit")));
+        assertTrue(categories.stream().anyMatch(category -> category.getName().equals("Müll und Sauberkeit")));
 
-        assertTrue(categories.stream()
-                .anyMatch(category ->
-                        category.getName().equals("Parks und Grünanlagen")));
+        assertTrue(categories.stream().anyMatch(category -> category.getName().equals("Parks und Grünanlagen")));
 
-        assertTrue(categories.stream()
-                .anyMatch(category ->
-                        category.getName().equals("Sonstiges")));
+        assertTrue(categories.stream().anyMatch(category -> category.getName().equals("Sonstiges")));
     }
 
     @Test
-    void shouldNotCreateDuplicateCategoriesWhenExecutedTwice()
-            throws Exception {
+    void shouldNotCreateDuplicateCategoriesWhenExecutedTwice() throws Exception {
 
-        CommandLineRunner runner =
-                devDataSeeder.seedCategoryData(categoryRepository);
+        CommandLineRunner runner = devDataSeeder.seedCategoryData(categoryRepository);
 
         runner.run();
         runner.run();
@@ -188,18 +149,13 @@ class DevDataSeederTest {
     }
 
     @Test
-    void shouldKeepExistingCategoriesWithoutCreatingDuplicates()
-            throws Exception {
+    void shouldKeepExistingCategoriesWithoutCreatingDuplicates() throws Exception {
 
-        FeedbackCategory existingCategory = new FeedbackCategory(
-                "Straßen und Verkehr",
-                "Meine eigene Beschreibung"
-        );
+        FeedbackCategory existingCategory = new FeedbackCategory("Straßen und Verkehr", "Meine eigene Beschreibung");
 
         categoryRepository.save(existingCategory);
 
-        CommandLineRunner runner =
-                devDataSeeder.seedCategoryData(categoryRepository);
+        CommandLineRunner runner = devDataSeeder.seedCategoryData(categoryRepository);
 
         runner.run();
 
@@ -207,34 +163,27 @@ class DevDataSeederTest {
 
         assertEquals(8, categories.size());
 
-        FeedbackCategory savedCategory = categoryRepository
-                .findById(existingCategory.getCategoryId())
-                .orElseThrow();
+        FeedbackCategory savedCategory =
+                categoryRepository.findById(existingCategory.getCategoryId()).orElseThrow();
 
         assertEquals("Straßen und Verkehr", savedCategory.getName());
-        assertEquals(
-                "Meine eigene Beschreibung",
-                savedCategory.getDescription()
-        );
+        assertEquals("Meine eigene Beschreibung", savedCategory.getDescription());
     }
 
     @Test
-    void shouldSeedFeedbackForAllStatusesAndIncludeComments()
-            throws Exception {
+    void shouldSeedFeedbackForAllStatusesAndIncludeComments() throws Exception {
 
         runDevelopmentSeeders();
 
         User citizen = userService.findByEmail(CITIZEN_EMAIL);
         User staff = userService.findByEmail(STAFF_EMAIL);
 
-        List<Feedback> feedbacks =
-                feedbackRepository.findByCitizenId(citizen.getId());
+        List<Feedback> feedbacks = feedbackRepository.findByCitizenId(citizen.getId());
 
         assertEquals(6, feedbacks.size());
 
-        Set<FeedbackStatus> statuses = feedbacks.stream()
-                .map(Feedback::getStatus)
-                .collect(Collectors.toSet());
+        Set<FeedbackStatus> statuses =
+                feedbacks.stream().map(Feedback::getStatus).collect(Collectors.toSet());
 
         assertEquals(
                 Set.of(
@@ -243,30 +192,25 @@ class DevDataSeederTest {
                         FeedbackStatus.ACCEPTED,
                         FeedbackStatus.REJECTED,
                         FeedbackStatus.IN_PROGRESS,
-                        FeedbackStatus.RESOLVED
-                ),
-                statuses
-        );
+                        FeedbackStatus.RESOLVED),
+                statuses);
 
-        assertTrue(feedbacks.stream()
-                .anyMatch(feedback -> !feedback.getComments().isEmpty()));
+        assertTrue(
+                feedbacks.stream().anyMatch(feedback -> !feedback.getComments().isEmpty()));
 
         assertTrue(feedbacks.stream()
                 .flatMap(feedback -> feedback.getComments().stream())
-                .anyMatch(comment ->
-                        comment.getAuthorId().equals(staff.getId())));
+                .anyMatch(comment -> comment.getAuthorId().equals(staff.getId())));
     }
 
     @Test
-    void shouldNotCreateDuplicateFeedbackOrCommentsWhenExecutedTwice()
-            throws Exception {
+    void shouldNotCreateDuplicateFeedbackOrCommentsWhenExecutedTwice() throws Exception {
 
         runDevelopmentSeeders();
 
         User citizen = userService.findByEmail(CITIZEN_EMAIL);
 
-        List<Feedback> firstRunFeedbacks =
-                feedbackRepository.findByCitizenId(citizen.getId());
+        List<Feedback> firstRunFeedbacks = feedbackRepository.findByCitizenId(citizen.getId());
 
         int firstRunCommentCount = firstRunFeedbacks.stream()
                 .mapToInt(feedback -> feedback.getComments().size())
@@ -274,8 +218,7 @@ class DevDataSeederTest {
 
         runDevelopmentSeeders();
 
-        List<Feedback> secondRunFeedbacks =
-                feedbackRepository.findByCitizenId(citizen.getId());
+        List<Feedback> secondRunFeedbacks = feedbackRepository.findByCitizenId(citizen.getId());
 
         int secondRunCommentCount = secondRunFeedbacks.stream()
                 .mapToInt(feedback -> feedback.getComments().size())
@@ -290,12 +233,9 @@ class DevDataSeederTest {
 
         devDataSeeder.seedCategoryData(categoryRepository).run();
 
-        devDataSeeder.seedSampleFeedbackData(
-                userService,
-                feedbackService,
-                commentService,
-                feedbackRepository,
-                categoryRepository
-        ).run();
+        devDataSeeder
+                .seedSampleFeedbackData(
+                        userService, feedbackService, commentService, feedbackRepository, categoryRepository)
+                .run();
     }
 }

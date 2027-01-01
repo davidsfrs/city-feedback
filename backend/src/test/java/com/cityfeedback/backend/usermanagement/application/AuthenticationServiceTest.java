@@ -1,5 +1,8 @@
 package com.cityfeedback.backend.usermanagement.application;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.Mockito.*;
+
 import com.cityfeedback.backend.common.security.UserRole;
 import com.cityfeedback.backend.usermanagement.application.commands.RegisterUserCommand;
 import com.cityfeedback.backend.usermanagement.application.ports.TokenGenerator;
@@ -9,9 +12,6 @@ import com.cityfeedback.backend.usermanagement.domain.model.User;
 import com.cityfeedback.backend.usermanagement.domain.valueobjects.EmailAddress;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.Mockito.*;
 
 class AuthenticationServiceTest {
 
@@ -24,28 +24,19 @@ class AuthenticationServiceTest {
         userService = mock(UserService.class);
         tokenGenerator = mock(TokenGenerator.class);
 
-        authenticationService = new AuthenticationService(
-                userService,
-                tokenGenerator
-        );
+        authenticationService = new AuthenticationService(userService, tokenGenerator);
     }
 
     @Test
     void registerCitizen_shouldRegisterUserAndGenerateToken() {
-        RegisterUserCommand command = new RegisterUserCommand(
-                "Max",
-                "Mustermann",
-                "max@example.com",
-                "password123"
-        );
+        RegisterUserCommand command = new RegisterUserCommand("Max", "Mustermann", "max@example.com", "password123");
 
         User user = mock(User.class);
 
         when(userService.registerCitizen(command)).thenReturn(user);
         when(user.getEmail()).thenReturn(new EmailAddress("max@example.com"));
         when(user.getRole()).thenReturn(UserRole.CITIZEN);
-        when(tokenGenerator.generateToken("max@example.com", UserRole.CITIZEN))
-                .thenReturn("jwt-token");
+        when(tokenGenerator.generateToken("max@example.com", UserRole.CITIZEN)).thenReturn("jwt-token");
 
         var result = authenticationService.registerCitizen(command);
 
@@ -60,13 +51,11 @@ class AuthenticationServiceTest {
     void login_shouldAuthenticateUserAndGenerateToken() {
         User user = mock(User.class);
 
-        when(userService.login("max@example.com", "password123"))
-                .thenReturn(user);
+        when(userService.login("max@example.com", "password123")).thenReturn(user);
 
         when(user.getEmail()).thenReturn(new EmailAddress("max@example.com"));
         when(user.getRole()).thenReturn(UserRole.CITIZEN);
-        when(tokenGenerator.generateToken("max@example.com", UserRole.CITIZEN))
-                .thenReturn("jwt-token");
+        when(tokenGenerator.generateToken("max@example.com", UserRole.CITIZEN)).thenReturn("jwt-token");
 
         var result = authenticationService.login("max@example.com", "password123");
 

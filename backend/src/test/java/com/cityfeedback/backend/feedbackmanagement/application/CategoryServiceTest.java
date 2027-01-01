@@ -1,19 +1,17 @@
 package com.cityfeedback.backend.feedbackmanagement.application;
 
+import static org.junit.jupiter.api.Assertions.*;
+
 import com.cityfeedback.backend.feedbackmanagement.application.exceptions.CategoryNotFoundException;
-import com.cityfeedback.backend.feedbackmanagement.domain.exceptions.DuplicateCategoryNameException;
 import com.cityfeedback.backend.feedbackmanagement.application.services.CategoryService;
+import com.cityfeedback.backend.feedbackmanagement.domain.exceptions.DuplicateCategoryNameException;
 import com.cityfeedback.backend.feedbackmanagement.domain.model.FeedbackCategory;
 import com.cityfeedback.backend.feedbackmanagement.domain.repositories.FeedbackCategoryRepository;
 import com.cityfeedback.backend.feedbackmanagement.infrastructure.persistence.InMemoryFeedbackCategoryRepository;
-
+import java.util.List;
+import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-
-import java.util.UUID;
-import java.util.List;
-
-import static org.junit.jupiter.api.Assertions.*;
 
 class CategoryServiceTest {
 
@@ -33,8 +31,7 @@ class CategoryServiceTest {
         String description = "Feedback about roads";
 
         // Act
-        FeedbackCategory category =
-                categoryService.createCategory(name, description);
+        FeedbackCategory category = categoryService.createCategory(name, description);
 
         // Assert
         assertNotNull(category);
@@ -50,13 +47,10 @@ class CategoryServiceTest {
         String description = "Feedback about roads";
 
         // Act
-        FeedbackCategory category =
-                categoryService.createCategory(name, description);
+        FeedbackCategory category = categoryService.createCategory(name, description);
 
         // Assert
-        assertTrue(
-                categoryRepository.findById(category.getCategoryId()).isPresent()
-        );
+        assertTrue(categoryRepository.findById(category.getCategoryId()).isPresent());
     }
 
     @Test
@@ -66,25 +60,18 @@ class CategoryServiceTest {
         String description = "Feedback about roads";
 
         // Act & Assert
-        assertThrows(IllegalArgumentException.class, () ->
-                categoryService.createCategory(name, description)
-        );
+        assertThrows(IllegalArgumentException.class, () -> categoryService.createCategory(name, description));
     }
-
 
     @Test
     void shouldGetCategoryById() {
         // Arrange
-        FeedbackCategory category = new FeedbackCategory(
-                "Infrastructure",
-                "Feedback about roads"
-        );
+        FeedbackCategory category = new FeedbackCategory("Infrastructure", "Feedback about roads");
 
         categoryRepository.save(category);
 
         // Act
-        FeedbackCategory result =
-                categoryService.getCategoryById(category.getCategoryId());
+        FeedbackCategory result = categoryService.getCategoryById(category.getCategoryId());
 
         // Assert
         assertEquals(category.getCategoryId(), result.getCategoryId());
@@ -98,30 +85,21 @@ class CategoryServiceTest {
         UUID unknownId = UUID.randomUUID();
 
         // Act & Assert
-        assertThrows(CategoryNotFoundException.class, () ->
-                categoryService.getCategoryById(unknownId)
-        );
+        assertThrows(CategoryNotFoundException.class, () -> categoryService.getCategoryById(unknownId));
     }
 
     @Test
     void shouldGetAllCategories() {
         // Arrange
-        FeedbackCategory firstCategory = new FeedbackCategory(
-                "Infrastructure",
-                "Feedback about roads"
-        );
+        FeedbackCategory firstCategory = new FeedbackCategory("Infrastructure", "Feedback about roads");
 
-        FeedbackCategory secondCategory = new FeedbackCategory(
-                "Environment",
-                "Feedback about environmental issues"
-        );
+        FeedbackCategory secondCategory = new FeedbackCategory("Environment", "Feedback about environmental issues");
 
         categoryRepository.save(firstCategory);
         categoryRepository.save(secondCategory);
 
         // Act
-        List<FeedbackCategory> categories =
-                categoryService.getAllCategories();
+        List<FeedbackCategory> categories = categoryService.getAllCategories();
 
         // Assert
         assertEquals(2, categories.size());
@@ -132,10 +110,7 @@ class CategoryServiceTest {
     @Test
     void shouldDeactivateCategory() {
         // Arrange
-        FeedbackCategory category = new FeedbackCategory(
-                "Infrastructure",
-                "Feedback about roads"
-        );
+        FeedbackCategory category = new FeedbackCategory("Infrastructure", "Feedback about roads");
 
         categoryRepository.save(category);
 
@@ -143,9 +118,8 @@ class CategoryServiceTest {
         categoryService.deactivateCategory(category.getCategoryId());
 
         // Assert
-        FeedbackCategory updatedCategory = categoryRepository
-                .findById(category.getCategoryId())
-                .orElseThrow();
+        FeedbackCategory updatedCategory =
+                categoryRepository.findById(category.getCategoryId()).orElseThrow();
 
         assertFalse(updatedCategory.isActive());
     }
@@ -153,10 +127,7 @@ class CategoryServiceTest {
     @Test
     void shouldReactivateCategory() {
         // Arrange
-        FeedbackCategory category = new FeedbackCategory(
-                "Infrastructure",
-                "Feedback about roads"
-        );
+        FeedbackCategory category = new FeedbackCategory("Infrastructure", "Feedback about roads");
 
         category.deactivate();
         categoryRepository.save(category);
@@ -165,9 +136,8 @@ class CategoryServiceTest {
         categoryService.activateCategory(category.getCategoryId());
 
         // Assert
-        FeedbackCategory updatedCategory = categoryRepository
-                .findById(category.getCategoryId())
-                .orElseThrow();
+        FeedbackCategory updatedCategory =
+                categoryRepository.findById(category.getCategoryId()).orElseThrow();
 
         assertTrue(updatedCategory.isActive());
     }
@@ -178,28 +148,19 @@ class CategoryServiceTest {
         UUID unknownId = UUID.randomUUID();
 
         // Act & Assert
-        assertThrows(CategoryNotFoundException.class, () ->
-                categoryService.deactivateCategory(unknownId)
-        );
+        assertThrows(CategoryNotFoundException.class, () -> categoryService.deactivateCategory(unknownId));
     }
 
     @Test
     void shouldReturnOnlyActiveCategories() {
         // Arrange
-        FeedbackCategoryRepository repository =
-                new InMemoryFeedbackCategoryRepository();
+        FeedbackCategoryRepository repository = new InMemoryFeedbackCategoryRepository();
 
         CategoryService service = new CategoryService(repository);
 
-        FeedbackCategory activeCategory = new FeedbackCategory(
-                "Infrastructure",
-                "Feedback about roads"
-        );
+        FeedbackCategory activeCategory = new FeedbackCategory("Infrastructure", "Feedback about roads");
 
-        FeedbackCategory inactiveCategory = new FeedbackCategory(
-                "Environment",
-                "Feedback about environmental issues"
-        );
+        FeedbackCategory inactiveCategory = new FeedbackCategory("Environment", "Feedback about environmental issues");
 
         inactiveCategory.deactivate();
 
@@ -217,20 +178,13 @@ class CategoryServiceTest {
     @Test
     void shouldReturnAllCategoriesIncludingInactiveOnes() {
         // Arrange
-        FeedbackCategoryRepository repository =
-                new InMemoryFeedbackCategoryRepository();
+        FeedbackCategoryRepository repository = new InMemoryFeedbackCategoryRepository();
 
         CategoryService service = new CategoryService(repository);
 
-        FeedbackCategory active = new FeedbackCategory(
-                "Infrastructure",
-                "Feedback about roads"
-        );
+        FeedbackCategory active = new FeedbackCategory("Infrastructure", "Feedback about roads");
 
-        FeedbackCategory inactive = new FeedbackCategory(
-                "Environment",
-                "Environmental issues"
-        );
+        FeedbackCategory inactive = new FeedbackCategory("Environment", "Environmental issues");
 
         inactive.deactivate();
 
@@ -246,18 +200,11 @@ class CategoryServiceTest {
 
     @Test
     void shouldUpdateCategory() {
-        FeedbackCategory category = new FeedbackCategory(
-                "Alte Kategorie",
-                "Alte Beschreibung"
-        );
+        FeedbackCategory category = new FeedbackCategory("Alte Kategorie", "Alte Beschreibung");
         categoryRepository.save(category);
 
-        FeedbackCategory updated = categoryService.updateCategory(
-                category.getCategoryId(),
-                "Neue Kategorie",
-                "Neue Beschreibung",
-                false
-        );
+        FeedbackCategory updated =
+                categoryService.updateCategory(category.getCategoryId(), "Neue Kategorie", "Neue Beschreibung", false);
 
         // Rückgabewert des Service prüfen
         assertEquals("Neue Kategorie", updated.getName());
@@ -265,9 +212,8 @@ class CategoryServiceTest {
         assertFalse(updated.isActive());
 
         // Gespeicherten Zustand im Repository prüfen
-        FeedbackCategory persisted = categoryRepository
-                .findById(category.getCategoryId())
-                .orElseThrow();
+        FeedbackCategory persisted =
+                categoryRepository.findById(category.getCategoryId()).orElseThrow();
 
         assertEquals("Neue Kategorie", persisted.getName());
         assertEquals("Neue Beschreibung", persisted.getDescription());
@@ -277,33 +223,22 @@ class CategoryServiceTest {
     @Test
     void shouldRejectUpdateWhenCategoryNameAlreadyExists() {
         // Arrange
-        FeedbackCategory categoryToUpdate = new FeedbackCategory(
-                "Infrastructure",
-                "Original description"
-        );
+        FeedbackCategory categoryToUpdate = new FeedbackCategory("Infrastructure", "Original description");
 
-        FeedbackCategory existingCategory = new FeedbackCategory(
-                "Environment",
-                "Existing description"
-        );
+        FeedbackCategory existingCategory = new FeedbackCategory("Environment", "Existing description");
 
         categoryRepository.save(categoryToUpdate);
         categoryRepository.save(existingCategory);
 
         // Act & Assert
-        assertThrows(DuplicateCategoryNameException.class, () ->
-                categoryService.updateCategory(
-                        categoryToUpdate.getCategoryId(),
-                        "Environment",
-                        "Changed description",
-                        false
-                )
-        );
+        assertThrows(
+                DuplicateCategoryNameException.class,
+                () -> categoryService.updateCategory(
+                        categoryToUpdate.getCategoryId(), "Environment", "Changed description", false));
 
         // Verify that the original category remains unchanged
-        FeedbackCategory persistedCategory = categoryRepository
-                .findById(categoryToUpdate.getCategoryId())
-                .orElseThrow();
+        FeedbackCategory persistedCategory =
+                categoryRepository.findById(categoryToUpdate.getCategoryId()).orElseThrow();
 
         assertEquals("Infrastructure", persistedCategory.getName());
         assertEquals("Original description", persistedCategory.getDescription());

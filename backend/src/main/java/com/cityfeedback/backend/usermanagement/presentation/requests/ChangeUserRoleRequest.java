@@ -4,7 +4,4 @@ import com.cityfeedback.backend.common.security.UserRole;
 import jakarta.validation.constraints.NotNull;
 
 public record ChangeUserRoleRequest(
-        @NotNull(message = "Role is required")
-        UserRole role
-) {
-}
+        @NotNull(message = "Role is required") UserRole role) {}

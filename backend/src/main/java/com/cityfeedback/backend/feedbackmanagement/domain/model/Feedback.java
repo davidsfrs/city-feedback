@@ -2,17 +2,16 @@ package com.cityfeedback.backend.feedbackmanagement.domain.model;
 
 import com.cityfeedback.backend.common.domain.events.DomainEvent;
 import com.cityfeedback.backend.feedbackmanagement.domain.events.CommentCreatedEvent;
-import com.cityfeedback.backend.feedbackmanagement.domain.events.FeedbackSubmittedEvent;
 import com.cityfeedback.backend.feedbackmanagement.domain.events.FeedbackStatusChangedEvent;
+import com.cityfeedback.backend.feedbackmanagement.domain.events.FeedbackSubmittedEvent;
 import com.cityfeedback.backend.feedbackmanagement.domain.exceptions.InvalidFeedbackStatusTransitionException;
-import lombok.Getter;
-
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import lombok.Getter;
 
 @Getter
 public class Feedback {
@@ -31,33 +30,21 @@ public class Feedback {
     private final List<Comment> comments = new ArrayList<>();
     private final List<DomainEvent> domainEvents = new ArrayList<>();
 
-    public Feedback(
-            String title,
-            String description,
-            UUID citizenId,
-            UUID categoryId
-    ) {
+    public Feedback(String title, String description, UUID citizenId, UUID categoryId) {
         if (title == null || title.isBlank()) {
             throw new IllegalArgumentException("Title must not be null or blank");
         }
 
         if (title.length() > MAX_TITLE_LENGTH) {
-            throw new IllegalArgumentException(
-                    "Title must not exceed " + MAX_TITLE_LENGTH + " characters"
-            );
+            throw new IllegalArgumentException("Title must not exceed " + MAX_TITLE_LENGTH + " characters");
         }
 
         if (description == null || description.isBlank()) {
-            throw new IllegalArgumentException(
-                    "Description must not be null or blank"
-            );
+            throw new IllegalArgumentException("Description must not be null or blank");
         }
 
         if (description.length() > MAX_DESCRIPTION_LENGTH) {
-            throw new IllegalArgumentException(
-                    "Description must not exceed "
-                            + MAX_DESCRIPTION_LENGTH + " characters"
-            );
+            throw new IllegalArgumentException("Description must not exceed " + MAX_DESCRIPTION_LENGTH + " characters");
         }
 
         if (citizenId == null) {
@@ -77,12 +64,7 @@ public class Feedback {
         this.updatedAt = this.createdAt;
         this.status = FeedbackStatus.SUBMITTED;
 
-        registerEvent(new FeedbackSubmittedEvent(
-                this.id,
-                this.citizenId,
-                this.categoryId,
-                this.createdAt
-        ));
+        registerEvent(new FeedbackSubmittedEvent(this.id, this.citizenId, this.categoryId, this.createdAt));
     }
 
     public Comment addComment(UUID authorId, String content) {
@@ -90,12 +72,7 @@ public class Feedback {
 
         comments.add(comment);
 
-        registerEvent(new CommentCreatedEvent(
-                comment.getId(),
-                this.id,
-                comment.getAuthorId(),
-                comment.getCreatedAt()
-        ));
+        registerEvent(new CommentCreatedEvent(comment.getId(), this.id, comment.getAuthorId(), comment.getCreatedAt()));
 
         return comment;
     }
@@ -118,22 +95,14 @@ public class Feedback {
         FeedbackStatus previousStatus = this.status;
 
         if (!previousStatus.canTransitionTo(newStatus)) {
-            throw new InvalidFeedbackStatusTransitionException(
-                    previousStatus,
-                    newStatus
-            );
+            throw new InvalidFeedbackStatusTransitionException(previousStatus, newStatus);
         }
 
         this.status = newStatus;
         this.updatedAt = LocalDateTime.now();
 
-        registerEvent(new FeedbackStatusChangedEvent(
-                this.id,
-                this.citizenId,
-                previousStatus,
-                newStatus,
-                this.updatedAt
-        ));
+        registerEvent(
+                new FeedbackStatusChangedEvent(this.id, this.citizenId, previousStatus, newStatus, this.updatedAt));
     }
 
     private void registerEvent(DomainEvent event) {

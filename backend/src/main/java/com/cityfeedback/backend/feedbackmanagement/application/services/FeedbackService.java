@@ -9,11 +9,10 @@ import com.cityfeedback.backend.feedbackmanagement.domain.model.Feedback;
 import com.cityfeedback.backend.feedbackmanagement.domain.model.FeedbackCategory;
 import com.cityfeedback.backend.feedbackmanagement.domain.repositories.FeedbackCategoryRepository;
 import com.cityfeedback.backend.feedbackmanagement.domain.repositories.FeedbackRepository;
-import org.springframework.security.access.AccessDeniedException;
-import org.springframework.stereotype.Service;
-
 import java.util.List;
 import java.util.UUID;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.stereotype.Service;
 
 @Service
 public class FeedbackService {
@@ -25,25 +24,21 @@ public class FeedbackService {
     public FeedbackService(
             FeedbackRepository feedbackRepository,
             FeedbackCategoryRepository categoryRepository,
-            DomainEventPublisher domainEventPublisher
-    ) {
+            DomainEventPublisher domainEventPublisher) {
         this.feedbackRepository = feedbackRepository;
         this.categoryRepository = categoryRepository;
         this.domainEventPublisher = domainEventPublisher;
     }
 
     public Feedback submitFeedback(SubmitFeedbackCommand command) {
-        FeedbackCategory category = categoryRepository.findById(command.categoryId())
+        FeedbackCategory category = categoryRepository
+                .findById(command.categoryId())
                 .orElseThrow(() -> new CategoryNotFoundException(command.categoryId()));
 
         category.validateUsableForNewFeedback();
 
-        Feedback feedback = new Feedback(
-                command.title(),
-                command.description(),
-                command.citizenId(),
-                command.categoryId()
-        );
+        Feedback feedback =
+                new Feedback(command.title(), command.description(), command.citizenId(), command.categoryId());
 
         feedbackRepository.save(feedback);
         domainEventPublisher.publishAll(feedback.pullDomainEvents());
@@ -52,8 +47,8 @@ public class FeedbackService {
     }
 
     public Feedback getFeedbackById(UUID feedbackId, UUID requestingCitizenId) {
-        Feedback feedback = feedbackRepository.findById(feedbackId)
-                .orElseThrow(() -> new FeedbackNotFoundException(feedbackId));
+        Feedback feedback =
+                feedbackRepository.findById(feedbackId).orElseThrow(() -> new FeedbackNotFoundException(feedbackId));
 
         if (!feedback.getCitizenId().equals(requestingCitizenId)) {
             throw new AccessDeniedException("You are not allowed to access this feedback");
@@ -67,8 +62,7 @@ public class FeedbackService {
      * Intended for staff and admin access.
      */
     public Feedback getFeedbackById(UUID feedbackId) {
-        return feedbackRepository.findById(feedbackId)
-                .orElseThrow(() -> new FeedbackNotFoundException(feedbackId));
+        return feedbackRepository.findById(feedbackId).orElseThrow(() -> new FeedbackNotFoundException(feedbackId));
     }
 
     public List<Feedback> getFeedbacksByCitizen(UUID citizenId) {
@@ -80,7 +74,8 @@ public class FeedbackService {
     }
 
     public void changeFeedbackStatus(ChangeFeedbackStatusCommand command) {
-        Feedback feedback = feedbackRepository.findById(command.feedbackId())
+        Feedback feedback = feedbackRepository
+                .findById(command.feedbackId())
                 .orElseThrow(() -> new FeedbackNotFoundException(command.feedbackId()));
 
         feedback.changeStatus(command.newStatus());

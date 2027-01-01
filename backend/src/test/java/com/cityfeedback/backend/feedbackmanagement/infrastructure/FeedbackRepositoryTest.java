@@ -1,16 +1,15 @@
 package com.cityfeedback.backend.feedbackmanagement.infrastructure;
 
+import static org.junit.jupiter.api.Assertions.*;
+
 import com.cityfeedback.backend.feedbackmanagement.domain.model.Comment;
 import com.cityfeedback.backend.feedbackmanagement.domain.model.Feedback;
 import com.cityfeedback.backend.feedbackmanagement.domain.model.FeedbackStatus;
 import com.cityfeedback.backend.feedbackmanagement.infrastructure.persistence.InMemoryFeedbackRepository;
-import org.junit.jupiter.api.Test;
-
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
-
-import static org.junit.jupiter.api.Assertions.*;
+import org.junit.jupiter.api.Test;
 
 public class FeedbackRepositoryTest {
 
@@ -24,8 +23,7 @@ public class FeedbackRepositoryTest {
                 "Kaputte Straßenlaterne",
                 "Das geht jetzt schon seit Monaten so. Weserstraße, Ecke Pannierstraße.",
                 citizenId,
-                categoryId
-        );
+                categoryId);
 
         repository.save(feedback);
 
@@ -60,8 +58,7 @@ public class FeedbackRepositoryTest {
                 "Kaputte Straßenlaterne",
                 "Das geht jetzt schon seit Monaten so. Weserstraße, Ecke Pannierstraße.",
                 citizenId,
-                categoryId
-        );
+                categoryId);
 
         repository.save(feedback);
         repository.save(feedback);
@@ -79,8 +76,7 @@ public class FeedbackRepositoryTest {
                 "Kaputte Straßenlaterne",
                 "Das geht jetzt schon seit Monaten so. Weserstraße, Ecke Pannierstraße.",
                 citizenId,
-                categoryId
-        );
+                categoryId);
 
         repository.save(feedback);
 
@@ -141,17 +137,14 @@ public class FeedbackRepositoryTest {
                 "Kaputte Straßenlaterne",
                 "Das geht jetzt schon seit Monaten so. Weserstraße, Ecke Pannierstraße.",
                 citizenId,
-                categoryId
-        );
+                categoryId);
 
         repository.save(feedback);
 
         feedback.changeStatus(FeedbackStatus.UNDER_REVIEW);
         repository.save(feedback);
 
-        Feedback updatedFeedback = repository
-                .findById(feedback.getId())
-                .orElseThrow();
+        Feedback updatedFeedback = repository.findById(feedback.getId()).orElseThrow();
 
         assertEquals(FeedbackStatus.UNDER_REVIEW, updatedFeedback.getStatus());
     }
@@ -166,8 +159,7 @@ public class FeedbackRepositoryTest {
                 "Kaputte Straßenlaterne",
                 "Das geht jetzt schon seit Monaten so. Weserstraße, Ecke Pannierstraße.",
                 citizenId,
-                categoryId
-        );
+                categoryId);
 
         repository.save(feedback);
 
@@ -187,8 +179,7 @@ public class FeedbackRepositoryTest {
                 "Kaputte Straßenlaterne",
                 "Das geht jetzt schon seit Monaten so. Weserstraße, Ecke Pannierstraße.",
                 citizenId,
-                categoryId
-        );
+                categoryId);
         UUID originalId = feedback.getId();
 
         repository.save(feedback);
@@ -196,9 +187,7 @@ public class FeedbackRepositoryTest {
         feedback.changeStatus(FeedbackStatus.UNDER_REVIEW);
         repository.save(feedback);
 
-        Feedback updatedFeedback = repository
-                .findById(originalId)
-                .orElseThrow();
+        Feedback updatedFeedback = repository.findById(originalId).orElseThrow();
 
         assertEquals(originalId, updatedFeedback.getId());
     }
@@ -213,8 +202,7 @@ public class FeedbackRepositoryTest {
                 "Kaputte Straßenlaterne",
                 "Das geht jetzt schon seit Monaten so. Weserstraße, Ecke Pannierstraße.",
                 citizenId,
-                categoryId
-        );
+                categoryId);
 
         repository.save(feedback);
 
@@ -224,10 +212,7 @@ public class FeedbackRepositoryTest {
         assertEquals(1, repository.findAll().size());
         assertEquals(
                 FeedbackStatus.UNDER_REVIEW,
-                repository.findById(feedback.getId())
-                        .orElseThrow()
-                        .getStatus()
-        );
+                repository.findById(feedback.getId()).orElseThrow().getStatus());
     }
 
     @Test
@@ -241,8 +226,7 @@ public class FeedbackRepositoryTest {
                 "Kaputte Straßenlaterne",
                 "Das geht jetzt schon seit Monaten so. Weserstraße, Ecke Pannierstraße.",
                 citizenId,
-                categoryId
-        );
+                categoryId);
 
         repository.save(feedback);
 
@@ -314,18 +298,13 @@ public class FeedbackRepositoryTest {
                 "Kaputte Straßenlaterne",
                 "Die Laterne ist seit mehreren Wochen defekt.",
                 UUID.randomUUID(),
-                UUID.randomUUID()
-        );
+                UUID.randomUUID());
 
-        Comment comment = feedback.addComment(
-                UUID.randomUUID(),
-                "Ich habe das Problem ebenfalls bemerkt."
-        );
+        Comment comment = feedback.addComment(UUID.randomUUID(), "Ich habe das Problem ebenfalls bemerkt.");
 
         repository.save(feedback);
 
-        Optional<Feedback> result =
-                repository.findByCommentId(comment.getId());
+        Optional<Feedback> result = repository.findByCommentId(comment.getId());
 
         assertTrue(result.isPresent());
         assertSame(feedback, result.get());
@@ -335,8 +314,7 @@ public class FeedbackRepositoryTest {
     void shouldReturnEmptyWhenCommentIdDoesNotExist() {
         InMemoryFeedbackRepository repository = new InMemoryFeedbackRepository();
 
-        Optional<Feedback> result =
-                repository.findByCommentId(UUID.randomUUID());
+        Optional<Feedback> result = repository.findByCommentId(UUID.randomUUID());
 
         assertTrue(result.isEmpty());
     }
@@ -345,8 +323,7 @@ public class FeedbackRepositoryTest {
     void shouldReturnEmptyWhenSearchingWithNullCommentId() {
         InMemoryFeedbackRepository repository = new InMemoryFeedbackRepository();
 
-        Optional<Feedback> result =
-                repository.findByCommentId(null);
+        Optional<Feedback> result = repository.findByCommentId(null);
 
         assertTrue(result.isEmpty());
     }
@@ -355,10 +332,7 @@ public class FeedbackRepositoryTest {
     void shouldRejectNullFeedbackWhenSaving() {
         InMemoryFeedbackRepository repository = new InMemoryFeedbackRepository();
 
-        assertThrows(
-                IllegalArgumentException.class,
-                () -> repository.save(null)
-        );
+        assertThrows(IllegalArgumentException.class, () -> repository.save(null));
 
         assertTrue(repository.findAll().isEmpty());
     }

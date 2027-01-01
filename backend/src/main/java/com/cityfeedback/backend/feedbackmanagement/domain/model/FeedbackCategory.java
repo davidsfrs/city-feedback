@@ -1,9 +1,8 @@
 package com.cityfeedback.backend.feedbackmanagement.domain.model;
 
 import com.cityfeedback.backend.feedbackmanagement.domain.exceptions.InactiveCategoryException;
-import lombok.Getter;
-
 import java.util.UUID;
+import lombok.Getter;
 
 @Getter
 public class FeedbackCategory {
@@ -27,9 +26,7 @@ public class FeedbackCategory {
 
     private void validateDetails(String name, String description) {
         if (name == null || description == null) {
-            throw new IllegalArgumentException(
-                    "Category name and description must not be null"
-            );
+            throw new IllegalArgumentException("Category name and description must not be null");
         }
 
         String normalizedName = name.trim();
@@ -44,15 +41,12 @@ public class FeedbackCategory {
         }
 
         if (normalizedName.length() > MAX_NAME_LENGTH) {
-            throw new IllegalArgumentException(
-                    "Category name must not exceed " + MAX_NAME_LENGTH + " characters."
-            );
+            throw new IllegalArgumentException("Category name must not exceed " + MAX_NAME_LENGTH + " characters.");
         }
 
         if (normalizedDescription.length() > MAX_DESCRIPTION_LENGTH) {
             throw new IllegalArgumentException(
-                    "Category description must not exceed " + MAX_DESCRIPTION_LENGTH + " characters."
-            );
+                    "Category description must not exceed " + MAX_DESCRIPTION_LENGTH + " characters.");
         }
     }
 

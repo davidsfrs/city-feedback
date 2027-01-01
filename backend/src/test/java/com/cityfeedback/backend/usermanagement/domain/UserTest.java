@@ -1,15 +1,14 @@
 package com.cityfeedback.backend.usermanagement.domain;
 
+import static org.junit.jupiter.api.Assertions.*;
+
 import com.cityfeedback.backend.common.security.UserRole;
 import com.cityfeedback.backend.usermanagement.domain.events.UserRegisteredEvent;
 import com.cityfeedback.backend.usermanagement.domain.model.AccountStatus;
 import com.cityfeedback.backend.usermanagement.domain.model.User;
 import com.cityfeedback.backend.usermanagement.domain.valueobjects.EmailAddress;
-import org.junit.jupiter.api.Test;
-
 import java.util.UUID;
-
-import static org.junit.jupiter.api.Assertions.*;
+import org.junit.jupiter.api.Test;
 
 class UserTest {
 
@@ -17,14 +16,7 @@ class UserTest {
     void shouldCreateUserWithValidData() {
         EmailAddress email = new EmailAddress("max@example.com");
 
-        User user = new User(
-                UUID.randomUUID(),
-                "Max",
-                "Mustermann",
-                email,
-                "hashedPassword123",
-                UserRole.CITIZEN
-        );
+        User user = new User(UUID.randomUUID(), "Max", "Mustermann", email, "hashedPassword123", UserRole.CITIZEN);
 
         assertEquals("Max", user.getFirstName());
         assertEquals("Mustermann", user.getLastName());
@@ -35,58 +27,48 @@ class UserTest {
 
     @Test
     void shouldRejectNullEmail() {
-        assertThrows(IllegalArgumentException.class, () ->
-                new User(
-                        UUID.randomUUID(),
-                        "Max",
-                        "Mustermann",
-                        null,
-                        "hashedPassword123",
-                        UserRole.CITIZEN
-                )
-        );
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> new User(UUID.randomUUID(), "Max", "Mustermann", null, "hashedPassword123", UserRole.CITIZEN));
     }
 
     @Test
     void shouldRejectEmptyFirstName() {
-        assertThrows(IllegalArgumentException.class, () ->
-                new User(
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> new User(
                         UUID.randomUUID(),
                         "",
                         "Mustermann",
                         new EmailAddress("max@example.com"),
                         "hashedPassword123",
-                        UserRole.CITIZEN
-                )
-        );
+                        UserRole.CITIZEN));
     }
 
     @Test
     void shouldRejectEmptyLastName() {
-        assertThrows(IllegalArgumentException.class, () ->
-                new User(
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> new User(
                         UUID.randomUUID(),
                         "Max",
                         "",
                         new EmailAddress("max@example.com"),
                         "hashedPassword123",
-                        UserRole.CITIZEN
-                )
-        );
+                        UserRole.CITIZEN));
     }
 
     @Test
     void shouldRejectNullRole() {
-        assertThrows(IllegalArgumentException.class, () ->
-                new User(
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> new User(
                         UUID.randomUUID(),
                         "Max",
                         "Mustermann",
                         new EmailAddress("max@example.com"),
                         "hashedPassword123",
-                        null
-                )
-        );
+                        null));
     }
 
     @Test
@@ -97,8 +79,7 @@ class UserTest {
                 "Mustermann",
                 new EmailAddress("max@example.com"),
                 "hashedPassword123",
-                UserRole.CITIZEN
-        );
+                UserRole.CITIZEN);
 
         user.deactivate();
 
@@ -113,8 +94,7 @@ class UserTest {
                 "Mustermann",
                 new EmailAddress("max@example.com"),
                 "hashedPassword123",
-                UserRole.CITIZEN
-        );
+                UserRole.CITIZEN);
 
         user.deactivate();
         user.activate();
@@ -122,47 +102,43 @@ class UserTest {
         assertEquals(AccountStatus.ACTIVE, user.getAccountStatus());
     }
 
-
     @Test
     void shouldRejectNullId() {
-        assertThrows(IllegalArgumentException.class, () ->
-                new User(
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> new User(
                         null,
                         "Max",
                         "Mustermann",
                         new EmailAddress("max@example.com"),
                         "hashedPassword123",
-                        UserRole.CITIZEN
-                )
-        );
+                        UserRole.CITIZEN));
     }
 
     @Test
     void shouldRejectBlankPasswordHash() {
-        assertThrows(IllegalArgumentException.class, () ->
-                new User(
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> new User(
                         UUID.randomUUID(),
                         "Max",
                         "Mustermann",
                         new EmailAddress("max@example.com"),
                         " ",
-                        UserRole.CITIZEN
-                )
-        );
+                        UserRole.CITIZEN));
     }
 
     @Test
     void shouldRejectBlankFirstName() {
-        assertThrows(IllegalArgumentException.class, () ->
-                new User(
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> new User(
                         UUID.randomUUID(),
                         "   ",
                         "Mustermann",
                         new EmailAddress("max@example.com"),
                         "hashedPassword123",
-                        UserRole.CITIZEN
-                )
-        );
+                        UserRole.CITIZEN));
     }
 
     @Test
@@ -173,8 +149,7 @@ class UserTest {
                 " Mustermann ",
                 new EmailAddress("max@example.com"),
                 "hashed-password",
-                UserRole.CITIZEN
-        );
+                UserRole.CITIZEN);
 
         assertEquals("Max", user.getFirstName());
         assertEquals("Mustermann", user.getLastName());
@@ -188,8 +163,7 @@ class UserTest {
                 "Mustermann",
                 new EmailAddress("max@example.com"),
                 "hashed-password",
-                UserRole.CITIZEN
-        );
+                UserRole.CITIZEN);
 
         user.changeRole(UserRole.STAFF);
 
@@ -204,13 +178,9 @@ class UserTest {
                 "Mustermann",
                 new EmailAddress("max@example.com"),
                 "hashed-password",
-                UserRole.CITIZEN
-        );
+                UserRole.CITIZEN);
 
-        assertThrows(
-                IllegalArgumentException.class,
-                () -> user.changeRole(null)
-        );
+        assertThrows(IllegalArgumentException.class, () -> user.changeRole(null));
     }
 
     @Test
@@ -225,9 +195,7 @@ class UserTest {
                         "Mustermann",
                         new EmailAddress("test@example.com"),
                         "hashedPassword",
-                        UserRole.CITIZEN
-                )
-        );
+                        UserRole.CITIZEN));
     }
 
     @Test
@@ -242,9 +210,7 @@ class UserTest {
                         lastName,
                         new EmailAddress("test@example.com"),
                         "hashedPassword",
-                        UserRole.CITIZEN
-                )
-        );
+                        UserRole.CITIZEN));
     }
 
     @Test
@@ -257,13 +223,11 @@ class UserTest {
                 "Mustermann",
                 new EmailAddress("max@example.com"),
                 "hashedPassword123",
-                UserRole.CITIZEN
-        );
+                UserRole.CITIZEN);
 
         assertEquals(1, user.getDomainEvents().size());
 
-        UserRegisteredEvent event = (UserRegisteredEvent)
-                user.getDomainEvents().get(0);
+        UserRegisteredEvent event = (UserRegisteredEvent) user.getDomainEvents().get(0);
 
         assertEquals(userId, event.userId());
         assertNotNull(event.occurredAt());

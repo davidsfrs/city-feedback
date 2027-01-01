@@ -14,18 +14,14 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import java.util.List;
+import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
-import java.util.UUID;
-
-@Tag(
-        name = "Feedback Comments",
-        description = "Endpoints for creating and retrieving feedback comments"
-)
+@Tag(name = "Feedback Comments", description = "Endpoints for creating and retrieving feedback comments")
 @SecurityRequirement(name = "bearerAuth")
 @RestController
 public class CommentController {
@@ -33,24 +29,18 @@ public class CommentController {
     private final CommentService commentService;
     private final UserService userService;
 
-    public CommentController(
-            CommentService commentService,
-            UserService userService
-    ) {
+    public CommentController(CommentService commentService, UserService userService) {
         this.commentService = commentService;
         this.userService = userService;
     }
 
-    @Operation(
-            summary = "Create a comment",
-            description = "Creates a comment for a feedback submission"
-    )
+    @Operation(summary = "Create a comment", description = "Creates a comment for a feedback submission")
     @ApiResponses({
-            @ApiResponse(responseCode = "201", description = "Comment successfully created"),
-            @ApiResponse(responseCode = "400", description = "Invalid comment content"),
-            @ApiResponse(responseCode = "401", description = "User is not authenticated"),
-            @ApiResponse(responseCode = "403", description = "Access denied"),
-            @ApiResponse(responseCode = "404", description = "Feedback not found")
+        @ApiResponse(responseCode = "201", description = "Comment successfully created"),
+        @ApiResponse(responseCode = "400", description = "Invalid comment content"),
+        @ApiResponse(responseCode = "401", description = "User is not authenticated"),
+        @ApiResponse(responseCode = "403", description = "Access denied"),
+        @ApiResponse(responseCode = "404", description = "Feedback not found")
     })
     @PostMapping("/api/feedbacks/{feedbackId}/comments")
     @ResponseStatus(HttpStatus.CREATED)
@@ -58,15 +48,13 @@ public class CommentController {
     public CommentResponse createComment(
             @PathVariable UUID feedbackId,
             @Valid @RequestBody CreateCommentRequest request,
-            @AuthenticationPrincipal AuthenticatedUser userDetails
-    ) {
+            @AuthenticationPrincipal AuthenticatedUser userDetails) {
         CreateCommentCommand command = new CreateCommentCommand(
                 feedbackId,
                 userDetails.getUserId(),
                 userDetails.getUserId(),
                 userDetails.getUserRole(),
-                request.content()
-        );
+                request.content());
 
         Comment comment = commentService.createCommentAsAuthor(command);
 
@@ -75,25 +63,19 @@ public class CommentController {
 
     @Operation(
             summary = "Get comments by feedback ID",
-            description = "Returns all comments belonging to a feedback submission"
-    )
+            description = "Returns all comments belonging to a feedback submission")
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Comments successfully retrieved"),
-            @ApiResponse(responseCode = "401", description = "User is not authenticated"),
-            @ApiResponse(responseCode = "403", description = "Access denied"),
-            @ApiResponse(responseCode = "404", description = "Feedback not found")
+        @ApiResponse(responseCode = "200", description = "Comments successfully retrieved"),
+        @ApiResponse(responseCode = "401", description = "User is not authenticated"),
+        @ApiResponse(responseCode = "403", description = "Access denied"),
+        @ApiResponse(responseCode = "404", description = "Feedback not found")
     })
     @GetMapping("/api/feedbacks/{feedbackId}/comments")
     @PreAuthorize("hasAnyRole('CITIZEN', 'STAFF', 'ADMIN')")
     public List<CommentResponse> getCommentsByFeedbackId(
-            @PathVariable UUID feedbackId,
-            @AuthenticationPrincipal AuthenticatedUser userDetails
-    ) {
-        return commentService.getCommentsByFeedbackId(
-                        feedbackId,
-                        userDetails.getUserId(),
-                        userDetails.getUserRole()
-                )
+            @PathVariable UUID feedbackId, @AuthenticationPrincipal AuthenticatedUser userDetails) {
+        return commentService
+                .getCommentsByFeedbackId(feedbackId, userDetails.getUserId(), userDetails.getUserRole())
                 .stream()
                 .map(this::toResponse)
                 .toList();
@@ -101,25 +83,18 @@ public class CommentController {
 
     @Operation(
             summary = "Get comment by ID",
-            description = "Returns a specific comment if the user is authorized to access it"
-    )
+            description = "Returns a specific comment if the user is authorized to access it")
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Comment successfully retrieved"),
-            @ApiResponse(responseCode = "401", description = "User is not authenticated"),
-            @ApiResponse(responseCode = "403", description = "Access denied"),
-            @ApiResponse(responseCode = "404", description = "Comment not found")
+        @ApiResponse(responseCode = "200", description = "Comment successfully retrieved"),
+        @ApiResponse(responseCode = "401", description = "User is not authenticated"),
+        @ApiResponse(responseCode = "403", description = "Access denied"),
+        @ApiResponse(responseCode = "404", description = "Comment not found")
     })
     @GetMapping("/api/comments/{commentId}")
     @PreAuthorize("hasAnyRole('CITIZEN', 'STAFF', 'ADMIN')")
     public CommentResponse getCommentById(
-            @PathVariable UUID commentId,
-            @AuthenticationPrincipal AuthenticatedUser userDetails
-    ) {
-        Comment comment = commentService.getCommentById(
-                commentId,
-                userDetails.getUserId(),
-                userDetails.getUserRole()
-        );
+            @PathVariable UUID commentId, @AuthenticationPrincipal AuthenticatedUser userDetails) {
+        Comment comment = commentService.getCommentById(commentId, userDetails.getUserId(), userDetails.getUserRole());
 
         return toResponse(comment);
     }
