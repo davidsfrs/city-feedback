@@ -1,14 +1,13 @@
 package com.cityfeedback.backend.feedbackmanagement.domain;
 
+import static org.junit.jupiter.api.Assertions.*;
+
 import com.cityfeedback.backend.feedbackmanagement.domain.exceptions.InvalidFeedbackStatusTransitionException;
 import com.cityfeedback.backend.feedbackmanagement.domain.model.Feedback;
 import com.cityfeedback.backend.feedbackmanagement.domain.model.FeedbackStatus;
-import org.junit.jupiter.api.Test;
-
 import java.time.LocalDateTime;
 import java.util.UUID;
-
-import static org.junit.jupiter.api.Assertions.*;
+import org.junit.jupiter.api.Test;
 
 public class FeedbackStatusTest {
 
@@ -27,7 +26,8 @@ public class FeedbackStatusTest {
 
     @Test
     void shouldInitializeFeedbackWithSubmittedStatus() {
-        Feedback feedback = new Feedback("Kaputte Straßenlaterne",
+        Feedback feedback = new Feedback(
+                "Kaputte Straßenlaterne",
                 "Das geht jetzt schon seit Monaten so. Weserstraße, Ecke Pannierstraße.",
                 UUID.randomUUID(),
                 UUID.randomUUID());
@@ -37,47 +37,27 @@ public class FeedbackStatusTest {
 
     @Test
     void shouldAllowTransitionFromSubmittedToUnderReview() {
-        assertTrue(
-                FeedbackStatus.SUBMITTED.canTransitionTo(
-                        FeedbackStatus.UNDER_REVIEW
-                )
-        );
+        assertTrue(FeedbackStatus.SUBMITTED.canTransitionTo(FeedbackStatus.UNDER_REVIEW));
     }
 
     @Test
     void shouldAllowTransitionFromUnderReviewToAccepted() {
-        assertTrue(
-                FeedbackStatus.UNDER_REVIEW.canTransitionTo(
-                        FeedbackStatus.ACCEPTED
-                )
-        );
+        assertTrue(FeedbackStatus.UNDER_REVIEW.canTransitionTo(FeedbackStatus.ACCEPTED));
     }
 
     @Test
     void shouldAllowTransitionFromUnderReviewToRejected() {
-        assertTrue(
-                FeedbackStatus.UNDER_REVIEW.canTransitionTo(
-                        FeedbackStatus.REJECTED
-                )
-        );
+        assertTrue(FeedbackStatus.UNDER_REVIEW.canTransitionTo(FeedbackStatus.REJECTED));
     }
 
     @Test
     void shouldAllowTransitionFromAcceptedToInProgress() {
-        assertTrue(
-                FeedbackStatus.ACCEPTED.canTransitionTo(
-                        FeedbackStatus.IN_PROGRESS
-                )
-        );
+        assertTrue(FeedbackStatus.ACCEPTED.canTransitionTo(FeedbackStatus.IN_PROGRESS));
     }
 
     @Test
     void shouldAllowTransitionFromInProgressToResolved() {
-        assertTrue(
-                FeedbackStatus.IN_PROGRESS.canTransitionTo(
-                        FeedbackStatus.RESOLVED
-                )
-        );
+        assertTrue(FeedbackStatus.IN_PROGRESS.canTransitionTo(FeedbackStatus.RESOLVED));
     }
 
     @Test
@@ -220,61 +200,55 @@ public class FeedbackStatusTest {
     }
 
     @Test
-void shouldUpdateModificationTimestampOnStatusChange() {
-        Feedback feedback = new Feedback("Kaputte Straßenlaterne",
+    void shouldUpdateModificationTimestampOnStatusChange() {
+        Feedback feedback = new Feedback(
+                "Kaputte Straßenlaterne",
                 "Das geht jetzt schon seit Monaten so. Weserstraße, Ecke Pannierstraße.",
                 UUID.randomUUID(),
                 UUID.randomUUID());
 
-    LocalDateTime originalTimestamp = feedback.getUpdatedAt();
+        LocalDateTime originalTimestamp = feedback.getUpdatedAt();
 
-    feedback.changeStatus(FeedbackStatus.UNDER_REVIEW);
+        feedback.changeStatus(FeedbackStatus.UNDER_REVIEW);
 
-    assertFalse(
-        feedback.getUpdatedAt().isBefore(originalTimestamp)
-    );
-}
+        assertFalse(feedback.getUpdatedAt().isBefore(originalTimestamp));
+    }
 
-@Test
-void shouldNotUpdateModificationTimestampOnInvalidStatusChange() {
-    Feedback feedback = new Feedback("Kaputte Straßenlaterne",
-            "Das geht jetzt schon seit Monaten so. Weserstraße, Ecke Pannierstraße.",
-            UUID.randomUUID(),
-            UUID.randomUUID());
+    @Test
+    void shouldNotUpdateModificationTimestampOnInvalidStatusChange() {
+        Feedback feedback = new Feedback(
+                "Kaputte Straßenlaterne",
+                "Das geht jetzt schon seit Monaten so. Weserstraße, Ecke Pannierstraße.",
+                UUID.randomUUID(),
+                UUID.randomUUID());
 
-    LocalDateTime originalTimestamp = feedback.getUpdatedAt();
+        LocalDateTime originalTimestamp = feedback.getUpdatedAt();
 
-    assertThrows(
-            InvalidFeedbackStatusTransitionException.class,
-        () -> feedback.changeStatus(FeedbackStatus.RESOLVED)
-    );
+        assertThrows(
+                InvalidFeedbackStatusTransitionException.class, () -> feedback.changeStatus(FeedbackStatus.RESOLVED));
 
-    assertEquals(
-        originalTimestamp,
-        feedback.getUpdatedAt()
-    );
-}
+        assertEquals(originalTimestamp, feedback.getUpdatedAt());
+    }
 
-@Test
-void shouldPreserveCreationTimestampOnStatusChange() {
-    Feedback feedback = new Feedback("Kaputte Straßenlaterne",
-            "Das geht jetzt schon seit Monaten so. Weserstraße, Ecke Pannierstraße.",
-            UUID.randomUUID(),
-            UUID.randomUUID());
+    @Test
+    void shouldPreserveCreationTimestampOnStatusChange() {
+        Feedback feedback = new Feedback(
+                "Kaputte Straßenlaterne",
+                "Das geht jetzt schon seit Monaten so. Weserstraße, Ecke Pannierstraße.",
+                UUID.randomUUID(),
+                UUID.randomUUID());
 
-    LocalDateTime originalCreationTimestamp = feedback.getCreatedAt();
+        LocalDateTime originalCreationTimestamp = feedback.getCreatedAt();
 
-    feedback.changeStatus(FeedbackStatus.UNDER_REVIEW);
+        feedback.changeStatus(FeedbackStatus.UNDER_REVIEW);
 
-    assertEquals(
-        originalCreationTimestamp,
-        feedback.getCreatedAt()
-    );
-}
+        assertEquals(originalCreationTimestamp, feedback.getCreatedAt());
+    }
 
     @Test
     void shouldPreserveCurrentStatusOnInvalidTransition() {
-        Feedback feedback = new Feedback("Kaputte Straßenlaterne",
+        Feedback feedback = new Feedback(
+                "Kaputte Straßenlaterne",
                 "Das geht jetzt schon seit Monaten so. Weserstraße, Ecke Pannierstraße.",
                 UUID.randomUUID(),
                 UUID.randomUUID());
@@ -282,25 +256,16 @@ void shouldPreserveCreationTimestampOnStatusChange() {
         FeedbackStatus originalStatus = feedback.getStatus();
 
         assertThrows(
-                InvalidFeedbackStatusTransitionException.class,
-                () -> feedback.changeStatus(FeedbackStatus.RESOLVED)
-        );
+                InvalidFeedbackStatusTransitionException.class, () -> feedback.changeStatus(FeedbackStatus.RESOLVED));
 
         assertEquals(originalStatus, feedback.getStatus());
     }
 
     @Test
     void shouldThrowExceptionWhenStatusTransitionIsInvalid() {
-        Feedback feedback = new Feedback(
-                "Test title",
-                "Test description",
-                UUID.randomUUID(),
-                UUID.randomUUID()
-        );
+        Feedback feedback = new Feedback("Test title", "Test description", UUID.randomUUID(), UUID.randomUUID());
 
         assertThrows(
-                InvalidFeedbackStatusTransitionException.class,
-                () -> feedback.changeStatus(FeedbackStatus.RESOLVED)
-        );
+                InvalidFeedbackStatusTransitionException.class, () -> feedback.changeStatus(FeedbackStatus.RESOLVED));
     }
 }

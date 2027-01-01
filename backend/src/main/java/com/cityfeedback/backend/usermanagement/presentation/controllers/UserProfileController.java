@@ -1,9 +1,9 @@
 package com.cityfeedback.backend.usermanagement.presentation.controllers;
 
 import com.cityfeedback.backend.usermanagement.application.services.UserService;
+import com.cityfeedback.backend.usermanagement.domain.model.User;
 import com.cityfeedback.backend.usermanagement.presentation.requests.UpdateOwnProfileRequest;
 import com.cityfeedback.backend.usermanagement.presentation.responses.UserResponse;
-import com.cityfeedback.backend.usermanagement.domain.model.User;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
@@ -13,10 +13,7 @@ import jakarta.validation.Valid;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
-@Tag(
-        name = "User Management",
-        description = "Manage your own user profile"
-)
+@Tag(name = "User Management", description = "Manage your own user profile")
 @RestController
 @RequestMapping("/api/users")
 @SecurityRequirement(name = "bearerAuth")
@@ -30,11 +27,10 @@ public class UserProfileController {
 
     @Operation(
             summary = "Get own profile",
-            description = "Retrieves the profile information of the currently authenticated user."
-    )
+            description = "Retrieves the profile information of the currently authenticated user.")
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "User profile successfully retrieved"),
-            @ApiResponse(responseCode = "401", description = "Authentication required")
+        @ApiResponse(responseCode = "200", description = "User profile successfully retrieved"),
+        @ApiResponse(responseCode = "401", description = "Authentication required")
     })
     @GetMapping("/me")
     public UserResponse getOwnProfile(Authentication authentication) {
@@ -45,25 +41,18 @@ public class UserProfileController {
 
     @Operation(
             summary = "Update own profile",
-            description = "Updates the first name and last name of the currently authenticated user."
-    )
+            description = "Updates the first name and last name of the currently authenticated user.")
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "User profile successfully updated"),
-            @ApiResponse(responseCode = "400", description = "Invalid profile data"),
-            @ApiResponse(responseCode = "401", description = "Authentication required")
+        @ApiResponse(responseCode = "200", description = "User profile successfully updated"),
+        @ApiResponse(responseCode = "400", description = "Invalid profile data"),
+        @ApiResponse(responseCode = "401", description = "Authentication required")
     })
     @PatchMapping("/me")
     public UserResponse updateOwnProfile(
-            Authentication authentication,
-            @Valid @RequestBody UpdateOwnProfileRequest request
-    ) {
+            Authentication authentication, @Valid @RequestBody UpdateOwnProfileRequest request) {
         User user = userService.findByEmail(authentication.getName());
 
-        userService.updateOwnName(
-                user.getId(),
-                request.firstName(),
-                request.lastName()
-        );
+        userService.updateOwnName(user.getId(), request.firstName(), request.lastName());
 
         User updatedUser = userService.findByEmail(authentication.getName());
 

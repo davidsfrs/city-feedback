@@ -4,10 +4,10 @@ import com.cityfeedback.backend.feedbackmanagement.application.exceptions.Catego
 import com.cityfeedback.backend.feedbackmanagement.domain.exceptions.DuplicateCategoryNameException;
 import com.cityfeedback.backend.feedbackmanagement.domain.model.FeedbackCategory;
 import com.cityfeedback.backend.feedbackmanagement.domain.repositories.FeedbackCategoryRepository;
-import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.UUID;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.stereotype.Service;
 
 @Service
 public class CategoryService {
@@ -19,14 +19,8 @@ public class CategoryService {
     }
 
     @PreAuthorize("hasRole('ADMIN')")
-    public FeedbackCategory createCategory(
-            String name,
-            String description
-    ) {
-        FeedbackCategory category = new FeedbackCategory(
-                name,
-                description
-        );
+    public FeedbackCategory createCategory(String name, String description) {
+        FeedbackCategory category = new FeedbackCategory(name, description);
 
         categoryRepository.save(category);
 
@@ -34,10 +28,7 @@ public class CategoryService {
     }
 
     public FeedbackCategory getCategoryById(UUID categoryId) {
-        return categoryRepository.findById(categoryId)
-                .orElseThrow(() ->
-                        new CategoryNotFoundException(categoryId)
-                );
+        return categoryRepository.findById(categoryId).orElseThrow(() -> new CategoryNotFoundException(categoryId));
     }
 
     public List<FeedbackCategory> getAllCategories() {
@@ -45,8 +36,7 @@ public class CategoryService {
     }
 
     public List<FeedbackCategory> getActiveCategories() {
-        return categoryRepository.findAll()
-                .stream()
+        return categoryRepository.findAll().stream()
                 .filter(FeedbackCategory::isActive)
                 .toList();
     }
@@ -70,21 +60,13 @@ public class CategoryService {
     }
 
     @PreAuthorize("hasRole('ADMIN')")
-    public FeedbackCategory updateCategory(
-            UUID categoryId,
-            String name,
-            String description,
-            Boolean active
-    ) {
+    public FeedbackCategory updateCategory(UUID categoryId, String name, String description, Boolean active) {
         FeedbackCategory category = getCategoryById(categoryId);
 
         String updatedName = name != null ? name : category.getName();
-        String updatedDescription = description != null
-                ? description
-                : category.getDescription();
+        String updatedDescription = description != null ? description : category.getDescription();
 
-        if (categoryRepository.existsByNameForAnotherCategory(
-                updatedName, categoryId)) {
+        if (categoryRepository.existsByNameForAnotherCategory(updatedName, categoryId)) {
             throw new DuplicateCategoryNameException(updatedName);
         }
 

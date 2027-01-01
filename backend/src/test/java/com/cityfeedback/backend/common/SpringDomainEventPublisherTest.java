@@ -1,16 +1,15 @@
 package com.cityfeedback.backend.common;
 
-import com.cityfeedback.backend.common.infrastructure.events.SpringDomainEventPublisher;
+import static org.mockito.Mockito.*;
+
 import com.cityfeedback.backend.common.domain.events.DomainEvent;
+import com.cityfeedback.backend.common.infrastructure.events.SpringDomainEventPublisher;
 import com.cityfeedback.backend.feedbackmanagement.domain.events.FeedbackSubmittedEvent;
+import java.time.LocalDateTime;
+import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.context.ApplicationEventPublisher;
-
-import java.time.LocalDateTime;
-import java.util.UUID;
-
-import static org.mockito.Mockito.*;
 
 class SpringDomainEventPublisherTest {
 
@@ -26,11 +25,7 @@ class SpringDomainEventPublisherTest {
     @Test
     void shouldPublishDomainEventThroughSpring() {
         DomainEvent event = new FeedbackSubmittedEvent(
-                UUID.randomUUID(),
-                UUID.randomUUID(),
-                UUID.randomUUID(),
-                LocalDateTime.now()
-        );
+                UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID(), LocalDateTime.now());
 
         publisher.publish(event);
 
@@ -40,18 +35,10 @@ class SpringDomainEventPublisherTest {
     @Test
     void shouldPublishEachEventInCollection() {
         DomainEvent firstEvent = new FeedbackSubmittedEvent(
-                UUID.randomUUID(),
-                UUID.randomUUID(),
-                UUID.randomUUID(),
-                LocalDateTime.now()
-        );
+                UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID(), LocalDateTime.now());
 
         DomainEvent secondEvent = new FeedbackSubmittedEvent(
-                UUID.randomUUID(),
-                UUID.randomUUID(),
-                UUID.randomUUID(),
-                LocalDateTime.now()
-        );
+                UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID(), LocalDateTime.now());
 
         publisher.publishAll(java.util.List.of(firstEvent, secondEvent));
 

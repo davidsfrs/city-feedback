@@ -1,5 +1,11 @@
 package com.cityfeedback.backend.feedbackmanagement.presentation;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
 import com.cityfeedback.backend.common.security.UserRole;
 import com.cityfeedback.backend.feedbackmanagement.domain.model.Comment;
 import com.cityfeedback.backend.feedbackmanagement.domain.model.Feedback;
@@ -9,6 +15,7 @@ import com.cityfeedback.backend.feedbackmanagement.domain.repositories.FeedbackR
 import com.cityfeedback.backend.usermanagement.application.services.UserService;
 import com.cityfeedback.backend.usermanagement.presentation.responses.AuthResponse;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,14 +24,6 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
-
-import java.util.UUID;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -48,10 +47,8 @@ class CommentControllerTest {
 
     @BeforeEach
     void setUp() {
-        FeedbackCategory category = new FeedbackCategory(
-                "Comment-Test-" + UUID.randomUUID(),
-                "Category for comment tests"
-        );
+        FeedbackCategory category =
+                new FeedbackCategory("Comment-Test-" + UUID.randomUUID(), "Category for comment tests");
 
         categoryId = category.getCategoryId();
         categoryRepository.save(category);
@@ -136,12 +133,8 @@ class CommentControllerTest {
     }
 
     private Feedback createFeedback(AuthResponse citizen) {
-        Feedback feedback = new Feedback(
-                "Broken streetlight",
-                "The streetlight is not working",
-                citizen.userId(),
-                categoryId
-        );
+        Feedback feedback =
+                new Feedback("Broken streetlight", "The streetlight is not working", citizen.userId(), categoryId);
 
         feedbackRepository.save(feedback);
 
@@ -149,10 +142,7 @@ class CommentControllerTest {
     }
 
     private Comment createComment(Feedback feedback, AuthResponse author) {
-        Comment comment = feedback.addComment(
-                author.userId(),
-                "Existing test comment"
-        );
+        Comment comment = feedback.addComment(author.userId(), "Existing test comment");
 
         feedbackRepository.save(feedback);
 
@@ -168,18 +158,14 @@ class CommentControllerTest {
         AuthResponse citizen = registerCitizen();
         Feedback feedback = createFeedback(citizen);
 
-        mockMvc.perform(post(
-                        "/api/feedbacks/" + feedback.getId() + "/comments")
-                        .header(HttpHeaders.AUTHORIZATION,
-                                authorizationHeader(citizen))
+        mockMvc.perform(post("/api/feedbacks/" + feedback.getId() + "/comments")
+                        .header(HttpHeaders.AUTHORIZATION, authorizationHeader(citizen))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(createCommentRequestBody("Broken streetlight")))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.id").exists())
-                .andExpect(jsonPath("$.feedbackId")
-                        .value(feedback.getId().toString()))
-                .andExpect(jsonPath("$.authorId")
-                        .value(citizen.userId().toString()))
+                .andExpect(jsonPath("$.feedbackId").value(feedback.getId().toString()))
+                .andExpect(jsonPath("$.authorId").value(citizen.userId().toString()))
                 .andExpect(jsonPath("$.authorFirstName").value("Test"))
                 .andExpect(jsonPath("$.authorLastName").value("User"))
                 .andExpect(jsonPath("$.authorRole").value("CITIZEN"))
@@ -187,11 +173,11 @@ class CommentControllerTest {
 
         assertEquals(
                 1,
-                feedbackRepository.findById(feedback.getId())
+                feedbackRepository
+                        .findById(feedback.getId())
                         .orElseThrow()
                         .getComments()
-                        .size()
-        );
+                        .size());
     }
 
     @Test
@@ -201,15 +187,12 @@ class CommentControllerTest {
 
         Feedback feedback = createFeedback(citizen);
 
-        mockMvc.perform(post(
-                        "/api/feedbacks/" + feedback.getId() + "/comments")
-                        .header(HttpHeaders.AUTHORIZATION,
-                                authorizationHeader(staff))
+        mockMvc.perform(post("/api/feedbacks/" + feedback.getId() + "/comments")
+                        .header(HttpHeaders.AUTHORIZATION, authorizationHeader(staff))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(createCommentRequestBody("Staff comment")))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.authorId")
-                        .value(staff.userId().toString()))
+                .andExpect(jsonPath("$.authorId").value(staff.userId().toString()))
                 .andExpect(jsonPath("$.content").value("Staff comment"));
     }
 
@@ -218,10 +201,8 @@ class CommentControllerTest {
         AuthResponse citizen = registerCitizen();
         Feedback feedback = createFeedback(citizen);
 
-        mockMvc.perform(post(
-                        "/api/feedbacks/" + feedback.getId() + "/comments")
-                        .header(HttpHeaders.AUTHORIZATION,
-                                authorizationHeader(citizen))
+        mockMvc.perform(post("/api/feedbacks/" + feedback.getId() + "/comments")
+                        .header(HttpHeaders.AUTHORIZATION, authorizationHeader(citizen))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(createCommentRequestBody("   ")))
                 .andExpect(status().isBadRequest());
@@ -232,10 +213,8 @@ class CommentControllerTest {
         AuthResponse citizen = registerCitizen();
         Feedback feedback = createFeedback(citizen);
 
-        mockMvc.perform(post(
-                        "/api/feedbacks/" + feedback.getId() + "/comments")
-                        .header(HttpHeaders.AUTHORIZATION,
-                                authorizationHeader(citizen))
+        mockMvc.perform(post("/api/feedbacks/" + feedback.getId() + "/comments")
+                        .header(HttpHeaders.AUTHORIZATION, authorizationHeader(citizen))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(createCommentRequestBody("A".repeat(1001))))
                 .andExpect(status().isBadRequest());
@@ -245,10 +224,8 @@ class CommentControllerTest {
     void shouldReturn404WhenCreatingCommentForNonExistingFeedback() throws Exception {
         AuthResponse citizen = registerCitizen();
 
-        mockMvc.perform(post(
-                        "/api/feedbacks/" + UUID.randomUUID() + "/comments")
-                        .header(HttpHeaders.AUTHORIZATION,
-                                authorizationHeader(citizen))
+        mockMvc.perform(post("/api/feedbacks/" + UUID.randomUUID() + "/comments")
+                        .header(HttpHeaders.AUTHORIZATION, authorizationHeader(citizen))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(createCommentRequestBody("Test comment")))
                 .andExpect(status().isNotFound());
@@ -261,24 +238,21 @@ class CommentControllerTest {
 
         Feedback feedback = createFeedback(citizen);
 
-        mockMvc.perform(post(
-                        "/api/feedbacks/" + feedback.getId() + "/comments")
-                        .header(HttpHeaders.AUTHORIZATION,
-                                authorizationHeader(admin))
+        mockMvc.perform(post("/api/feedbacks/" + feedback.getId() + "/comments")
+                        .header(HttpHeaders.AUTHORIZATION, authorizationHeader(admin))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(createCommentRequestBody("Admin comment")))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.authorId")
-                        .value(admin.userId().toString()))
+                .andExpect(jsonPath("$.authorId").value(admin.userId().toString()))
                 .andExpect(jsonPath("$.content").value("Admin comment"));
 
         assertEquals(
                 1,
-                feedbackRepository.findById(feedback.getId())
+                feedbackRepository
+                        .findById(feedback.getId())
                         .orElseThrow()
                         .getComments()
-                        .size()
-        );
+                        .size());
     }
 
     @Test
@@ -289,14 +263,11 @@ class CommentControllerTest {
         Feedback feedback = createFeedback(citizen);
         createComment(feedback, citizen);
 
-        mockMvc.perform(get(
-                        "/api/feedbacks/" + feedback.getId() + "/comments")
-                        .header(HttpHeaders.AUTHORIZATION,
-                                authorizationHeader(admin)))
+        mockMvc.perform(get("/api/feedbacks/" + feedback.getId() + "/comments")
+                        .header(HttpHeaders.AUTHORIZATION, authorizationHeader(admin)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(1))
-                .andExpect(jsonPath("$[0].content")
-                        .value("Existing test comment"));
+                .andExpect(jsonPath("$[0].content").value("Existing test comment"));
     }
 
     @Test
@@ -308,13 +279,10 @@ class CommentControllerTest {
         Comment comment = createComment(feedback, citizen);
 
         mockMvc.perform(get("/api/comments/" + comment.getId())
-                        .header(HttpHeaders.AUTHORIZATION,
-                                authorizationHeader(admin)))
+                        .header(HttpHeaders.AUTHORIZATION, authorizationHeader(admin)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.id")
-                        .value(comment.getId().toString()))
-                .andExpect(jsonPath("$.content")
-                        .value("Existing test comment"));
+                .andExpect(jsonPath("$.id").value(comment.getId().toString()))
+                .andExpect(jsonPath("$.content").value("Existing test comment"));
     }
 
     // --------------------------------------------------
@@ -327,14 +295,11 @@ class CommentControllerTest {
         Feedback feedback = createFeedback(citizen);
         createComment(feedback, citizen);
 
-        mockMvc.perform(get(
-                        "/api/feedbacks/" + feedback.getId() + "/comments")
-                        .header(HttpHeaders.AUTHORIZATION,
-                                authorizationHeader(citizen)))
+        mockMvc.perform(get("/api/feedbacks/" + feedback.getId() + "/comments")
+                        .header(HttpHeaders.AUTHORIZATION, authorizationHeader(citizen)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(1))
-                .andExpect(jsonPath("$[0].content")
-                        .value("Existing test comment"));
+                .andExpect(jsonPath("$[0].content").value("Existing test comment"));
     }
 
     @Test
@@ -345,10 +310,8 @@ class CommentControllerTest {
         Feedback feedback = createFeedback(owner);
         createComment(feedback, owner);
 
-        mockMvc.perform(get(
-                        "/api/feedbacks/" + feedback.getId() + "/comments")
-                        .header(HttpHeaders.AUTHORIZATION,
-                                authorizationHeader(anotherCitizen)))
+        mockMvc.perform(get("/api/feedbacks/" + feedback.getId() + "/comments")
+                        .header(HttpHeaders.AUTHORIZATION, authorizationHeader(anotherCitizen)))
                 .andExpect(status().isForbidden());
     }
 
@@ -360,10 +323,8 @@ class CommentControllerTest {
         Feedback feedback = createFeedback(citizen);
         createComment(feedback, citizen);
 
-        mockMvc.perform(get(
-                        "/api/feedbacks/" + feedback.getId() + "/comments")
-                        .header(HttpHeaders.AUTHORIZATION,
-                                authorizationHeader(staff)))
+        mockMvc.perform(get("/api/feedbacks/" + feedback.getId() + "/comments")
+                        .header(HttpHeaders.AUTHORIZATION, authorizationHeader(staff)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(1));
     }
@@ -372,13 +333,10 @@ class CommentControllerTest {
     void shouldReturn404WhenFeedbackDoesNotExist() throws Exception {
         AuthResponse citizen = registerCitizen();
 
-        mockMvc.perform(get(
-                        "/api/feedbacks/" + UUID.randomUUID() + "/comments")
-                        .header(HttpHeaders.AUTHORIZATION,
-                                authorizationHeader(citizen)))
+        mockMvc.perform(get("/api/feedbacks/" + UUID.randomUUID() + "/comments")
+                        .header(HttpHeaders.AUTHORIZATION, authorizationHeader(citizen)))
                 .andExpect(status().isNotFound());
     }
-
 
     @Test
     void shouldForbidCitizenFromCommentingOnAnotherCitizensFeedback() throws Exception {
@@ -387,21 +345,19 @@ class CommentControllerTest {
 
         Feedback feedback = createFeedback(owner);
 
-        mockMvc.perform(post(
-                        "/api/feedbacks/" + feedback.getId() + "/comments")
-                        .header(HttpHeaders.AUTHORIZATION,
-                                authorizationHeader(anotherCitizen))
+        mockMvc.perform(post("/api/feedbacks/" + feedback.getId() + "/comments")
+                        .header(HttpHeaders.AUTHORIZATION, authorizationHeader(anotherCitizen))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(createCommentRequestBody("Unauthorized comment")))
                 .andExpect(status().isForbidden());
 
         assertEquals(
                 0,
-                feedbackRepository.findById(feedback.getId())
+                feedbackRepository
+                        .findById(feedback.getId())
                         .orElseThrow()
                         .getComments()
-                        .size()
-        );
+                        .size());
     }
 
     // --------------------------------------------------
@@ -415,8 +371,7 @@ class CommentControllerTest {
         Comment comment = createComment(feedback, citizen);
 
         mockMvc.perform(get("/api/comments/" + comment.getId())
-                        .header(HttpHeaders.AUTHORIZATION,
-                                authorizationHeader(citizen)))
+                        .header(HttpHeaders.AUTHORIZATION, authorizationHeader(citizen)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(comment.getId().toString()))
                 .andExpect(jsonPath("$.content").value("Existing test comment"));
@@ -431,8 +386,7 @@ class CommentControllerTest {
         Comment comment = createComment(feedback, owner);
 
         mockMvc.perform(get("/api/comments/" + comment.getId())
-                        .header(HttpHeaders.AUTHORIZATION,
-                                authorizationHeader(anotherCitizen)))
+                        .header(HttpHeaders.AUTHORIZATION, authorizationHeader(anotherCitizen)))
                 .andExpect(status().isForbidden());
     }
 
@@ -445,8 +399,7 @@ class CommentControllerTest {
         Comment comment = createComment(feedback, citizen);
 
         mockMvc.perform(get("/api/comments/" + comment.getId())
-                        .header(HttpHeaders.AUTHORIZATION,
-                                authorizationHeader(staff)))
+                        .header(HttpHeaders.AUTHORIZATION, authorizationHeader(staff)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(comment.getId().toString()));
     }
@@ -456,8 +409,7 @@ class CommentControllerTest {
         AuthResponse citizen = registerCitizen();
 
         mockMvc.perform(get("/api/comments/" + UUID.randomUUID())
-                        .header(HttpHeaders.AUTHORIZATION,
-                                authorizationHeader(citizen)))
+                        .header(HttpHeaders.AUTHORIZATION, authorizationHeader(citizen)))
                 .andExpect(status().isNotFound());
     }
 
@@ -468,8 +420,7 @@ class CommentControllerTest {
         Feedback feedback = createFeedback(citizen);
         Comment comment = createComment(feedback, citizen);
 
-        mockMvc.perform(get("/api/comments/" + comment.getId()))
-                .andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/api/comments/" + comment.getId())).andExpect(status().isUnauthorized());
     }
 
     // --------------------------------------------------
@@ -478,8 +429,7 @@ class CommentControllerTest {
 
     @Test
     void shouldReturn401WhenCreatingCommentWithoutAuthentication() throws Exception {
-        mockMvc.perform(post(
-                        "/api/feedbacks/" + UUID.randomUUID() + "/comments")
+        mockMvc.perform(post("/api/feedbacks/" + UUID.randomUUID() + "/comments")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(createCommentRequestBody("Test comment")))
                 .andExpect(status().isUnauthorized());
@@ -487,8 +437,7 @@ class CommentControllerTest {
 
     @Test
     void shouldReturn401WhenGettingCommentsWithoutAuthentication() throws Exception {
-        mockMvc.perform(get(
-                        "/api/feedbacks/" + UUID.randomUUID() + "/comments"))
+        mockMvc.perform(get("/api/feedbacks/" + UUID.randomUUID() + "/comments"))
                 .andExpect(status().isUnauthorized());
     }
 }

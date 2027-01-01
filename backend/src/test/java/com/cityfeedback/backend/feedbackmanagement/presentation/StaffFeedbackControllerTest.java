@@ -1,5 +1,10 @@
 package com.cityfeedback.backend.feedbackmanagement.presentation;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
 import com.cityfeedback.backend.common.security.UserRole;
 import com.cityfeedback.backend.feedbackmanagement.domain.model.FeedbackCategory;
 import com.cityfeedback.backend.feedbackmanagement.domain.model.FeedbackStatus;
@@ -8,6 +13,7 @@ import com.cityfeedback.backend.feedbackmanagement.domain.repositories.FeedbackR
 import com.cityfeedback.backend.usermanagement.application.services.UserService;
 import com.cityfeedback.backend.usermanagement.presentation.responses.AuthResponse;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,13 +22,6 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
-
-import java.util.UUID;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -46,10 +45,8 @@ class StaffFeedbackControllerTest {
 
     @BeforeEach
     void setUp() {
-        FeedbackCategory category = new FeedbackCategory(
-                "Infrastructure-" + UUID.randomUUID(),
-                "Infrastructure issues"
-        );
+        FeedbackCategory category =
+                new FeedbackCategory("Infrastructure-" + UUID.randomUUID(), "Infrastructure issues");
 
         categoryId = category.getCategoryId();
         categoryRepository.save(category);
@@ -102,8 +99,7 @@ class StaffFeedbackControllerTest {
                 .getResponse()
                 .getContentAsString();
 
-        AuthResponse registration =
-                objectMapper.readValue(registerResponse, AuthResponse.class);
+        AuthResponse registration = objectMapper.readValue(registerResponse, AuthResponse.class);
 
         userService.changeUserRole(registration.userId(), UserRole.STAFF);
 
@@ -136,16 +132,12 @@ class StaffFeedbackControllerTest {
                 """.formatted(categoryId);
 
         mockMvc.perform(post("/api/feedbacks")
-                        .header(HttpHeaders.AUTHORIZATION,
-                                citizen.tokenType() + " " + citizen.token())
+                        .header(HttpHeaders.AUTHORIZATION, citizen.tokenType() + " " + citizen.token())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(feedbackBody))
                 .andExpect(status().isCreated());
 
-        return feedbackRepository
-                .findByCitizenId(citizen.userId())
-                .getFirst()
-                .getId();
+        return feedbackRepository.findByCitizenId(citizen.userId()).getFirst().getId();
     }
 
     // --------------------------------------------------
@@ -160,18 +152,14 @@ class StaffFeedbackControllerTest {
         AuthResponse staff = registerStaffAndGetAuthResponse();
 
         mockMvc.perform(get("/api/staff/feedbacks")
-                        .header(HttpHeaders.AUTHORIZATION,
-                                staff.tokenType() + " " + staff.token()))
+                        .header(HttpHeaders.AUTHORIZATION, staff.tokenType() + " " + staff.token()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$").isArray())
-                .andExpect(jsonPath("$[?(@.id == '%s')].citizenFirstName"
-                        .formatted(feedbackId))
+                .andExpect(jsonPath("$[?(@.id == '%s')].citizenFirstName".formatted(feedbackId))
                         .value(org.hamcrest.Matchers.contains("Max")))
-                .andExpect(jsonPath("$[?(@.id == '%s')].citizenLastName"
-                        .formatted(feedbackId))
+                .andExpect(jsonPath("$[?(@.id == '%s')].citizenLastName".formatted(feedbackId))
                         .value(org.hamcrest.Matchers.contains("Mustermann")))
-                .andExpect(jsonPath("$[?(@.id == '%s')].citizenEmail"
-                        .formatted(feedbackId))
+                .andExpect(jsonPath("$[?(@.id == '%s')].citizenEmail".formatted(feedbackId))
                         .value(org.hamcrest.Matchers.contains(citizen.email())));
     }
 
@@ -180,8 +168,7 @@ class StaffFeedbackControllerTest {
         AuthResponse citizen = registerCitizenAndGetAuthResponse();
 
         mockMvc.perform(get("/api/staff/feedbacks")
-                        .header(HttpHeaders.AUTHORIZATION,
-                                citizen.tokenType() + " " + citizen.token()))
+                        .header(HttpHeaders.AUTHORIZATION, citizen.tokenType() + " " + citizen.token()))
                 .andExpect(status().isForbidden());
     }
 
@@ -194,8 +181,7 @@ class StaffFeedbackControllerTest {
         AuthResponse staff = registerStaffAndGetAuthResponse();
 
         mockMvc.perform(get("/api/staff/feedbacks/" + feedbackId)
-                        .header(HttpHeaders.AUTHORIZATION,
-                                staff.tokenType() + " " + staff.token()))
+                        .header(HttpHeaders.AUTHORIZATION, staff.tokenType() + " " + staff.token()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(feedbackId.toString()))
                 .andExpect(jsonPath("$.title").value("Broken streetlight"))
@@ -219,8 +205,7 @@ class StaffFeedbackControllerTest {
                 """;
 
         mockMvc.perform(patch("/api/staff/feedbacks/" + feedbackId + "/status")
-                        .header(HttpHeaders.AUTHORIZATION,
-                                staff.tokenType() + " " + staff.token())
+                        .header(HttpHeaders.AUTHORIZATION, staff.tokenType() + " " + staff.token())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(statusBody))
                 .andExpect(status().isOk())
@@ -231,10 +216,7 @@ class StaffFeedbackControllerTest {
 
         assertEquals(
                 FeedbackStatus.UNDER_REVIEW,
-                feedbackRepository.findById(feedbackId)
-                        .orElseThrow()
-                        .getStatus()
-        );
+                feedbackRepository.findById(feedbackId).orElseThrow().getStatus());
     }
 
     @Test
@@ -250,18 +232,14 @@ class StaffFeedbackControllerTest {
                 """;
 
         mockMvc.perform(patch("/api/staff/feedbacks/" + feedbackId + "/status")
-                        .header(HttpHeaders.AUTHORIZATION,
-                                citizen.tokenType() + " " + citizen.token())
+                        .header(HttpHeaders.AUTHORIZATION, citizen.tokenType() + " " + citizen.token())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(statusBody))
                 .andExpect(status().isForbidden());
 
         assertEquals(
                 FeedbackStatus.SUBMITTED,
-                feedbackRepository.findById(feedbackId)
-                        .orElseThrow()
-                        .getStatus()
-        );
+                feedbackRepository.findById(feedbackId).orElseThrow().getStatus());
     }
 
     @Test
@@ -271,8 +249,7 @@ class StaffFeedbackControllerTest {
         UUID nonExistingId = UUID.randomUUID();
 
         mockMvc.perform(get("/api/staff/feedbacks/" + nonExistingId)
-                        .header(HttpHeaders.AUTHORIZATION,
-                                staff.tokenType() + " " + staff.token()))
+                        .header(HttpHeaders.AUTHORIZATION, staff.tokenType() + " " + staff.token()))
                 .andExpect(status().isNotFound());
     }
 
@@ -291,18 +268,14 @@ class StaffFeedbackControllerTest {
                 """;
 
         mockMvc.perform(patch("/api/staff/feedbacks/" + feedbackId + "/status")
-                        .header(HttpHeaders.AUTHORIZATION,
-                                staff.tokenType() + " " + staff.token())
+                        .header(HttpHeaders.AUTHORIZATION, staff.tokenType() + " " + staff.token())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(statusBody))
                 .andExpect(status().isConflict());
 
         assertEquals(
                 FeedbackStatus.SUBMITTED,
-                feedbackRepository.findById(feedbackId)
-                        .orElseThrow()
-                        .getStatus()
-        );
+                feedbackRepository.findById(feedbackId).orElseThrow().getStatus());
     }
 
     @Test
@@ -311,12 +284,8 @@ class StaffFeedbackControllerTest {
         UUID nonExistingId = UUID.randomUUID();
 
         mockMvc.perform(get("/api/staff/feedbacks/" + nonExistingId)
-                        .header(
-                                HttpHeaders.AUTHORIZATION,
-                                staff.tokenType() + " " + staff.token()
-                        ))
+                        .header(HttpHeaders.AUTHORIZATION, staff.tokenType() + " " + staff.token()))
                 .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.message")
-                        .value("Feedback not found: " + nonExistingId));
+                .andExpect(jsonPath("$.message").value("Feedback not found: " + nonExistingId));
     }
 }

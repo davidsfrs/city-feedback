@@ -3,7 +3,6 @@ package com.cityfeedback.backend.feedbackmanagement.presentation.responses;
 import com.cityfeedback.backend.feedbackmanagement.domain.model.Feedback;
 import com.cityfeedback.backend.feedbackmanagement.domain.model.FeedbackStatus;
 import com.cityfeedback.backend.usermanagement.domain.model.User;
-
 import java.time.LocalDateTime;
 import java.util.UUID;
 
@@ -18,8 +17,7 @@ public record FeedbackResponse(
         UUID categoryId,
         String citizenFirstName,
         String citizenLastName,
-        String citizenEmail
-) {
+        String citizenEmail) {
 
     public static FeedbackResponse from(Feedback feedback, User citizen) {
         return new FeedbackResponse(
@@ -33,7 +31,6 @@ public record FeedbackResponse(
                 feedback.getCategoryId(),
                 citizen.getFirstName(),
                 citizen.getLastName(),
-                citizen.getEmail().value()
-        );
+                citizen.getEmail().value());
     }
 }

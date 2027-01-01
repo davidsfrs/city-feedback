@@ -1,10 +1,13 @@
 package com.cityfeedback.backend.feedbackmanagement.application;
 
+import static org.junit.jupiter.api.Assertions.*;
+
 import com.cityfeedback.backend.common.security.UserRole;
 import com.cityfeedback.backend.feedbackmanagement.application.services.CategoryService;
 import com.cityfeedback.backend.feedbackmanagement.domain.model.FeedbackCategory;
 import com.cityfeedback.backend.feedbackmanagement.domain.repositories.FeedbackCategoryRepository;
 import com.cityfeedback.backend.feedbackmanagement.infrastructure.persistence.InMemoryFeedbackCategoryRepository;
+import java.util.List;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -16,10 +19,6 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
-
-import java.util.List;
-
-import static org.junit.jupiter.api.Assertions.*;
 
 class CategoryServiceSecurityTest {
 
@@ -36,8 +35,7 @@ class CategoryServiceSecurityTest {
         context.refresh();
 
         categoryService = context.getBean(CategoryService.class);
-        categoryRepository =
-                context.getBean(FeedbackCategoryRepository.class);
+        categoryRepository = context.getBean(FeedbackCategoryRepository.class);
     }
 
     @AfterEach
@@ -56,27 +54,16 @@ class CategoryServiceSecurityTest {
         }
 
         @Bean
-        CategoryService categoryService(
-                FeedbackCategoryRepository repository
-        ) {
+        CategoryService categoryService(FeedbackCategoryRepository repository) {
             return new CategoryService(repository);
         }
     }
 
     private void authenticateAs(UserRole role) {
-        var authentication =
-                new UsernamePasswordAuthenticationToken(
-                        "test-user",
-                        "password",
-                        List.of(
-                                new SimpleGrantedAuthority(
-                                        "ROLE_" + role.name()
-                                )
-                        )
-                );
+        var authentication = new UsernamePasswordAuthenticationToken(
+                "test-user", "password", List.of(new SimpleGrantedAuthority("ROLE_" + role.name())));
 
-        SecurityContextHolder.getContext()
-                .setAuthentication(authentication);
+        SecurityContextHolder.getContext().setAuthentication(authentication);
     }
 
     @Test
@@ -85,18 +72,11 @@ class CategoryServiceSecurityTest {
         authenticateAs(UserRole.ADMIN);
 
         // Act
-        FeedbackCategory category =
-                categoryService.createCategory(
-                        "Infrastructure",
-                        "Feedback about roads"
-                );
+        FeedbackCategory category = categoryService.createCategory("Infrastructure", "Feedback about roads");
 
         // Assert
         assertNotNull(category.getCategoryId());
-        assertTrue(
-                categoryRepository.findById(category.getCategoryId())
-                        .isPresent()
-        );
+        assertTrue(categoryRepository.findById(category.getCategoryId()).isPresent());
     }
 
     @Test
@@ -105,12 +85,9 @@ class CategoryServiceSecurityTest {
         authenticateAs(UserRole.CITIZEN);
 
         // Act & Assert
-        assertThrows(AccessDeniedException.class, () ->
-                categoryService.createCategory(
-                        "Infrastructure",
-                        "Feedback about roads"
-                )
-        );
+        assertThrows(
+                AccessDeniedException.class,
+                () -> categoryService.createCategory("Infrastructure", "Feedback about roads"));
 
         assertTrue(categoryRepository.findAll().isEmpty());
     }
@@ -118,18 +95,13 @@ class CategoryServiceSecurityTest {
     @Test
     void shouldRejectStaffDeactivatingCategory() {
         // Arrange
-        FeedbackCategory category = new FeedbackCategory(
-                "Infrastructure",
-                "Feedback about roads"
-        );
+        FeedbackCategory category = new FeedbackCategory("Infrastructure", "Feedback about roads");
 
         categoryRepository.save(category);
         authenticateAs(UserRole.STAFF);
 
         // Act & Assert
-        assertThrows(AccessDeniedException.class, () ->
-                categoryService.deactivateCategory(category.getCategoryId())
-        );
+        assertThrows(AccessDeniedException.class, () -> categoryService.deactivateCategory(category.getCategoryId()));
 
         assertTrue(category.isActive());
     }
@@ -137,10 +109,7 @@ class CategoryServiceSecurityTest {
     @Test
     void shouldRejectCitizenReactivatingCategory() {
         // Arrange
-        FeedbackCategory category = new FeedbackCategory(
-                "Infrastructure",
-                "Feedback about roads"
-        );
+        FeedbackCategory category = new FeedbackCategory("Infrastructure", "Feedback about roads");
 
         category.deactivate();
         categoryRepository.save(category);
@@ -148,9 +117,7 @@ class CategoryServiceSecurityTest {
         authenticateAs(UserRole.CITIZEN);
 
         // Act & Assert
-        assertThrows(AccessDeniedException.class, () ->
-                categoryService.activateCategory(category.getCategoryId())
-        );
+        assertThrows(AccessDeniedException.class, () -> categoryService.activateCategory(category.getCategoryId()));
 
         assertFalse(category.isActive());
     }
@@ -158,10 +125,7 @@ class CategoryServiceSecurityTest {
     @Test
     void shouldAllowAdminToManageCategoryLifecycle() {
         // Arrange
-        FeedbackCategory category = new FeedbackCategory(
-                "Infrastructure",
-                "Feedback about roads"
-        );
+        FeedbackCategory category = new FeedbackCategory("Infrastructure", "Feedback about roads");
 
         categoryRepository.save(category);
         authenticateAs(UserRole.ADMIN);

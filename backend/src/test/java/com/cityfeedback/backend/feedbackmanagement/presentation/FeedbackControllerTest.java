@@ -1,12 +1,18 @@
 package com.cityfeedback.backend.feedbackmanagement.presentation;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
 import com.cityfeedback.backend.feedbackmanagement.domain.model.Feedback;
 import com.cityfeedback.backend.feedbackmanagement.domain.model.FeedbackCategory;
 import com.cityfeedback.backend.feedbackmanagement.domain.repositories.FeedbackCategoryRepository;
 import com.cityfeedback.backend.feedbackmanagement.domain.repositories.FeedbackRepository;
 import com.cityfeedback.backend.usermanagement.presentation.responses.AuthResponse;
 import com.fasterxml.jackson.databind.ObjectMapper;
-
+import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,14 +22,6 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
-
-import java.util.UUID;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -44,10 +42,8 @@ class FeedbackControllerTest {
 
     @BeforeEach
     void setUp() {
-        FeedbackCategory category = new FeedbackCategory(
-                "Infrastructure-" + UUID.randomUUID(),
-                "Infrastructure issues"
-        );
+        FeedbackCategory category =
+                new FeedbackCategory("Infrastructure-" + UUID.randomUUID(), "Infrastructure issues");
 
         categoryId = category.getCategoryId();
         categoryRepository.save(category);
@@ -84,11 +80,7 @@ class FeedbackControllerTest {
         return user.tokenType() + " " + user.token();
     }
 
-    private String createFeedbackRequestBody(
-            String title,
-            String description,
-            UUID categoryId
-    ) {
+    private String createFeedbackRequestBody(String title, String description, UUID categoryId) {
         return """
                 {
                     "title": "%s",
@@ -98,10 +90,7 @@ class FeedbackControllerTest {
                 """.formatted(title, description, categoryId);
     }
 
-    private ResultActions submitFeedback(
-            AuthResponse citizen,
-            String requestBody
-    ) throws Exception {
+    private ResultActions submitFeedback(AuthResponse citizen, String requestBody) throws Exception {
         return mockMvc.perform(post("/api/feedbacks")
                 .header(HttpHeaders.AUTHORIZATION, authorizationHeader(citizen))
                 .contentType(MediaType.APPLICATION_JSON)
@@ -109,12 +98,8 @@ class FeedbackControllerTest {
     }
 
     private Feedback createFeedbackForCitizen(AuthResponse citizen) {
-        Feedback feedback = new Feedback(
-                "Broken streetlight",
-                "The streetlight is not working",
-                citizen.userId(),
-                categoryId
-        );
+        Feedback feedback =
+                new Feedback("Broken streetlight", "The streetlight is not working", citizen.userId(), categoryId);
 
         feedbackRepository.save(feedback);
 
@@ -129,11 +114,8 @@ class FeedbackControllerTest {
     void shouldSubmitFeedbackAsAuthenticatedCitizen() throws Exception {
         AuthResponse citizen = registerCitizenAndGetAuthResponse();
 
-        String feedbackBody = createFeedbackRequestBody(
-                "Broken streetlight",
-                "The streetlight is not working",
-                categoryId
-        );
+        String feedbackBody =
+                createFeedbackRequestBody("Broken streetlight", "The streetlight is not working", categoryId);
 
         submitFeedback(citizen, feedbackBody)
                 .andExpect(status().isCreated())
@@ -141,8 +123,7 @@ class FeedbackControllerTest {
                 .andExpect(jsonPath("$.citizenLastName").value("Citizen"))
                 .andExpect(jsonPath("$.citizenEmail").value(citizen.email()));
 
-        var savedFeedbacks =
-                feedbackRepository.findByCitizenId(citizen.userId());
+        var savedFeedbacks = feedbackRepository.findByCitizenId(citizen.userId());
 
         assertEquals(1, savedFeedbacks.size());
         assertEquals("Broken streetlight", savedFeedbacks.getFirst().getTitle());
@@ -155,9 +136,7 @@ class FeedbackControllerTest {
 
         createFeedbackForCitizen(citizen);
 
-        mockMvc.perform(get("/api/feedbacks/me")
-                        .header(HttpHeaders.AUTHORIZATION,
-                                authorizationHeader(citizen)))
+        mockMvc.perform(get("/api/feedbacks/me").header(HttpHeaders.AUTHORIZATION, authorizationHeader(citizen)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(1))
                 .andExpect(jsonPath("$[0].title").value("Broken streetlight"))
@@ -174,8 +153,7 @@ class FeedbackControllerTest {
         Feedback feedback = createFeedbackForCitizen(citizen);
 
         mockMvc.perform(get("/api/feedbacks/" + feedback.getId())
-                        .header(HttpHeaders.AUTHORIZATION,
-                                authorizationHeader(citizen)))
+                        .header(HttpHeaders.AUTHORIZATION, authorizationHeader(citizen)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(feedback.getId().toString()))
                 .andExpect(jsonPath("$.title").value("Broken streetlight"))
@@ -192,8 +170,7 @@ class FeedbackControllerTest {
         Feedback feedback = createFeedbackForCitizen(citizenB);
 
         mockMvc.perform(get("/api/feedbacks/" + feedback.getId())
-                        .header(HttpHeaders.AUTHORIZATION,
-                                authorizationHeader(citizenA)))
+                        .header(HttpHeaders.AUTHORIZATION, authorizationHeader(citizenA)))
                 .andExpect(status().isForbidden());
     }
 
@@ -201,28 +178,18 @@ class FeedbackControllerTest {
     void shouldReturn400WhenSubmittingFeedbackWithBlankTitle() throws Exception {
         AuthResponse citizen = registerCitizenAndGetAuthResponse();
 
-        String feedbackBody = createFeedbackRequestBody(
-                "   ",
-                "The streetlight is not working",
-                categoryId
-        );
+        String feedbackBody = createFeedbackRequestBody("   ", "The streetlight is not working", categoryId);
 
-        submitFeedback(citizen, feedbackBody)
-                .andExpect(status().isBadRequest());
+        submitFeedback(citizen, feedbackBody).andExpect(status().isBadRequest());
     }
 
     @Test
     void shouldReturn400WhenSubmittingFeedbackWithBlankDescription() throws Exception {
         AuthResponse citizen = registerCitizenAndGetAuthResponse();
 
-        String feedbackBody = createFeedbackRequestBody(
-                "Broken streetlight",
-                "   ",
-                categoryId
-        );
+        String feedbackBody = createFeedbackRequestBody("Broken streetlight", "   ", categoryId);
 
-        submitFeedback(citizen, feedbackBody)
-                .andExpect(status().isBadRequest());
+        submitFeedback(citizen, feedbackBody).andExpect(status().isBadRequest());
     }
 
     @Test
@@ -236,8 +203,7 @@ class FeedbackControllerTest {
                 }
                 """;
 
-        submitFeedback(citizen, feedbackBody)
-                .andExpect(status().isBadRequest());
+        submitFeedback(citizen, feedbackBody).andExpect(status().isBadRequest());
     }
 
     @Test
@@ -247,62 +213,42 @@ class FeedbackControllerTest {
         UUID nonExistingCategoryId = UUID.randomUUID();
 
         String feedbackBody = createFeedbackRequestBody(
-                "Broken streetlight",
-                "The streetlight is not working",
-                nonExistingCategoryId
-        );
+                "Broken streetlight", "The streetlight is not working", nonExistingCategoryId);
 
-        submitFeedback(citizen, feedbackBody)
-                .andExpect(status().isNotFound());
+        submitFeedback(citizen, feedbackBody).andExpect(status().isNotFound());
     }
 
     @Test
     void shouldReturn409WhenSubmittingFeedbackWithInactiveCategory() throws Exception {
         AuthResponse citizen = registerCitizenAndGetAuthResponse();
 
-        FeedbackCategory inactiveCategory = new FeedbackCategory(
-                "Inactive-" + UUID.randomUUID(),
-                "Inactive test category"
-        );
+        FeedbackCategory inactiveCategory =
+                new FeedbackCategory("Inactive-" + UUID.randomUUID(), "Inactive test category");
 
         inactiveCategory.deactivate();
         categoryRepository.save(inactiveCategory);
 
         String feedbackBody = createFeedbackRequestBody(
-                "Broken streetlight",
-                "The streetlight is not working",
-                inactiveCategory.getCategoryId()
-        );
+                "Broken streetlight", "The streetlight is not working", inactiveCategory.getCategoryId());
 
-        submitFeedback(citizen, feedbackBody)
-                .andExpect(status().isConflict());
+        submitFeedback(citizen, feedbackBody).andExpect(status().isConflict());
     }
 
     @Test
     void shouldReturn400WhenSubmittingFeedbackWithTooLongTitle() throws Exception {
         AuthResponse citizen = registerCitizenAndGetAuthResponse();
 
-        String feedbackBody = createFeedbackRequestBody(
-                "A".repeat(151),
-                "The streetlight is not working",
-                categoryId
-        );
+        String feedbackBody = createFeedbackRequestBody("A".repeat(151), "The streetlight is not working", categoryId);
 
-        submitFeedback(citizen, feedbackBody)
-                .andExpect(status().isBadRequest());
+        submitFeedback(citizen, feedbackBody).andExpect(status().isBadRequest());
     }
 
     @Test
     void shouldReturn400WhenSubmittingFeedbackWithTooLongDescription() throws Exception {
         AuthResponse citizen = registerCitizenAndGetAuthResponse();
 
-        String feedbackBody = createFeedbackRequestBody(
-                "Broken streetlight",
-                "A".repeat(5001),
-                categoryId
-        );
+        String feedbackBody = createFeedbackRequestBody("Broken streetlight", "A".repeat(5001), categoryId);
 
-        submitFeedback(citizen, feedbackBody)
-                .andExpect(status().isBadRequest());
+        submitFeedback(citizen, feedbackBody).andExpect(status().isBadRequest());
     }
 }

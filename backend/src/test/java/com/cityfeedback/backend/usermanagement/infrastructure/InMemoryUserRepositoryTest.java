@@ -1,16 +1,15 @@
 package com.cityfeedback.backend.usermanagement.infrastructure;
 
+import static org.junit.jupiter.api.Assertions.*;
+
 import com.cityfeedback.backend.common.security.UserRole;
 import com.cityfeedback.backend.usermanagement.domain.exceptions.EmailAlreadyRegisteredException;
 import com.cityfeedback.backend.usermanagement.domain.model.User;
 import com.cityfeedback.backend.usermanagement.domain.valueobjects.EmailAddress;
 import com.cityfeedback.backend.usermanagement.infrastructure.persistence.InMemoryUserRepository;
+import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-
-import java.util.UUID;
-
-import static org.junit.jupiter.api.Assertions.*;
 
 class InMemoryUserRepositoryTest {
 
@@ -27,8 +26,7 @@ class InMemoryUserRepositoryTest {
                 "Mustermann",
                 new EmailAddress("max@example.com"),
                 "hashedPassword123",
-                UserRole.CITIZEN
-        );
+                UserRole.CITIZEN);
     }
 
     @Test
@@ -59,9 +57,7 @@ class InMemoryUserRepositoryTest {
 
     @Test
     void shouldReturnFalseWhenEmailDoesNotExist() {
-        assertFalse(repository.existsByEmail(
-                new EmailAddress("unknown@example.com")
-        ));
+        assertFalse(repository.existsByEmail(new EmailAddress("unknown@example.com")));
     }
 
     @Test
@@ -74,13 +70,9 @@ class InMemoryUserRepositoryTest {
                 "Musterfrau",
                 new EmailAddress("max@example.com"),
                 "anotherHashedPassword",
-                UserRole.CITIZEN
-        );
+                UserRole.CITIZEN);
 
-        assertThrows(
-                EmailAlreadyRegisteredException.class,
-                () -> repository.save(anotherUser)
-        );
+        assertThrows(EmailAlreadyRegisteredException.class, () -> repository.save(anotherUser));
     }
 
     @Test
@@ -88,27 +80,16 @@ class InMemoryUserRepositoryTest {
         repository.save(user);
 
         User updatedUser = new User(
-                user.getId(),
-                "Maximilian",
-                "Mustermann",
-                user.getEmail(),
-                "hashedPassword123",
-                UserRole.CITIZEN
-        );
+                user.getId(), "Maximilian", "Mustermann", user.getEmail(), "hashedPassword123", UserRole.CITIZEN);
 
         repository.save(updatedUser);
 
         assertEquals(
-                "Maximilian",
-                repository.findById(user.getId()).orElseThrow().getFirstName()
-        );
+                "Maximilian", repository.findById(user.getId()).orElseThrow().getFirstName());
     }
 
     @Test
     void shouldRejectNullUser() {
-        assertThrows(
-                IllegalArgumentException.class,
-                () -> repository.save(null)
-        );
+        assertThrows(IllegalArgumentException.class, () -> repository.save(null));
     }
 }

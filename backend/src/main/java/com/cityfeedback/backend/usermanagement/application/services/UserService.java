@@ -6,18 +6,17 @@ import com.cityfeedback.backend.usermanagement.application.commands.RegisterUser
 import com.cityfeedback.backend.usermanagement.application.exceptions.InvalidCredentialsException;
 import com.cityfeedback.backend.usermanagement.application.ports.PasswordHasher;
 import com.cityfeedback.backend.usermanagement.domain.exceptions.EmailAlreadyRegisteredException;
+import com.cityfeedback.backend.usermanagement.domain.exceptions.LastActiveAdminException;
+import com.cityfeedback.backend.usermanagement.domain.exceptions.SelfDeactivationException;
 import com.cityfeedback.backend.usermanagement.domain.exceptions.UserNotFoundException;
 import com.cityfeedback.backend.usermanagement.domain.model.AccountStatus;
 import com.cityfeedback.backend.usermanagement.domain.model.User;
 import com.cityfeedback.backend.usermanagement.domain.repositories.UserRepository;
 import com.cityfeedback.backend.usermanagement.domain.valueobjects.EmailAddress;
-import org.springframework.stereotype.Service;
-import com.cityfeedback.backend.usermanagement.domain.exceptions.SelfDeactivationException;
-import com.cityfeedback.backend.usermanagement.domain.exceptions.LastActiveAdminException;
-
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
+import org.springframework.stereotype.Service;
 
 @Service
 public class UserService {
@@ -27,10 +26,7 @@ public class UserService {
     private final DomainEventPublisher domainEventPublisher;
 
     public UserService(
-            UserRepository userRepository,
-            PasswordHasher passwordHasher,
-            DomainEventPublisher domainEventPublisher
-    ) {
+            UserRepository userRepository, PasswordHasher passwordHasher, DomainEventPublisher domainEventPublisher) {
         this.userRepository = Objects.requireNonNull(userRepository);
         this.passwordHasher = Objects.requireNonNull(passwordHasher);
         this.domainEventPublisher = Objects.requireNonNull(domainEventPublisher);
@@ -44,9 +40,7 @@ public class UserService {
         }
 
         if (rawPassword.length() < 8) {
-            throw new IllegalArgumentException(
-                    "Password must contain at least 8 characters"
-            );
+            throw new IllegalArgumentException("Password must contain at least 8 characters");
         }
 
         EmailAddress emailAddress = new EmailAddress(command.email());
@@ -63,8 +57,7 @@ public class UserService {
                 command.lastName(),
                 emailAddress,
                 passwordHash,
-                UserRole.CITIZEN
-        );
+                UserRole.CITIZEN);
 
         userRepository.save(user);
 
@@ -74,11 +67,8 @@ public class UserService {
     }
 
     public User login(String email, String rawPassword) {
-        if (email == null || email.isBlank()
-                || rawPassword == null || rawPassword.isBlank()) {
-            throw new IllegalArgumentException(
-                    "Email and password must not be empty"
-            );
+        if (email == null || email.isBlank() || rawPassword == null || rawPassword.isBlank()) {
+            throw new IllegalArgumentException("Email and password must not be empty");
         }
 
         EmailAddress emailAddress;
@@ -89,13 +79,9 @@ public class UserService {
             throw new InvalidCredentialsException();
         }
 
-        User user = userRepository.findByEmail(emailAddress)
-                .orElseThrow(InvalidCredentialsException::new);
+        User user = userRepository.findByEmail(emailAddress).orElseThrow(InvalidCredentialsException::new);
 
-        boolean passwordMatches = passwordHasher.matches(
-                rawPassword,
-                user.getPasswordHash()
-        );
+        boolean passwordMatches = passwordHasher.matches(rawPassword, user.getPasswordHash());
 
         if (!passwordMatches || user.getAccountStatus() != AccountStatus.ACTIVE) {
             throw new InvalidCredentialsException();
@@ -147,8 +133,7 @@ public class UserService {
     public User findByEmail(String email) {
         EmailAddress emailAddress = new EmailAddress(email);
 
-        return userRepository.findByEmail(emailAddress)
-                .orElseThrow(UserNotFoundException::new);
+        return userRepository.findByEmail(emailAddress).orElseThrow(UserNotFoundException::new);
     }
 
     public void updateOwnName(UUID userId, String firstName, String lastName) {
@@ -158,18 +143,15 @@ public class UserService {
     }
 
     private User findUserOrThrow(UUID userId) {
-        return userRepository.findById(userId)
-                .orElseThrow(UserNotFoundException::new);
+        return userRepository.findById(userId).orElseThrow(UserNotFoundException::new);
     }
 
     private boolean isActiveAdmin(User user) {
-        return user.getRole() == UserRole.ADMIN
-                && user.getAccountStatus() == AccountStatus.ACTIVE;
+        return user.getRole() == UserRole.ADMIN && user.getAccountStatus() == AccountStatus.ACTIVE;
     }
 
     private void ensureAnotherActiveAdminExists(User targetUser) {
-        if (isActiveAdmin(targetUser)
-                && !userRepository.existsAnotherActiveAdmin(targetUser.getId())) {
+        if (isActiveAdmin(targetUser) && !userRepository.existsAnotherActiveAdmin(targetUser.getId())) {
             throw new LastActiveAdminException();
         }
     }

@@ -10,10 +10,7 @@ import org.springframework.context.annotation.Configuration;
 public class AuthenticationConfig {
 
     @Bean
-    public AuthenticationService authenticationService(
-            UserService userService,
-            TokenGenerator tokenGenerator
-    ) {
+    public AuthenticationService authenticationService(UserService userService, TokenGenerator tokenGenerator) {
         return new AuthenticationService(userService, tokenGenerator);
     }
 }

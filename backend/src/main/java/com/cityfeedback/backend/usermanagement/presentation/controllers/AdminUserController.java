@@ -1,5 +1,6 @@
 package com.cityfeedback.backend.usermanagement.presentation.controllers;
 
+import com.cityfeedback.backend.common.security.AuthenticatedUser;
 import com.cityfeedback.backend.usermanagement.application.services.UserService;
 import com.cityfeedback.backend.usermanagement.presentation.requests.ChangeUserRoleRequest;
 import com.cityfeedback.backend.usermanagement.presentation.responses.UserResponse;
@@ -9,18 +10,13 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
-import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.annotation.*;
-
 import java.util.List;
 import java.util.UUID;
-import com.cityfeedback.backend.common.security.AuthenticatedUser;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.*;
 
-@Tag(
-        name = "User - Admin",
-        description = "Administrative user management operations"
-)
+@Tag(name = "User - Admin", description = "Administrative user management operations")
 @RestController
 @RequestMapping("/api/admin/users")
 @SecurityRequirement(name = "bearerAuth")
@@ -34,74 +30,61 @@ public class AdminUserController {
 
     @Operation(
             summary = "Get all users",
-            description = "Retrieves a list of all registered users. Only administrators can access this endpoint."
-    )
+            description = "Retrieves a list of all registered users. Only administrators can access this endpoint.")
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Users successfully retrieved"),
-            @ApiResponse(responseCode = "401", description = "Authentication required"),
-            @ApiResponse(responseCode = "403", description = "Administrator role required")
+        @ApiResponse(responseCode = "200", description = "Users successfully retrieved"),
+        @ApiResponse(responseCode = "401", description = "Authentication required"),
+        @ApiResponse(responseCode = "403", description = "Administrator role required")
     })
     @GetMapping
     public List<UserResponse> getAllUsers() {
-        return userService.getAllUsers()
-                .stream()
-                .map(UserResponse::from)
-                .toList();
+        return userService.getAllUsers().stream().map(UserResponse::from).toList();
     }
 
     @Operation(
             summary = "Change user role",
-            description = "Changes the role of a specified user. Only administrators can perform this operation."
-    )
+            description = "Changes the role of a specified user. Only administrators can perform this operation.")
     @ApiResponses({
-            @ApiResponse(responseCode = "204", description = "User role successfully changed"),
-            @ApiResponse(responseCode = "400", description = "Invalid role"),
-            @ApiResponse(responseCode = "401", description = "Authentication required"),
-            @ApiResponse(responseCode = "403", description = "Administrator role required"),
-            @ApiResponse(responseCode = "404", description = "User not found"),
-            @ApiResponse(
-                    responseCode = "409",
-                    description = "At least one active administrator must remain"
-            )
+        @ApiResponse(responseCode = "204", description = "User role successfully changed"),
+        @ApiResponse(responseCode = "400", description = "Invalid role"),
+        @ApiResponse(responseCode = "401", description = "Authentication required"),
+        @ApiResponse(responseCode = "403", description = "Administrator role required"),
+        @ApiResponse(responseCode = "404", description = "User not found"),
+        @ApiResponse(responseCode = "409", description = "At least one active administrator must remain")
     })
     @PatchMapping("/{userId}/role")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void changeUserRole(
-            @PathVariable UUID userId,
-            @Valid @RequestBody ChangeUserRoleRequest request
-    ) {
+    public void changeUserRole(@PathVariable UUID userId, @Valid @RequestBody ChangeUserRoleRequest request) {
         userService.changeUserRole(userId, request.role());
     }
 
     @Operation(
             summary = "Deactivate user account",
-            description = "Deactivates the specified user account. Only administrators can perform this operation."
-    )
+            description = "Deactivates the specified user account. Only administrators can perform this operation.")
     @ApiResponses({
-            @ApiResponse(responseCode = "204", description = "User account successfully deactivated"),
-            @ApiResponse(responseCode = "401", description = "Authentication required"),
-            @ApiResponse(responseCode = "403", description = "Administrator role required"),
-            @ApiResponse(responseCode = "404", description = "User not found"),
-            @ApiResponse(
-                    responseCode = "409",
-                    description = "Self-deactivation or deactivation of the last active administrator is not allowed"
-            )
+        @ApiResponse(responseCode = "204", description = "User account successfully deactivated"),
+        @ApiResponse(responseCode = "401", description = "Authentication required"),
+        @ApiResponse(responseCode = "403", description = "Administrator role required"),
+        @ApiResponse(responseCode = "404", description = "User not found"),
+        @ApiResponse(
+                responseCode = "409",
+                description = "Self-deactivation or deactivation of the last active administrator is not allowed")
     })
     @PatchMapping("/{userId}/deactivate")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deactivateUser(@PathVariable UUID userId, @AuthenticationPrincipal AuthenticatedUser authenticatedUser) {
+    public void deactivateUser(
+            @PathVariable UUID userId, @AuthenticationPrincipal AuthenticatedUser authenticatedUser) {
         userService.deactivateUser(userId, authenticatedUser.getUserId());
     }
 
     @Operation(
             summary = "Activate user account",
-            description = "Reactivates the specified user account. Only administrators can perform this operation."
-    )
+            description = "Reactivates the specified user account. Only administrators can perform this operation.")
     @ApiResponses({
-            @ApiResponse(responseCode = "204", description = "User account successfully activated"),
-            @ApiResponse(responseCode = "401", description = "Authentication required"),
-            @ApiResponse(responseCode = "403", description = "Administrator role required"),
-            @ApiResponse(responseCode = "404", description = "User not found")
+        @ApiResponse(responseCode = "204", description = "User account successfully activated"),
+        @ApiResponse(responseCode = "401", description = "Authentication required"),
+        @ApiResponse(responseCode = "403", description = "Administrator role required"),
+        @ApiResponse(responseCode = "404", description = "User not found")
     })
     @PatchMapping("/{userId}/activate")
     @ResponseStatus(HttpStatus.NO_CONTENT)

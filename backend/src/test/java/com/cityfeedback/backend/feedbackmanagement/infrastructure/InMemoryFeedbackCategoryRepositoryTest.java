@@ -1,57 +1,46 @@
 package com.cityfeedback.backend.feedbackmanagement.infrastructure;
 
+import static org.junit.jupiter.api.Assertions.*;
+
 import com.cityfeedback.backend.feedbackmanagement.domain.exceptions.DuplicateCategoryNameException;
 import com.cityfeedback.backend.feedbackmanagement.domain.model.FeedbackCategory;
 import com.cityfeedback.backend.feedbackmanagement.domain.repositories.FeedbackCategoryRepository;
 import com.cityfeedback.backend.feedbackmanagement.infrastructure.persistence.InMemoryFeedbackCategoryRepository;
-import org.junit.jupiter.api.Test;
-
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
-
-import static org.junit.jupiter.api.Assertions.*;
+import org.junit.jupiter.api.Test;
 
 class InMemoryFeedbackCategoryRepositoryTest {
 
     @Test
     void shouldSaveAndFindCategoryById() {
         // Arrange
-        FeedbackCategoryRepository repository =
-                new InMemoryFeedbackCategoryRepository();
+        FeedbackCategoryRepository repository = new InMemoryFeedbackCategoryRepository();
 
-        FeedbackCategory category = new FeedbackCategory(
-                "Infrastructure",
-                "Feedback about infrastructure"
-        );
+        FeedbackCategory category = new FeedbackCategory("Infrastructure", "Feedback about infrastructure");
 
         // Act
         repository.save(category);
 
-        Optional<FeedbackCategory> result =
-                repository.findById(category.getCategoryId());
+        Optional<FeedbackCategory> result = repository.findById(category.getCategoryId());
 
         // Assert
         assertTrue(result.isPresent());
         assertEquals(category.getCategoryId(), result.get().getCategoryId());
         assertEquals(category.getName(), result.get().getName());
-        assertEquals(
-                category.getDescription(),
-                result.get().getDescription()
-        );
+        assertEquals(category.getDescription(), result.get().getDescription());
     }
 
     @Test
     void shouldReturnEmptyForUnknownCategoryId() {
         // Arrange
-        FeedbackCategoryRepository repository =
-                new InMemoryFeedbackCategoryRepository();
+        FeedbackCategoryRepository repository = new InMemoryFeedbackCategoryRepository();
 
         UUID unknownId = UUID.randomUUID();
 
         // Act
-        Optional<FeedbackCategory> result =
-                repository.findById(unknownId);
+        Optional<FeedbackCategory> result = repository.findById(unknownId);
 
         // Assert
         assertTrue(result.isEmpty());
@@ -60,135 +49,89 @@ class InMemoryFeedbackCategoryRepositoryTest {
     @Test
     void shouldRejectNullCategory() {
         // Arrange
-        FeedbackCategoryRepository repository =
-                new InMemoryFeedbackCategoryRepository();
+        FeedbackCategoryRepository repository = new InMemoryFeedbackCategoryRepository();
 
         // Act & Assert
-        assertThrows(IllegalArgumentException.class, () ->
-                repository.save(null)
-        );
+        assertThrows(IllegalArgumentException.class, () -> repository.save(null));
     }
 
     @Test
     void shouldRejectNullCategoryId() {
         // Arrange
-        FeedbackCategoryRepository repository =
-                new InMemoryFeedbackCategoryRepository();
+        FeedbackCategoryRepository repository = new InMemoryFeedbackCategoryRepository();
 
         // Act & Assert
-        assertThrows(IllegalArgumentException.class, () ->
-                repository.findById(null)
-        );
+        assertThrows(IllegalArgumentException.class, () -> repository.findById(null));
     }
 
     @Test
     void shouldRejectDuplicateCategoryName() {
         // Arrange
-        FeedbackCategoryRepository repository =
-                new InMemoryFeedbackCategoryRepository();
+        FeedbackCategoryRepository repository = new InMemoryFeedbackCategoryRepository();
 
-        FeedbackCategory firstCategory = new FeedbackCategory(
-                "Infrastructure",
-                "Feedback about roads"
-        );
+        FeedbackCategory firstCategory = new FeedbackCategory("Infrastructure", "Feedback about roads");
 
-        FeedbackCategory secondCategory = new FeedbackCategory(
-                "Infrastructure",
-                "Feedback about public infrastructure"
-        );
+        FeedbackCategory secondCategory =
+                new FeedbackCategory("Infrastructure", "Feedback about public infrastructure");
 
         repository.save(firstCategory);
 
         // Act & Assert
-        assertThrows(DuplicateCategoryNameException.class, () ->
-                repository.save(secondCategory)
-        );
+        assertThrows(DuplicateCategoryNameException.class, () -> repository.save(secondCategory));
     }
-
 
     @Test
     void shouldRejectDuplicateNameIgnoringCase() {
         // Arrange
-        FeedbackCategoryRepository repository =
-                new InMemoryFeedbackCategoryRepository();
+        FeedbackCategoryRepository repository = new InMemoryFeedbackCategoryRepository();
 
-        FeedbackCategory firstCategory = new FeedbackCategory(
-                "Infrastructure",
-                "Feedback about roads"
-        );
+        FeedbackCategory firstCategory = new FeedbackCategory("Infrastructure", "Feedback about roads");
 
-        FeedbackCategory secondCategory = new FeedbackCategory(
-                "infrastructure",
-                "Feedback about public infrastructure"
-        );
+        FeedbackCategory secondCategory =
+                new FeedbackCategory("infrastructure", "Feedback about public infrastructure");
 
         repository.save(firstCategory);
 
         // Act & Assert
-        assertThrows(DuplicateCategoryNameException.class, () ->
-                repository.save(secondCategory)
-        );
+        assertThrows(DuplicateCategoryNameException.class, () -> repository.save(secondCategory));
     }
 
     @Test
     void shouldRejectDuplicateCategoryNameWithWhitespace() {
         // Arrange
-        FeedbackCategoryRepository repository =
-                new InMemoryFeedbackCategoryRepository();
+        FeedbackCategoryRepository repository = new InMemoryFeedbackCategoryRepository();
 
-        FeedbackCategory firstCategory = new FeedbackCategory(
-                "Infrastructure",
-                "Feedback about roads"
-        );
+        FeedbackCategory firstCategory = new FeedbackCategory("Infrastructure", "Feedback about roads");
 
-        FeedbackCategory duplicateCategory = new FeedbackCategory(
-                "  Infrastructure  ",
-                "Another description"
-        );
+        FeedbackCategory duplicateCategory = new FeedbackCategory("  Infrastructure  ", "Another description");
 
         repository.save(firstCategory);
 
         // Act & Assert
-        assertThrows(DuplicateCategoryNameException.class, () ->
-                repository.save(duplicateCategory)
-        );
+        assertThrows(DuplicateCategoryNameException.class, () -> repository.save(duplicateCategory));
     }
 
     @Test
     void shouldAllowSavingSameCategoryAgain() {
         // Arrange
-        FeedbackCategoryRepository repository =
-                new InMemoryFeedbackCategoryRepository();
+        FeedbackCategoryRepository repository = new InMemoryFeedbackCategoryRepository();
 
-        FeedbackCategory category = new FeedbackCategory(
-                "Infrastructure",
-                "Feedback about roads"
-        );
+        FeedbackCategory category = new FeedbackCategory("Infrastructure", "Feedback about roads");
 
         repository.save(category);
 
         // Act & Assert
-        assertDoesNotThrow(() ->
-                repository.save(category)
-        );
+        assertDoesNotThrow(() -> repository.save(category));
     }
-
 
     @Test
     void shouldReturnAllSavedCategories() {
         // Arrange
-        FeedbackCategoryRepository repository =
-                new InMemoryFeedbackCategoryRepository();
+        FeedbackCategoryRepository repository = new InMemoryFeedbackCategoryRepository();
 
-        FeedbackCategory firstCategory = new FeedbackCategory(
-                "Infrastructure",
-                "Feedback about roads"
-        );
+        FeedbackCategory firstCategory = new FeedbackCategory("Infrastructure", "Feedback about roads");
 
-        FeedbackCategory secondCategory = new FeedbackCategory(
-                "Environment",
-                "Feedback about environmental issues"
-        );
+        FeedbackCategory secondCategory = new FeedbackCategory("Environment", "Feedback about environmental issues");
 
         repository.save(firstCategory);
         repository.save(secondCategory);
@@ -202,12 +145,10 @@ class InMemoryFeedbackCategoryRepositoryTest {
         assertTrue(categories.contains(secondCategory));
     }
 
-
     @Test
     void shouldReturnEmptyListWhenRepositoryIsEmpty() {
         // Arrange
-        FeedbackCategoryRepository repository =
-                new InMemoryFeedbackCategoryRepository();
+        FeedbackCategoryRepository repository = new InMemoryFeedbackCategoryRepository();
 
         // Act
         List<FeedbackCategory> categories = repository.findAll();
@@ -217,26 +158,19 @@ class InMemoryFeedbackCategoryRepositoryTest {
         assertTrue(categories.isEmpty());
     }
 
-
     @Test
     void shouldReturnUnmodifiableCategoryList() {
         // Arrange
-        FeedbackCategoryRepository repository =
-                new InMemoryFeedbackCategoryRepository();
+        FeedbackCategoryRepository repository = new InMemoryFeedbackCategoryRepository();
 
-        FeedbackCategory category = new FeedbackCategory(
-                "Infrastructure",
-                "Feedback about roads"
-        );
+        FeedbackCategory category = new FeedbackCategory("Infrastructure", "Feedback about roads");
 
         repository.save(category);
 
         List<FeedbackCategory> categories = repository.findAll();
 
         // Act & Assert
-        assertThrows(UnsupportedOperationException.class, () ->
-                categories.clear()
-        );
+        assertThrows(UnsupportedOperationException.class, () -> categories.clear());
 
         assertEquals(1, repository.findAll().size());
     }

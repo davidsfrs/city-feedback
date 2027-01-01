@@ -14,21 +14,15 @@ public enum FeedbackStatus {
         }
 
         return switch (this) {
-            case SUBMITTED ->
-                    newStatus == UNDER_REVIEW;
+            case SUBMITTED -> newStatus == UNDER_REVIEW;
 
-            case UNDER_REVIEW ->
-                    newStatus == ACCEPTED ||
-                            newStatus == REJECTED;
+            case UNDER_REVIEW -> newStatus == ACCEPTED || newStatus == REJECTED;
 
-            case ACCEPTED ->
-                    newStatus == IN_PROGRESS;
+            case ACCEPTED -> newStatus == IN_PROGRESS;
 
-            case IN_PROGRESS ->
-                    newStatus == RESOLVED;
+            case IN_PROGRESS -> newStatus == RESOLVED;
 
-            case REJECTED, RESOLVED ->
-                    false;
+            case REJECTED, RESOLVED -> false;
         };
     }
 }

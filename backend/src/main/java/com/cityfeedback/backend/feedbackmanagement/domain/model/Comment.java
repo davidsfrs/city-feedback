@@ -1,9 +1,8 @@
 package com.cityfeedback.backend.feedbackmanagement.domain.model;
 
-import lombok.Getter;
-
 import java.time.LocalDateTime;
 import java.util.UUID;
+import lombok.Getter;
 
 @Getter
 public class Comment {
@@ -17,22 +16,10 @@ public class Comment {
     private final LocalDateTime createdAt;
 
     public Comment(UUID feedbackId, UUID authorId, String content) {
-        this(
-                UUID.randomUUID(),
-                feedbackId,
-                authorId,
-                content,
-                LocalDateTime.now()
-        );
+        this(UUID.randomUUID(), feedbackId, authorId, content, LocalDateTime.now());
     }
 
-    public Comment(
-            UUID id,
-            UUID feedbackId,
-            UUID authorId,
-            String content,
-            LocalDateTime createdAt
-    ) {
+    public Comment(UUID id, UUID feedbackId, UUID authorId, String content, LocalDateTime createdAt) {
         if (id == null) {
             throw new IllegalArgumentException("Comment ID must not be null");
         }
@@ -56,10 +43,7 @@ public class Comment {
         }
 
         if (normalizedContent.length() > MAX_CONTENT_LENGTH) {
-            throw new IllegalArgumentException(
-                    "Comment content must not exceed "
-                            + MAX_CONTENT_LENGTH + " characters"
-            );
+            throw new IllegalArgumentException("Comment content must not exceed " + MAX_CONTENT_LENGTH + " characters");
         }
 
         if (createdAt == null) {

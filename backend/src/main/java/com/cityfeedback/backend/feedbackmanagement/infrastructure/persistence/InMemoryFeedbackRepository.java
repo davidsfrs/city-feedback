@@ -2,9 +2,8 @@ package com.cityfeedback.backend.feedbackmanagement.infrastructure.persistence;
 
 import com.cityfeedback.backend.feedbackmanagement.domain.model.Feedback;
 import com.cityfeedback.backend.feedbackmanagement.domain.repositories.FeedbackRepository;
-import org.springframework.stereotype.Repository;
-
 import java.util.*;
+import org.springframework.stereotype.Repository;
 
 @Repository
 public class InMemoryFeedbackRepository implements FeedbackRepository {

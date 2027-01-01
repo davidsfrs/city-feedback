@@ -7,9 +7,8 @@ import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
-
-import javax.crypto.SecretKey;
 import java.util.Date;
+import javax.crypto.SecretKey;
 
 public class JwtService implements TokenGenerator {
 
@@ -17,18 +16,14 @@ public class JwtService implements TokenGenerator {
     private final long expirationMillis;
 
     public JwtService(String secret, long expirationMillis) {
-        this.signingKey = Keys.hmacShaKeyFor(
-                Decoders.BASE64.decode(secret)
-        );
+        this.signingKey = Keys.hmacShaKeyFor(Decoders.BASE64.decode(secret));
         this.expirationMillis = expirationMillis;
     }
 
     @Override
     public String generateToken(String email, UserRole role) {
         Date now = new Date();
-        Date expiration = new Date(
-                now.getTime() + expirationMillis
-        );
+        Date expiration = new Date(now.getTime() + expirationMillis);
 
         return Jwts.builder()
                 .subject(email)
@@ -47,8 +42,7 @@ public class JwtService implements TokenGenerator {
         try {
             Claims claims = extractClaims(token);
 
-            return claims.getSubject().equals(email)
-                    && claims.getExpiration() != null;
+            return claims.getSubject().equals(email) && claims.getExpiration() != null;
 
         } catch (JwtException | IllegalArgumentException exception) {
             return false;
