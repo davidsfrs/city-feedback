@@ -1,18 +1,22 @@
 import { type SubmitEvent, useEffect, useState } from 'react'
+
+import { useAuthenticatedApi } from '../../../shared/api/useAuthenticatedApi'
 import { useAuth } from '../../../shared/auth/useAuth'
-import { getOwnProfile, updateOwnProfile } from '../api/profileApi'
-import type { UserProfile } from '../types/profileTypes'
+import type { UpdateOwnProfileRequest, UserProfile } from '../types/profileTypes'
 
 const roleLabels: Record<string, string> = {
     CITIZEN: 'Bürger',
     STAFF: 'Mitarbeiter',
     ADMIN: 'Administrator',
 }
+
 const inputClassName =
     'mt-2 h-12 w-full rounded-lg border border-slate-200 bg-white px-4 text-sm font-normal text-[#172B4D] outline-none transition focus:border-[#2457A6] focus:ring-3 focus:ring-blue-100'
 
 export default function ProfilePage() {
     const { token } = useAuth()
+    const { get, patch } = useAuthenticatedApi()
+
     const [profile, setProfile] = useState<UserProfile | null>(null)
     const [loadError, setLoadError] = useState(false)
     const [saveSuccess, setSaveSuccess] = useState(false)
@@ -25,8 +29,10 @@ export default function ProfilePage() {
 
         let ignore = false
 
-        getOwnProfile(token)
-            .then((response) => {
+        async function loadProfile() {
+            try {
+                const response = await get<UserProfile>('/api/users/me')
+
                 if (ignore) {
                     return
                 }
@@ -38,17 +44,19 @@ export default function ProfilePage() {
 
                 setProfile(response)
                 setLoadError(false)
-            })
-            .catch(() => {
+            } catch {
                 if (!ignore) {
                     setLoadError(true)
                 }
-            })
+            }
+        }
+
+        void loadProfile()
 
         return () => {
             ignore = true
         }
-    }, [token])
+    }, [token, get])
 
     if (loadError) {
         return (
@@ -104,14 +112,14 @@ export default function ProfilePage() {
             return
         }
 
+        const request: UpdateOwnProfileRequest = {
+            firstName: profile.firstName,
+            lastName: profile.lastName,
+        }
+
         try {
-            const updatedProfile = await updateOwnProfile(
-                {
-                    firstName: profile.firstName,
-                    lastName: profile.lastName,
-                },
-                token,
-            )
+            const updatedProfile = await patch<UserProfile>('/api/users/me', request)
+
             if (!updatedProfile) {
                 setSaveError('Das Profil konnte nicht aktualisiert werden.')
                 return

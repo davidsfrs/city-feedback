@@ -8,7 +8,7 @@ import FeedbackComments from '../components/FeedbackComments'
 import FeedbackOverviewCard from '../components/FeedbackOverviewCard'
 import FeedbackStatusTimeline from '../components/FeedbackStatusTimeline'
 import FeedbackSubmitterCard from '../components/FeedbackSubmitterCard'
-import type { Category } from '../types/category'
+import { useFeedbackDetailData } from '../hooks/useFeedbackDetailData'
 import type { Feedback } from '../types/feedback'
 import { getInitials } from '../utils/feedbackUtils'
 
@@ -26,53 +26,37 @@ export default function FeedbackDetailPage() {
     const { get } = useAuthenticatedApi()
     const { user } = useAuth()
 
-    const [feedback, setFeedback] = useState<Feedback | null>(null)
-    const [categoryName, setCategoryName] = useState('Kategorie nicht verfügbar')
+    const { feedback, categoryName, isLoading, error } = useFeedbackDetailData<Feedback>(
+        feedbackId ? `/api/feedbacks/${feedbackId}` : null,
+        'Das Anliegen konnte nicht geladen werden.',
+    )
+
     const [profile, setProfile] = useState<UserProfile | null>(null)
-    const [isLoading, setIsLoading] = useState(true)
-    const [error, setError] = useState<string | null>(null)
 
     useEffect(() => {
         let isMounted = true
 
-        async function loadFeedback() {
-            if (!feedbackId) {
-                setError('Ungültige Anliegen-ID.')
-                setIsLoading(false)
-                return
+        if (!feedbackId) {
+            return () => {
+                isMounted = false
             }
+        }
 
+        async function loadProfile() {
             try {
-                const [data, categories, userProfile] = await Promise.all([
-                    get<Feedback>(`/api/feedbacks/${feedbackId}`),
-                    get<Category[]>('/api/categories').catch(() => []),
-                    get<UserProfile>('/api/users/me').catch(() => null),
-                ])
-
-                if (!data) {
-                    throw new Error('Feedback not found')
-                }
+                const userProfile = await get<UserProfile>('/api/users/me')
 
                 if (isMounted) {
-                    setFeedback(data)
-
-                    const category = categories?.find((item) => item.categoryId === data.categoryId)
-
-                    setCategoryName(category?.name ?? 'Kategorie nicht verfügbar')
                     setProfile(userProfile ?? null)
                 }
             } catch {
                 if (isMounted) {
-                    setError('Das Anliegen konnte nicht geladen werden.')
-                }
-            } finally {
-                if (isMounted) {
-                    setIsLoading(false)
+                    setProfile(null)
                 }
             }
         }
 
-        void loadFeedback()
+        void loadProfile()
 
         return () => {
             isMounted = false
@@ -82,7 +66,9 @@ export default function FeedbackDetailPage() {
     const submitterName = profile
         ? `${profile.firstName} ${profile.lastName}`
         : (user?.email ?? 'Angemeldeter Bürger')
+
     const submitterEmail = profile?.email ?? user?.email ?? ''
+
     const submitterInitials = profile
         ? getInitials(`${profile.firstName} ${profile.lastName}`, 'B')
         : (user?.email.charAt(0).toUpperCase() ?? 'B')
