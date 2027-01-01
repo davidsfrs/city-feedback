@@ -13,6 +13,7 @@ import jakarta.validation.Valid;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
@@ -54,7 +55,15 @@ public class AdminUserController {
     })
     @PatchMapping("/{userId}/role")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void changeUserRole(@PathVariable UUID userId, @Valid @RequestBody ChangeUserRoleRequest request) {
+    public void changeUserRole(
+            @PathVariable UUID userId,
+            @AuthenticationPrincipal AuthenticatedUser authenticatedUser,
+            @Valid @RequestBody ChangeUserRoleRequest request) {
+
+        if (userId.equals(authenticatedUser.getUserId())) {
+            throw new AccessDeniedException("Administrators cannot change their own role");
+        }
+
         userService.changeUserRole(userId, request.role());
     }
 

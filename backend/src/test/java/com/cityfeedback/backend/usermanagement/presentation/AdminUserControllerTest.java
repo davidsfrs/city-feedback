@@ -19,7 +19,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
-import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.servlet.MockMvc;
 
 @SpringBootTest
@@ -198,9 +197,8 @@ class AdminUserControllerTest {
     }
 
     @Test
-    @DirtiesContext(methodMode = DirtiesContext.MethodMode.BEFORE_METHOD)
-    void shouldReturnConflictWhenDemotingLastActiveAdmin() throws Exception {
-        User admin = registerUser("Maria", "Schneider", "last-active-admin@example.com");
+    void shouldRejectAdminChangingOwnRole() throws Exception {
+        User admin = registerUser("Maria", "Schneider", "self-role-change-admin@example.com");
 
         userService.changeUserRole(admin.getId(), UserRole.ADMIN);
 
@@ -209,11 +207,11 @@ class AdminUserControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                             {
-                                "role": "CITIZEN"
+                                "role": "STAFF"
                             }
                             """))
-                .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.message").value("At least one active administrator must remain"));
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.message").value("Administrators cannot change their own role"));
 
         assertEquals(UserRole.ADMIN, userService.findById(admin.getId()).getRole());
     }
