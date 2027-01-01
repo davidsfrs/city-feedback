@@ -37,21 +37,24 @@ class UserServiceTest {
     void setUp() {
         repository = new InMemoryUserRepository();
 
-        PasswordHasher passwordHasher = new PasswordHasher() {
-            @Override
-            public String hash(String rawPassword) {
-                return "hashed-" + rawPassword;
-            }
-
-            @Override
-            public boolean matches(String rawPassword, String passwordHash) {
-                return passwordHash.equals("hashed-" + rawPassword);
-            }
-        };
+        PasswordHasher passwordHasher = new FakePasswordHasher();
 
         eventPublisher = mock(DomainEventPublisher.class);
 
         userService = new UserService(repository, passwordHasher, eventPublisher);
+    }
+
+    private static class FakePasswordHasher implements PasswordHasher {
+
+        @Override
+        public String hash(String rawPassword) {
+            return "hashed-" + rawPassword;
+        }
+
+        @Override
+        public boolean matches(String rawPassword, String passwordHash) {
+            return passwordHash.equals("hashed-" + rawPassword);
+        }
     }
 
     private RegisterUserCommand registrationCommand(String firstName, String lastName, String email, String password) {
@@ -273,18 +276,7 @@ class UserServiceTest {
     void shouldNotPublishEventWhenSavingUserFails() {
         UserRepository failingRepository = mock(UserRepository.class);
 
-        PasswordHasher passwordHasher = new PasswordHasher() {
-            @Override
-            public String hash(String rawPassword) {
-                return "hashed-" + rawPassword;
-            }
-
-            @Override
-            public boolean matches(String rawPassword, String passwordHash) {
-                return passwordHash.equals("hashed-" + rawPassword);
-            }
-        };
-
+        PasswordHasher passwordHasher = new FakePasswordHasher();
         UserService failingUserService = new UserService(failingRepository, passwordHasher, eventPublisher);
 
         doThrow(new RuntimeException("Database error")).when(failingRepository).save(any(User.class));

@@ -10,9 +10,9 @@ import com.cityfeedback.backend.feedbackmanagement.domain.model.FeedbackCategory
 import com.cityfeedback.backend.feedbackmanagement.domain.model.FeedbackStatus;
 import com.cityfeedback.backend.feedbackmanagement.domain.repositories.FeedbackCategoryRepository;
 import com.cityfeedback.backend.feedbackmanagement.domain.repositories.FeedbackRepository;
+import com.cityfeedback.backend.testutils.TestAuthenticationHelper;
 import com.cityfeedback.backend.usermanagement.application.services.UserService;
 import com.cityfeedback.backend.usermanagement.presentation.responses.AuthResponse;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -39,12 +39,15 @@ class StaffFeedbackControllerTest {
     @Autowired
     private UserService userService;
 
-    private final ObjectMapper objectMapper = new ObjectMapper();
+    private TestAuthenticationHelper authenticationHelper;
 
     private UUID categoryId;
 
     @BeforeEach
     void setUp() {
+        authenticationHelper =
+                new TestAuthenticationHelper(mockMvc, new com.fasterxml.jackson.databind.ObjectMapper(), userService);
+
         FeedbackCategory category =
                 new FeedbackCategory("Infrastructure-" + UUID.randomUUID(), "Infrastructure issues");
 
@@ -57,82 +60,24 @@ class StaffFeedbackControllerTest {
     // --------------------------------------------------
 
     private AuthResponse registerCitizenAndGetAuthResponse() throws Exception {
-        String email = "citizen-" + UUID.randomUUID() + "@example.com";
-
-        String registerBody = """
-                {
-                    "firstName": "Max",
-                    "lastName": "Mustermann",
-                    "email": "%s",
-                    "password": "SecurePassword123"
-                }
-                """.formatted(email);
-
-        String response = mockMvc.perform(post("/api/auth/register")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(registerBody))
-                .andExpect(status().isCreated())
-                .andReturn()
-                .getResponse()
-                .getContentAsString();
-
-        return objectMapper.readValue(response, AuthResponse.class);
+        return authenticationHelper.createUserAndLogin(UserRole.CITIZEN, "Max", "Mustermann");
     }
 
     private AuthResponse registerStaffAndGetAuthResponse() throws Exception {
-        String email = "staff-" + UUID.randomUUID() + "@example.com";
-
-        String registerBody = """
-                {
-                    "firstName": "Staff",
-                    "lastName": "User",
-                    "email": "%s",
-                    "password": "SecurePassword123"
-                }
-                """.formatted(email);
-
-        String registerResponse = mockMvc.perform(post("/api/auth/register")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(registerBody))
-                .andExpect(status().isCreated())
-                .andReturn()
-                .getResponse()
-                .getContentAsString();
-
-        AuthResponse registration = objectMapper.readValue(registerResponse, AuthResponse.class);
-
-        userService.changeUserRole(registration.userId(), UserRole.STAFF);
-
-        // Erneut anmelden, damit der JWT die aktualisierte Rolle enthält
-        String loginBody = """
-                {
-                    "email": "%s",
-                    "password": "SecurePassword123"
-                }
-                """.formatted(email);
-
-        String loginResponse = mockMvc.perform(post("/api/auth/login")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(loginBody))
-                .andExpect(status().isOk())
-                .andReturn()
-                .getResponse()
-                .getContentAsString();
-
-        return objectMapper.readValue(loginResponse, AuthResponse.class);
+        return authenticationHelper.createUserAndLogin(UserRole.STAFF, "Staff", "User");
     }
 
     private UUID createFeedbackAsCitizen(AuthResponse citizen) throws Exception {
         String feedbackBody = """
-                {
-                    "title": "Broken streetlight",
-                    "description": "The streetlight is not working",
-                    "categoryId": "%s"
-                }
-                """.formatted(categoryId);
+            {
+                "title": "Broken streetlight",
+                "description": "The streetlight is not working",
+                "categoryId": "%s"
+            }
+            """.formatted(categoryId);
 
         mockMvc.perform(post("/api/feedbacks")
-                        .header(HttpHeaders.AUTHORIZATION, citizen.tokenType() + " " + citizen.token())
+                        .header(HttpHeaders.AUTHORIZATION, authenticationHelper.authorizationHeader(citizen))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(feedbackBody))
                 .andExpect(status().isCreated());
@@ -152,7 +97,7 @@ class StaffFeedbackControllerTest {
         AuthResponse staff = registerStaffAndGetAuthResponse();
 
         mockMvc.perform(get("/api/staff/feedbacks")
-                        .header(HttpHeaders.AUTHORIZATION, staff.tokenType() + " " + staff.token()))
+                        .header(HttpHeaders.AUTHORIZATION, authenticationHelper.authorizationHeader(staff)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$").isArray())
                 .andExpect(jsonPath("$[?(@.id == '%s')].citizenFirstName".formatted(feedbackId))
@@ -168,7 +113,7 @@ class StaffFeedbackControllerTest {
         AuthResponse citizen = registerCitizenAndGetAuthResponse();
 
         mockMvc.perform(get("/api/staff/feedbacks")
-                        .header(HttpHeaders.AUTHORIZATION, citizen.tokenType() + " " + citizen.token()))
+                        .header(HttpHeaders.AUTHORIZATION, authenticationHelper.authorizationHeader(citizen)))
                 .andExpect(status().isForbidden());
     }
 
@@ -181,7 +126,7 @@ class StaffFeedbackControllerTest {
         AuthResponse staff = registerStaffAndGetAuthResponse();
 
         mockMvc.perform(get("/api/staff/feedbacks/" + feedbackId)
-                        .header(HttpHeaders.AUTHORIZATION, staff.tokenType() + " " + staff.token()))
+                        .header(HttpHeaders.AUTHORIZATION, authenticationHelper.authorizationHeader(staff)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(feedbackId.toString()))
                 .andExpect(jsonPath("$.title").value("Broken streetlight"))
@@ -199,13 +144,13 @@ class StaffFeedbackControllerTest {
         AuthResponse staff = registerStaffAndGetAuthResponse();
 
         String statusBody = """
-                {
-                    "status": "UNDER_REVIEW"
-                }
-                """;
+            {
+                "status": "UNDER_REVIEW"
+            }
+            """;
 
         mockMvc.perform(patch("/api/staff/feedbacks/" + feedbackId + "/status")
-                        .header(HttpHeaders.AUTHORIZATION, staff.tokenType() + " " + staff.token())
+                        .header(HttpHeaders.AUTHORIZATION, authenticationHelper.authorizationHeader(staff))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(statusBody))
                 .andExpect(status().isOk())
@@ -226,13 +171,13 @@ class StaffFeedbackControllerTest {
         UUID feedbackId = createFeedbackAsCitizen(citizen);
 
         String statusBody = """
-                {
-                    "status": "UNDER_REVIEW"
-                }
-                """;
+            {
+                "status": "UNDER_REVIEW"
+            }
+            """;
 
         mockMvc.perform(patch("/api/staff/feedbacks/" + feedbackId + "/status")
-                        .header(HttpHeaders.AUTHORIZATION, citizen.tokenType() + " " + citizen.token())
+                        .header(HttpHeaders.AUTHORIZATION, authenticationHelper.authorizationHeader(citizen))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(statusBody))
                 .andExpect(status().isForbidden());
@@ -249,7 +194,7 @@ class StaffFeedbackControllerTest {
         UUID nonExistingId = UUID.randomUUID();
 
         mockMvc.perform(get("/api/staff/feedbacks/" + nonExistingId)
-                        .header(HttpHeaders.AUTHORIZATION, staff.tokenType() + " " + staff.token()))
+                        .header(HttpHeaders.AUTHORIZATION, authenticationHelper.authorizationHeader(staff)))
                 .andExpect(status().isNotFound());
     }
 
@@ -262,13 +207,13 @@ class StaffFeedbackControllerTest {
         AuthResponse staff = registerStaffAndGetAuthResponse();
 
         String statusBody = """
-                {
-                    "status": "RESOLVED"
-                }
-                """;
+            {
+                "status": "RESOLVED"
+            }
+            """;
 
         mockMvc.perform(patch("/api/staff/feedbacks/" + feedbackId + "/status")
-                        .header(HttpHeaders.AUTHORIZATION, staff.tokenType() + " " + staff.token())
+                        .header(HttpHeaders.AUTHORIZATION, authenticationHelper.authorizationHeader(staff))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(statusBody))
                 .andExpect(status().isConflict());
@@ -284,7 +229,7 @@ class StaffFeedbackControllerTest {
         UUID nonExistingId = UUID.randomUUID();
 
         mockMvc.perform(get("/api/staff/feedbacks/" + nonExistingId)
-                        .header(HttpHeaders.AUTHORIZATION, staff.tokenType() + " " + staff.token()))
+                        .header(HttpHeaders.AUTHORIZATION, authenticationHelper.authorizationHeader(staff)))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.message").value("Feedback not found: " + nonExistingId));
     }

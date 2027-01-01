@@ -211,16 +211,38 @@ class CommentServiceTest {
 
     @Test
     void shouldAllowStaffToRetrieveCommentsOfAnotherUsersFeedback() {
+        // Arrange
         UUID anotherFeedbackId = createAndSaveFeedback(otherUserId);
 
-        assertDoesNotThrow(() -> commentService.getCommentsByFeedbackId(anotherFeedbackId, authorId, UserRole.STAFF));
+        Feedback feedback = feedbackRepository.findById(anotherFeedbackId).orElseThrow();
+        Comment expectedComment = feedback.addComment(otherUserId, "Staff can access this comment.");
+        feedbackRepository.save(feedback);
+
+        // Act
+        List<Comment> comments = commentService.getCommentsByFeedbackId(anotherFeedbackId, authorId, UserRole.STAFF);
+
+        // Assert
+        assertEquals(1, comments.size());
+        assertEquals(expectedComment.getId(), comments.get(0).getId());
+        assertEquals("Staff can access this comment.", comments.get(0).getContent());
     }
 
     @Test
     void shouldAllowAdminToRetrieveCommentsOfAnotherUsersFeedback() {
+        // Arrange
         UUID anotherFeedbackId = createAndSaveFeedback(otherUserId);
 
-        assertDoesNotThrow(() -> commentService.getCommentsByFeedbackId(anotherFeedbackId, authorId, UserRole.ADMIN));
+        Feedback feedback = feedbackRepository.findById(anotherFeedbackId).orElseThrow();
+        Comment expectedComment = feedback.addComment(otherUserId, "Admin can access this comment.");
+        feedbackRepository.save(feedback);
+
+        // Act
+        List<Comment> comments = commentService.getCommentsByFeedbackId(anotherFeedbackId, authorId, UserRole.ADMIN);
+
+        // Assert
+        assertEquals(1, comments.size());
+        assertEquals(expectedComment.getId(), comments.get(0).getId());
+        assertEquals("Admin can access this comment.", comments.get(0).getContent());
     }
 
     @Test

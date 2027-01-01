@@ -54,11 +54,13 @@ class AdminUserControllerTest {
                         .header("Authorization", "Bearer " + adminToken(admin))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {
-                                    "role": "STAFF"
-                                }
-                                """))
+                            {
+                                "role": "STAFF"
+                            }
+                            """))
                 .andExpect(status().isNoContent());
+
+        assertEquals(UserRole.STAFF, userService.findById(citizen.getId()).getRole());
     }
 
     @Test
@@ -72,10 +74,10 @@ class AdminUserControllerTest {
                         .header("Authorization", "Bearer " + token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {
-                                    "role": "STAFF"
-                                }
-                                """))
+                            {
+                                "role": "STAFF"
+                            }
+                            """))
                 .andExpect(status().isForbidden());
     }
 
@@ -89,10 +91,10 @@ class AdminUserControllerTest {
                         .header("Authorization", "Bearer " + adminToken(admin))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {
-                                    "role": "STAFF"
-                                }
-                                """))
+                            {
+                                "role": "STAFF"
+                            }
+                            """))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.message").isNotEmpty());
     }
@@ -135,6 +137,9 @@ class AdminUserControllerTest {
         mockMvc.perform(patch("/api/admin/users/" + citizen.getId() + "/deactivate")
                         .header("Authorization", "Bearer " + adminToken(admin)))
                 .andExpect(status().isNoContent());
+
+        assertEquals(
+                AccountStatus.INACTIVE, userService.findById(citizen.getId()).getAccountStatus());
     }
 
     @Test
@@ -150,6 +155,8 @@ class AdminUserControllerTest {
         mockMvc.perform(patch("/api/admin/users/" + citizen.getId() + "/activate")
                         .header("Authorization", "Bearer " + adminToken(admin)))
                 .andExpect(status().isNoContent());
+
+        assertEquals(AccountStatus.ACTIVE, userService.findById(citizen.getId()).getAccountStatus());
     }
 
     @Test

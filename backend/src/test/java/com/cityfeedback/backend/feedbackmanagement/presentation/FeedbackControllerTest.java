@@ -6,12 +6,14 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.cityfeedback.backend.common.security.UserRole;
 import com.cityfeedback.backend.feedbackmanagement.domain.model.Feedback;
 import com.cityfeedback.backend.feedbackmanagement.domain.model.FeedbackCategory;
 import com.cityfeedback.backend.feedbackmanagement.domain.repositories.FeedbackCategoryRepository;
 import com.cityfeedback.backend.feedbackmanagement.domain.repositories.FeedbackRepository;
+import com.cityfeedback.backend.testutils.TestAuthenticationHelper;
+import com.cityfeedback.backend.usermanagement.application.services.UserService;
 import com.cityfeedback.backend.usermanagement.presentation.responses.AuthResponse;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -36,12 +38,18 @@ class FeedbackControllerTest {
     @Autowired
     private FeedbackCategoryRepository categoryRepository;
 
-    private final ObjectMapper objectMapper = new ObjectMapper();
+    @Autowired
+    private UserService userService;
+
+    private TestAuthenticationHelper authenticationHelper;
 
     private UUID categoryId;
 
     @BeforeEach
     void setUp() {
+        authenticationHelper =
+                new TestAuthenticationHelper(mockMvc, new com.fasterxml.jackson.databind.ObjectMapper(), userService);
+
         FeedbackCategory category =
                 new FeedbackCategory("Infrastructure-" + UUID.randomUUID(), "Infrastructure issues");
 
@@ -54,45 +62,22 @@ class FeedbackControllerTest {
     // --------------------------------------------------
 
     private AuthResponse registerCitizenAndGetAuthResponse() throws Exception {
-        String email = "citizen-" + UUID.randomUUID() + "@example.com";
-
-        String registerBody = """
-                {
-                    "firstName": "Test",
-                    "lastName": "Citizen",
-                    "email": "%s",
-                    "password": "SecurePassword123"
-                }
-                """.formatted(email);
-
-        String response = mockMvc.perform(post("/api/auth/register")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(registerBody))
-                .andExpect(status().isCreated())
-                .andReturn()
-                .getResponse()
-                .getContentAsString();
-
-        return objectMapper.readValue(response, AuthResponse.class);
-    }
-
-    private String authorizationHeader(AuthResponse user) {
-        return user.tokenType() + " " + user.token();
+        return authenticationHelper.createUserAndLogin(UserRole.CITIZEN, "Test", "Citizen");
     }
 
     private String createFeedbackRequestBody(String title, String description, UUID categoryId) {
         return """
-                {
-                    "title": "%s",
-                    "description": "%s",
-                    "categoryId": "%s"
-                }
-                """.formatted(title, description, categoryId);
+            {
+                "title": "%s",
+                "description": "%s",
+                "categoryId": "%s"
+            }
+            """.formatted(title, description, categoryId);
     }
 
     private ResultActions submitFeedback(AuthResponse citizen, String requestBody) throws Exception {
         return mockMvc.perform(post("/api/feedbacks")
-                .header(HttpHeaders.AUTHORIZATION, authorizationHeader(citizen))
+                .header(HttpHeaders.AUTHORIZATION, authenticationHelper.authorizationHeader(citizen))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(requestBody));
     }
@@ -136,7 +121,8 @@ class FeedbackControllerTest {
 
         createFeedbackForCitizen(citizen);
 
-        mockMvc.perform(get("/api/feedbacks/me").header(HttpHeaders.AUTHORIZATION, authorizationHeader(citizen)))
+        mockMvc.perform(get("/api/feedbacks/me")
+                        .header(HttpHeaders.AUTHORIZATION, authenticationHelper.authorizationHeader(citizen)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(1))
                 .andExpect(jsonPath("$[0].title").value("Broken streetlight"))
@@ -153,7 +139,7 @@ class FeedbackControllerTest {
         Feedback feedback = createFeedbackForCitizen(citizen);
 
         mockMvc.perform(get("/api/feedbacks/" + feedback.getId())
-                        .header(HttpHeaders.AUTHORIZATION, authorizationHeader(citizen)))
+                        .header(HttpHeaders.AUTHORIZATION, authenticationHelper.authorizationHeader(citizen)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(feedback.getId().toString()))
                 .andExpect(jsonPath("$.title").value("Broken streetlight"))
@@ -170,7 +156,7 @@ class FeedbackControllerTest {
         Feedback feedback = createFeedbackForCitizen(citizenB);
 
         mockMvc.perform(get("/api/feedbacks/" + feedback.getId())
-                        .header(HttpHeaders.AUTHORIZATION, authorizationHeader(citizenA)))
+                        .header(HttpHeaders.AUTHORIZATION, authenticationHelper.authorizationHeader(citizenA)))
                 .andExpect(status().isForbidden());
     }
 
@@ -197,11 +183,11 @@ class FeedbackControllerTest {
         AuthResponse citizen = registerCitizenAndGetAuthResponse();
 
         String feedbackBody = """
-                {
-                    "title": "Broken streetlight",
-                    "description": "The streetlight is not working"
-                }
-                """;
+            {
+                "title": "Broken streetlight",
+                "description": "The streetlight is not working"
+            }
+            """;
 
         submitFeedback(citizen, feedbackBody).andExpect(status().isBadRequest());
     }

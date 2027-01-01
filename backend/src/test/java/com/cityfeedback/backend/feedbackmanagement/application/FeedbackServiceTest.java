@@ -42,27 +42,6 @@ class FeedbackServiceTest {
     }
 
     @Test
-    void shouldSubmitFeedbackUsingCommand() {
-        UUID citizenId = UUID.randomUUID();
-
-        FeedbackCategory category = new FeedbackCategory("Straßen", "Probleme mit Straßen und Gehwegen");
-        categoryRepository.save(category);
-
-        SubmitFeedbackCommand command = new SubmitFeedbackCommand(
-                "Schlagloch", "Großes Schlagloch auf der Hauptstraße", citizenId, category.getCategoryId());
-
-        Feedback result = feedbackService.submitFeedback(command);
-
-        assertNotNull(result);
-        assertEquals("Schlagloch", result.getTitle());
-        assertEquals(citizenId, result.getCitizenId());
-        assertEquals(category.getCategoryId(), result.getCategoryId());
-        assertEquals(FeedbackStatus.SUBMITTED, result.getStatus());
-
-        assertTrue(feedbackRepository.findById(result.getId()).isPresent());
-    }
-
-    @Test
     void shouldSubmitFeedbackWhenCategoryExistsAndIsActive() {
         UUID citizenId = UUID.randomUUID();
 

@@ -56,7 +56,14 @@ class JwtServiceTest {
     void shouldIncludeUserRoleInToken() {
         String token = jwtService.generateToken("admin@example.com", UserRole.ADMIN);
 
-        assertTrue(jwtService.isTokenValid(token, "admin@example.com"));
+        String roleClaim = Jwts.parser()
+                .verifyWith(Keys.hmacShaKeyFor(Decoders.BASE64.decode(SECRET)))
+                .build()
+                .parseSignedClaims(token)
+                .getPayload()
+                .get("role", String.class);
+
+        assertEquals("ADMIN", roleClaim);
     }
 
     @Test
