@@ -25,11 +25,8 @@ public class CommentService {
     }
 
     public Comment createCommentAsAuthor(CreateCommentCommand command) {
-        if (command.authenticatedUserId() == null
-                || command.authorId() == null
-                || !command.authenticatedUserId().equals(command.authorId())
-                || command.requestingUserRole() == null) {
-            throw new AccessDeniedException("You are not allowed to post comments as another author");
+        if (command.authenticatedUserId() == null || command.requestingUserRole() == null) {
+            throw new AccessDeniedException("Authentication is required to post comments");
         }
 
         if (command.feedbackId() == null) {
@@ -42,7 +39,7 @@ public class CommentService {
 
         ensureUserCanAccessFeedback(feedback, command.authenticatedUserId(), command.requestingUserRole());
 
-        Comment comment = feedback.addComment(command.authorId(), command.content());
+        Comment comment = feedback.addComment(command.authenticatedUserId(), command.content());
 
         feedbackRepository.save(feedback);
 

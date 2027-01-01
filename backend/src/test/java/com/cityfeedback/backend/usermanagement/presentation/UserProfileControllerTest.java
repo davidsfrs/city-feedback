@@ -147,4 +147,22 @@ class UserProfileControllerTest {
         assertEquals("Max", unchangedUser.getFirstName());
         assertEquals("Mustermann", unchangedUser.getLastName());
     }
+
+    @Test
+    void shouldRejectUpdateWithTooLongLastName() throws Exception {
+        User user = registerUser("Max", "Mustermann", "max.long-name@example.com");
+
+        String token = jwtService.generateToken(user.getEmail().value(), user.getRole());
+
+        mockMvc.perform(patch("/api/users/me")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                        {
+                            "firstName": "Max",
+                            "lastName": "%s"
+                        }
+                        """.formatted("A".repeat(101))))
+                .andExpect(status().isBadRequest());
+    }
 }

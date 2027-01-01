@@ -728,11 +728,27 @@ describe('AdminDashboard', () => {
         })
 
         expect(roleSelect).toHaveAccessibleDescription(
-            'Mindestens ein aktiver Administrator muss erhalten bleiben.',
+            'Die eigene Benutzerrolle kann nicht geändert werden. Mindestens ein aktiver Administrator muss erhalten bleiben.',
         )
     })
 
-    it('allows role changes when another active administrator exists', async () => {
+    it('allows role changes for other users when another active administrator exists', async () => {
+        vi.mocked(apiClient.get).mockResolvedValueOnce(
+            mockUsers.map((currentUser) =>
+                currentUser.id === 'user-1' ? { ...currentUser, role: 'ADMIN' } : currentUser,
+            ),
+        )
+
+        renderAdminDashboard()
+
+        const roleSelect = await screen.findByRole('combobox', {
+            name: 'Benutzerrolle von Anna Schmidt',
+        })
+
+        expect(roleSelect).toBeEnabled()
+    })
+
+    it('prevents administrators from changing their own role', async () => {
         vi.mocked(apiClient.get).mockResolvedValueOnce(
             mockUsers.map((currentUser) =>
                 currentUser.id === 'user-1' ? { ...currentUser, role: 'ADMIN' } : currentUser,
@@ -745,7 +761,11 @@ describe('AdminDashboard', () => {
             name: 'Benutzerrolle von Maria Schneider',
         })
 
-        expect(roleSelect).toBeEnabled()
+        expect(roleSelect).toBeDisabled()
+
+        expect(roleSelect).toHaveAccessibleDescription(
+            'Die eigene Benutzerrolle kann nicht geändert werden.',
+        )
     })
 
     it('does not count inactive administrators as active administrators', async () => {
@@ -796,7 +816,7 @@ describe('AdminDashboard', () => {
         renderAdminDashboard()
 
         const roleSelect = await screen.findByRole('combobox', {
-            name: 'Benutzerrolle von Maria Schneider',
+            name: 'Benutzerrolle von Anna Schmidt',
         })
 
         await user.selectOptions(roleSelect, 'STAFF')

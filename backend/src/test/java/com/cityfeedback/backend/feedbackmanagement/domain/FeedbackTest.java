@@ -311,4 +311,32 @@ class FeedbackTest {
 
         assertTrue(result.isEmpty());
     }
+
+    @Test
+    void shouldReturnSnapshotWhenCommentsAreRead() {
+        Feedback feedback = createFeedback();
+
+        Comment firstComment = feedback.addComment(UUID.randomUUID(), "First comment");
+
+        List<Comment> snapshot = feedback.getComments();
+
+        feedback.addComment(UUID.randomUUID(), "Second comment");
+
+        assertEquals(1, snapshot.size());
+        assertEquals(firstComment, snapshot.get(0));
+        assertEquals(2, feedback.getComments().size());
+    }
+
+    @Test
+    void shouldReturnSnapshotWhenDomainEventsAreRead() {
+        Feedback feedback = createFeedback();
+
+        List<DomainEvent> snapshot = feedback.getDomainEvents();
+
+        feedback.addComment(UUID.randomUUID(), "Test comment");
+
+        assertEquals(1, snapshot.size());
+        assertInstanceOf(FeedbackSubmittedEvent.class, snapshot.get(0));
+        assertEquals(2, feedback.getDomainEvents().size());
+    }
 }

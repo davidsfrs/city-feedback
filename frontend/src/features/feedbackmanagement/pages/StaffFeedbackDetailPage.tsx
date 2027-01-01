@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { ArrowLeft, Save } from 'lucide-react'
 import { Link, useParams } from 'react-router'
 
@@ -8,67 +8,25 @@ import FeedbackOverviewCard from '../components/FeedbackOverviewCard'
 import FeedbackStatusBadge from '../components/FeedbackStatusBadge'
 import FeedbackStatusTimeline from '../components/FeedbackStatusTimeline'
 import FeedbackSubmitterCard from '../components/FeedbackSubmitterCard'
-import type { Category } from '../types/category'
+import { useFeedbackDetailData } from '../hooks/useFeedbackDetailData'
 import type { StaffFeedback } from '../types/feedback'
 import { feedbackStatusTransitions } from '../utils/feedbackStatus'
 import { getInitials } from '../utils/feedbackUtils'
 
 export default function StaffFeedbackDetailPage() {
     const { feedbackId } = useParams<{ feedbackId: string }>()
-    const { get, patch } = useAuthenticatedApi()
+    const { patch } = useAuthenticatedApi()
 
-    const [feedback, setFeedback] = useState<StaffFeedback | null>(null)
-    const [categoryName, setCategoryName] = useState('Kategorie nicht verfügbar')
+    const { feedback, setFeedback, categoryName, isLoading, error } =
+        useFeedbackDetailData<StaffFeedback>(
+            feedbackId ? `/api/staff/feedbacks/${feedbackId}` : null,
+            'Das Anliegen konnte nicht geladen werden.',
+        )
+
     const [selectedStatus, setSelectedStatus] = useState('')
-    const [isLoading, setIsLoading] = useState(true)
     const [isUpdating, setIsUpdating] = useState(false)
-    const [error, setError] = useState<string | null>(null)
     const [updateError, setUpdateError] = useState<string | null>(null)
     const [successMessage, setSuccessMessage] = useState<string | null>(null)
-
-    useEffect(() => {
-        let isMounted = true
-
-        async function loadFeedback() {
-            if (!feedbackId) {
-                setError('Ungültige Anliegen-ID.')
-                setIsLoading(false)
-                return
-            }
-
-            try {
-                const data = await get<StaffFeedback>(`/api/staff/feedbacks/${feedbackId}`)
-
-                if (!data) {
-                    throw new Error('Feedback not found')
-                }
-
-                const categories = await get<Category[]>('/api/categories').catch(() => [])
-
-                if (isMounted) {
-                    setFeedback(data)
-
-                    const category = categories?.find((item) => item.categoryId === data.categoryId)
-
-                    setCategoryName(category?.name ?? 'Kategorie nicht verfügbar')
-                }
-            } catch {
-                if (isMounted) {
-                    setError('Das Anliegen konnte nicht geladen werden.')
-                }
-            } finally {
-                if (isMounted) {
-                    setIsLoading(false)
-                }
-            }
-        }
-
-        void loadFeedback()
-
-        return () => {
-            isMounted = false
-        }
-    }, [feedbackId, get])
 
     const availableTransitions = feedback ? (feedbackStatusTransitions[feedback.status] ?? []) : []
 
@@ -107,9 +65,11 @@ export default function StaffFeedbackDetailPage() {
     const citizenName = feedback
         ? `${feedback.citizenFirstName} ${feedback.citizenLastName}`
         : 'Bürgerinformationen nicht verfügbar'
+
     const citizenInitials = feedback
         ? getInitials(`${feedback.citizenFirstName} ${feedback.citizenLastName}`, 'B')
         : 'B'
+
     const citizenEmail = feedback?.citizenEmail ?? ''
 
     return (

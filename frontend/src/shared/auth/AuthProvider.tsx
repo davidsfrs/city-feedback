@@ -68,7 +68,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
 
     const logout = () => {
-        sessionStorage.removeItem(SESSION_STORAGE_KEY)
+        try {
+            sessionStorage.removeItem(SESSION_STORAGE_KEY)
+        } catch {
+            // Die lokale Sitzung wird auch ohne verfügbaren Session Storage beendet.
+        }
+
         setSession(null)
     }
 

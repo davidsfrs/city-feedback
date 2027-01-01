@@ -7,7 +7,6 @@ import com.cityfeedback.backend.feedbackmanagement.domain.events.FeedbackSubmitt
 import com.cityfeedback.backend.feedbackmanagement.domain.exceptions.InvalidFeedbackStatusTransitionException;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -67,7 +66,7 @@ public class Feedback {
         registerEvent(new FeedbackSubmittedEvent(this.id, this.citizenId, this.categoryId, this.createdAt));
     }
 
-    public Comment addComment(UUID authorId, String content) {
+    public synchronized Comment addComment(UUID authorId, String content) {
         Comment comment = new Comment(this.id, authorId, content);
 
         comments.add(comment);
@@ -77,11 +76,11 @@ public class Feedback {
         return comment;
     }
 
-    public List<Comment> getComments() {
-        return Collections.unmodifiableList(comments);
+    public synchronized List<Comment> getComments() {
+        return List.copyOf(comments);
     }
 
-    public Optional<Comment> findCommentById(UUID commentId) {
+    public synchronized Optional<Comment> findCommentById(UUID commentId) {
         if (commentId == null) {
             return Optional.empty();
         }
@@ -91,7 +90,7 @@ public class Feedback {
                 .findFirst();
     }
 
-    public void changeStatus(FeedbackStatus newStatus) {
+    public synchronized void changeStatus(FeedbackStatus newStatus) {
         FeedbackStatus previousStatus = this.status;
 
         if (!previousStatus.canTransitionTo(newStatus)) {
@@ -109,14 +108,22 @@ public class Feedback {
         domainEvents.add(event);
     }
 
-    public List<DomainEvent> getDomainEvents() {
-        return Collections.unmodifiableList(domainEvents);
+    public synchronized List<DomainEvent> getDomainEvents() {
+        return List.copyOf(domainEvents);
     }
 
-    public List<DomainEvent> pullDomainEvents() {
+    public synchronized List<DomainEvent> pullDomainEvents() {
         List<DomainEvent> events = List.copyOf(domainEvents);
         domainEvents.clear();
 
         return events;
+    }
+
+    public synchronized FeedbackStatus getStatus() {
+        return status;
+    }
+
+    public synchronized LocalDateTime getUpdatedAt() {
+        return updatedAt;
     }
 }

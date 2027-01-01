@@ -3,6 +3,9 @@ package com.cityfeedback.backend.feedbackmanagement.application;
 import static org.junit.jupiter.api.Assertions.*;
 
 import com.cityfeedback.backend.common.security.UserRole;
+import com.cityfeedback.backend.feedbackmanagement.application.commands.ActivateCategoryCommand;
+import com.cityfeedback.backend.feedbackmanagement.application.commands.CreateCategoryCommand;
+import com.cityfeedback.backend.feedbackmanagement.application.commands.DeactivateCategoryCommand;
 import com.cityfeedback.backend.feedbackmanagement.application.services.CategoryService;
 import com.cityfeedback.backend.feedbackmanagement.domain.model.FeedbackCategory;
 import com.cityfeedback.backend.feedbackmanagement.domain.repositories.FeedbackCategoryRepository;
@@ -72,7 +75,8 @@ class CategoryServiceSecurityTest {
         authenticateAs(UserRole.ADMIN);
 
         // Act
-        FeedbackCategory category = categoryService.createCategory("Infrastructure", "Feedback about roads");
+        FeedbackCategory category =
+                categoryService.createCategory(new CreateCategoryCommand("Infrastructure", "Feedback about roads"));
 
         // Assert
         assertNotNull(category.getCategoryId());
@@ -87,7 +91,8 @@ class CategoryServiceSecurityTest {
         // Act & Assert
         assertThrows(
                 AccessDeniedException.class,
-                () -> categoryService.createCategory("Infrastructure", "Feedback about roads"));
+                () -> categoryService.createCategory(
+                        new CreateCategoryCommand("Infrastructure", "Feedback about roads")));
 
         assertTrue(categoryRepository.findAll().isEmpty());
     }
@@ -101,7 +106,9 @@ class CategoryServiceSecurityTest {
         authenticateAs(UserRole.STAFF);
 
         // Act & Assert
-        assertThrows(AccessDeniedException.class, () -> categoryService.deactivateCategory(category.getCategoryId()));
+        assertThrows(
+                AccessDeniedException.class,
+                () -> categoryService.deactivateCategory(new DeactivateCategoryCommand(category.getCategoryId())));
 
         assertTrue(category.isActive());
     }
@@ -117,7 +124,9 @@ class CategoryServiceSecurityTest {
         authenticateAs(UserRole.CITIZEN);
 
         // Act & Assert
-        assertThrows(AccessDeniedException.class, () -> categoryService.activateCategory(category.getCategoryId()));
+        assertThrows(
+                AccessDeniedException.class,
+                () -> categoryService.activateCategory(new ActivateCategoryCommand(category.getCategoryId())));
 
         assertFalse(category.isActive());
     }
@@ -131,10 +140,10 @@ class CategoryServiceSecurityTest {
         authenticateAs(UserRole.ADMIN);
 
         // Act & Assert
-        categoryService.deactivateCategory(category.getCategoryId());
+        categoryService.deactivateCategory(new DeactivateCategoryCommand(category.getCategoryId()));
         assertFalse(category.isActive());
 
-        categoryService.activateCategory(category.getCategoryId());
+        categoryService.activateCategory(new ActivateCategoryCommand(category.getCategoryId()));
         assertTrue(category.isActive());
     }
 }

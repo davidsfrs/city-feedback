@@ -46,17 +46,20 @@ export default function RegisterPage() {
 
             const response = await apiClient.post<AuthResponse>('/api/auth/register', request)
 
-            if (response) {
-                const dashboardPath = dashboardPaths[response.role]
-
-                if (!dashboardPath) {
-                    setRegisterError('Unbekannte Benutzerrolle')
-                    return
-                }
-
-                login(response)
-                navigate(dashboardPath, { replace: true })
+            if (!response) {
+                setRegisterError('Registrierung fehlgeschlagen')
+                return
             }
+
+            const dashboardPath = dashboardPaths[response.role]
+
+            if (!dashboardPath) {
+                setRegisterError('Unbekannte Benutzerrolle')
+                return
+            }
+
+            login(response)
+            navigate(dashboardPath, { replace: true })
         } catch (error) {
             if (error instanceof ApiError && error.status === 409) {
                 setRegisterError('Diese E-Mail-Adresse ist bereits registriert')
@@ -85,6 +88,7 @@ export default function RegisterPage() {
                         label="Vorname"
                         name="firstName"
                         type="text"
+                        maxLength={100}
                         autoComplete="given-name"
                         placeholder="Anna"
                         value={firstName}
@@ -97,6 +101,7 @@ export default function RegisterPage() {
                         label="Nachname"
                         name="lastName"
                         type="text"
+                        maxLength={100}
                         autoComplete="family-name"
                         placeholder="Weber"
                         value={lastName}

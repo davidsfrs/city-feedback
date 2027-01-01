@@ -114,11 +114,23 @@ export default function AdminUserTable({
                                         <select
                                             aria-label={`Benutzerrolle von ${user.firstName} ${user.lastName}`}
                                             value={user.role}
-                                            disabled={isUpdating || isLastActiveAdmin}
+                                            disabled={
+                                                isUpdating || isOwnAccount || isLastActiveAdmin
+                                            }
                                             aria-describedby={
-                                                isLastActiveAdmin
-                                                    ? `last-active-admin-${user.id}`
-                                                    : undefined
+                                                [
+                                                    isOwnAccount
+                                                        ? `self-role-change-${user.id}`
+                                                        : null,
+                                                    isLastActiveAdmin
+                                                        ? `last-active-admin-${user.id}`
+                                                        : null,
+                                                ]
+                                                    .filter(
+                                                        (descriptionId): descriptionId is string =>
+                                                            descriptionId !== null,
+                                                    )
+                                                    .join(' ') || undefined
                                             }
                                             onChange={(event) =>
                                                 onRoleChange(
@@ -134,6 +146,16 @@ export default function AdminUserTable({
                                                 </option>
                                             ))}
                                         </select>
+
+                                        {isOwnAccount && (
+                                            <p
+                                                id={`self-role-change-${user.id}`}
+                                                className="mt-1 max-w-48 text-xs text-slate-500"
+                                            >
+                                                Die eigene Benutzerrolle kann nicht geändert werden.
+                                            </p>
+                                        )}
+
                                         {isLastActiveAdmin && (
                                             <p
                                                 id={`last-active-admin-${user.id}`}

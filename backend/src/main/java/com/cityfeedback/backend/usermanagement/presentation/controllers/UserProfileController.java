@@ -1,5 +1,6 @@
 package com.cityfeedback.backend.usermanagement.presentation.controllers;
 
+import com.cityfeedback.backend.usermanagement.application.commands.UpdateOwnNameCommand;
 import com.cityfeedback.backend.usermanagement.application.services.UserService;
 import com.cityfeedback.backend.usermanagement.domain.model.User;
 import com.cityfeedback.backend.usermanagement.presentation.requests.UpdateOwnProfileRequest;
@@ -52,7 +53,7 @@ public class UserProfileController {
             Authentication authentication, @Valid @RequestBody UpdateOwnProfileRequest request) {
         User user = userService.findByEmail(authentication.getName());
 
-        userService.updateOwnName(user.getId(), request.firstName(), request.lastName());
+        userService.updateOwnName(new UpdateOwnNameCommand(user.getId(), request.firstName(), request.lastName()));
 
         User updatedUser = userService.findByEmail(authentication.getName());
 

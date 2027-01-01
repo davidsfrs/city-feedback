@@ -1,6 +1,9 @@
 package com.cityfeedback.backend.usermanagement.presentation.controllers;
 
 import com.cityfeedback.backend.common.security.AuthenticatedUser;
+import com.cityfeedback.backend.usermanagement.application.commands.ActivateUserCommand;
+import com.cityfeedback.backend.usermanagement.application.commands.ChangeUserRoleCommand;
+import com.cityfeedback.backend.usermanagement.application.commands.DeactivateUserCommand;
 import com.cityfeedback.backend.usermanagement.application.services.UserService;
 import com.cityfeedback.backend.usermanagement.presentation.requests.ChangeUserRoleRequest;
 import com.cityfeedback.backend.usermanagement.presentation.responses.UserResponse;
@@ -13,6 +16,7 @@ import jakarta.validation.Valid;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
@@ -54,8 +58,16 @@ public class AdminUserController {
     })
     @PatchMapping("/{userId}/role")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void changeUserRole(@PathVariable UUID userId, @Valid @RequestBody ChangeUserRoleRequest request) {
-        userService.changeUserRole(userId, request.role());
+    public void changeUserRole(
+            @PathVariable UUID userId,
+            @AuthenticationPrincipal AuthenticatedUser authenticatedUser,
+            @Valid @RequestBody ChangeUserRoleRequest request) {
+
+        if (userId.equals(authenticatedUser.getUserId())) {
+            throw new AccessDeniedException("Administrators cannot change their own role");
+        }
+
+        userService.changeUserRole(new ChangeUserRoleCommand(userId, request.role()));
     }
 
     @Operation(
@@ -74,7 +86,7 @@ public class AdminUserController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deactivateUser(
             @PathVariable UUID userId, @AuthenticationPrincipal AuthenticatedUser authenticatedUser) {
-        userService.deactivateUser(userId, authenticatedUser.getUserId());
+        userService.deactivateUser(new DeactivateUserCommand(userId, authenticatedUser.getUserId()));
     }
 
     @Operation(
@@ -89,6 +101,6 @@ public class AdminUserController {
     @PatchMapping("/{userId}/activate")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void activateUser(@PathVariable UUID userId) {
-        userService.activateUser(userId);
+        userService.activateUser(new ActivateUserCommand(userId));
     }
 }

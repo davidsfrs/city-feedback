@@ -1,57 +1,22 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Inbox } from 'lucide-react'
 
-import { useAuthenticatedApi } from '../../../shared/api/useAuthenticatedApi'
 import FeedbackEmptyState from '../components/FeedbackEmptyState'
 import FeedbackFilters from '../components/FeedbackFilters'
 import FeedbackSectionHeader from '../components/FeedbackSectionHeader'
 import FeedbackTable from '../components/FeedbackTable'
-import type { Category } from '../types/category'
-import type { Feedback } from '../types/feedback'
+import { useFeedbackListData } from '../hooks/useFeedbackListData'
 import { createCategoryNameMap, filterFeedbacks } from '../utils/feedbackUtils'
 
 export default function StaffFeedbackListPage() {
-    const { get } = useAuthenticatedApi()
+    const { feedbacks, categories, isLoading, error } = useFeedbackListData(
+        '/api/staff/feedbacks',
+        'Die Meldungen konnten nicht geladen werden.',
+    )
 
-    const [feedbacks, setFeedbacks] = useState<Feedback[]>([])
-    const [categories, setCategories] = useState<Category[]>([])
     const [search, setSearch] = useState('')
     const [selectedStatus, setSelectedStatus] = useState('ALL')
     const [selectedCategory, setSelectedCategory] = useState('ALL')
-    const [isLoading, setIsLoading] = useState(true)
-    const [error, setError] = useState<string | null>(null)
-
-    useEffect(() => {
-        let isMounted = true
-
-        async function loadFeedbacks() {
-            try {
-                const [feedbackData, categoryData] = await Promise.all([
-                    get<Feedback[]>('/api/staff/feedbacks'),
-                    get<Category[]>('/api/categories').catch(() => []),
-                ])
-
-                if (isMounted) {
-                    setFeedbacks(feedbackData ?? [])
-                    setCategories(categoryData ?? [])
-                }
-            } catch {
-                if (isMounted) {
-                    setError('Die Meldungen konnten nicht geladen werden.')
-                }
-            } finally {
-                if (isMounted) {
-                    setIsLoading(false)
-                }
-            }
-        }
-
-        void loadFeedbacks()
-
-        return () => {
-            isMounted = false
-        }
-    }, [get])
 
     const categoryNames = useMemo(() => createCategoryNameMap(categories), [categories])
 

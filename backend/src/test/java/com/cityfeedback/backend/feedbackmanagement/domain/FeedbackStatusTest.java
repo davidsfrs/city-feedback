@@ -25,17 +25,6 @@ public class FeedbackStatusTest {
     }
 
     @Test
-    void shouldInitializeFeedbackWithSubmittedStatus() {
-        Feedback feedback = new Feedback(
-                "Kaputte Straßenlaterne",
-                "Das geht jetzt schon seit Monaten so. Weserstraße, Ecke Pannierstraße.",
-                UUID.randomUUID(),
-                UUID.randomUUID());
-
-        assertEquals(FeedbackStatus.SUBMITTED, feedback.getStatus());
-    }
-
-    @Test
     void shouldAllowTransitionFromSubmittedToUnderReview() {
         assertTrue(FeedbackStatus.SUBMITTED.canTransitionTo(FeedbackStatus.UNDER_REVIEW));
     }
@@ -259,13 +248,5 @@ public class FeedbackStatusTest {
                 InvalidFeedbackStatusTransitionException.class, () -> feedback.changeStatus(FeedbackStatus.RESOLVED));
 
         assertEquals(originalStatus, feedback.getStatus());
-    }
-
-    @Test
-    void shouldThrowExceptionWhenStatusTransitionIsInvalid() {
-        Feedback feedback = new Feedback("Test title", "Test description", UUID.randomUUID(), UUID.randomUUID());
-
-        assertThrows(
-                InvalidFeedbackStatusTransitionException.class, () -> feedback.changeStatus(FeedbackStatus.RESOLVED));
     }
 }

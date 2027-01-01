@@ -1,5 +1,9 @@
 package com.cityfeedback.backend.feedbackmanagement.application.services;
 
+import com.cityfeedback.backend.feedbackmanagement.application.commands.ActivateCategoryCommand;
+import com.cityfeedback.backend.feedbackmanagement.application.commands.CreateCategoryCommand;
+import com.cityfeedback.backend.feedbackmanagement.application.commands.DeactivateCategoryCommand;
+import com.cityfeedback.backend.feedbackmanagement.application.commands.UpdateCategoryCommand;
 import com.cityfeedback.backend.feedbackmanagement.application.exceptions.CategoryNotFoundException;
 import com.cityfeedback.backend.feedbackmanagement.domain.exceptions.DuplicateCategoryNameException;
 import com.cityfeedback.backend.feedbackmanagement.domain.model.FeedbackCategory;
@@ -19,8 +23,8 @@ public class CategoryService {
     }
 
     @PreAuthorize("hasRole('ADMIN')")
-    public FeedbackCategory createCategory(String name, String description) {
-        FeedbackCategory category = new FeedbackCategory(name, description);
+    public FeedbackCategory createCategory(CreateCategoryCommand command) {
+        FeedbackCategory category = new FeedbackCategory(command.name(), command.description());
 
         categoryRepository.save(category);
 
@@ -42,8 +46,8 @@ public class CategoryService {
     }
 
     @PreAuthorize("hasRole('ADMIN')")
-    public void deactivateCategory(UUID categoryId) {
-        FeedbackCategory category = getCategoryById(categoryId);
+    public void deactivateCategory(DeactivateCategoryCommand command) {
+        FeedbackCategory category = getCategoryById(command.categoryId());
 
         category.deactivate();
 
@@ -51,8 +55,8 @@ public class CategoryService {
     }
 
     @PreAuthorize("hasRole('ADMIN')")
-    public void activateCategory(UUID categoryId) {
-        FeedbackCategory category = getCategoryById(categoryId);
+    public void activateCategory(ActivateCategoryCommand command) {
+        FeedbackCategory category = getCategoryById(command.categoryId());
 
         category.activate();
 
@@ -60,27 +64,21 @@ public class CategoryService {
     }
 
     @PreAuthorize("hasRole('ADMIN')")
-    public FeedbackCategory updateCategory(UUID categoryId, String name, String description, Boolean active) {
+    public FeedbackCategory updateCategory(UpdateCategoryCommand command) {
+        UUID categoryId = command.categoryId();
         FeedbackCategory category = getCategoryById(categoryId);
 
-        String updatedName = name != null ? name : category.getName();
-        String updatedDescription = description != null ? description : category.getDescription();
+        String updatedName = command.name() != null ? command.name().trim() : category.getName();
 
         if (categoryRepository.existsByNameForAnotherCategory(updatedName, categoryId)) {
             throw new DuplicateCategoryNameException(updatedName);
         }
 
-        category.updateDetails(updatedName, updatedDescription);
+        FeedbackCategory updatedCategory =
+                category.withUpdatedDetails(command.name(), command.description(), command.active());
 
-        if (active != null) {
-            if (active) {
-                category.activate();
-            } else {
-                category.deactivate();
-            }
-        }
+        categoryRepository.save(updatedCategory);
 
-        categoryRepository.save(category);
-        return category;
+        return updatedCategory;
     }
 }

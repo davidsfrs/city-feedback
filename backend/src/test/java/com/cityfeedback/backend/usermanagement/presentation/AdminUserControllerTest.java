@@ -8,6 +8,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.cityfeedback.backend.common.security.UserRole;
+import com.cityfeedback.backend.usermanagement.application.commands.ChangeUserRoleCommand;
+import com.cityfeedback.backend.usermanagement.application.commands.DeactivateUserCommand;
 import com.cityfeedback.backend.usermanagement.application.commands.RegisterUserCommand;
 import com.cityfeedback.backend.usermanagement.application.services.UserService;
 import com.cityfeedback.backend.usermanagement.domain.model.AccountStatus;
@@ -19,7 +21,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
-import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.servlet.MockMvc;
 
 @SpringBootTest
@@ -48,17 +49,19 @@ class AdminUserControllerTest {
         User citizen = registerUser("Max", "Mustermann", "role-target@example.com");
         User admin = registerUser("Admin", "User", "role-admin@example.com");
 
-        userService.changeUserRole(admin.getId(), UserRole.ADMIN);
+        userService.changeUserRole(new ChangeUserRoleCommand(admin.getId(), UserRole.ADMIN));
 
         mockMvc.perform(patch("/api/admin/users/" + citizen.getId() + "/role")
                         .header("Authorization", "Bearer " + adminToken(admin))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {
-                                    "role": "STAFF"
-                                }
-                                """))
+                            {
+                                "role": "STAFF"
+                            }
+                            """))
                 .andExpect(status().isNoContent());
+
+        assertEquals(UserRole.STAFF, userService.findById(citizen.getId()).getRole());
     }
 
     @Test
@@ -72,10 +75,10 @@ class AdminUserControllerTest {
                         .header("Authorization", "Bearer " + token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {
-                                    "role": "STAFF"
-                                }
-                                """))
+                            {
+                                "role": "STAFF"
+                            }
+                            """))
                 .andExpect(status().isForbidden());
     }
 
@@ -83,16 +86,16 @@ class AdminUserControllerTest {
     void shouldReturnNotFoundWhenChangingRoleOfUnknownUser() throws Exception {
         User admin = registerUser("Admin", "User", "unknown-test-admin@example.com");
 
-        userService.changeUserRole(admin.getId(), UserRole.ADMIN);
+        userService.changeUserRole(new ChangeUserRoleCommand(admin.getId(), UserRole.ADMIN));
 
         mockMvc.perform(patch("/api/admin/users/" + UUID.randomUUID() + "/role")
                         .header("Authorization", "Bearer " + adminToken(admin))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {
-                                    "role": "STAFF"
-                                }
-                                """))
+                            {
+                                "role": "STAFF"
+                            }
+                            """))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.message").isNotEmpty());
     }
@@ -102,7 +105,7 @@ class AdminUserControllerTest {
         registerUser("Max", "Mustermann", "overview-max@example.com");
         User admin = registerUser("Admin", "User", "overview-admin@example.com");
 
-        userService.changeUserRole(admin.getId(), UserRole.ADMIN);
+        userService.changeUserRole(new ChangeUserRoleCommand(admin.getId(), UserRole.ADMIN));
 
         mockMvc.perform(get("/api/admin/users").header("Authorization", "Bearer " + adminToken(admin)))
                 .andExpect(status().isOk())
@@ -130,11 +133,14 @@ class AdminUserControllerTest {
         User citizen = registerUser("Max", "Mustermann", "deactivate-target@example.com");
         User admin = registerUser("Admin", "User", "deactivate-admin@example.com");
 
-        userService.changeUserRole(admin.getId(), UserRole.ADMIN);
+        userService.changeUserRole(new ChangeUserRoleCommand(admin.getId(), UserRole.ADMIN));
 
         mockMvc.perform(patch("/api/admin/users/" + citizen.getId() + "/deactivate")
                         .header("Authorization", "Bearer " + adminToken(admin)))
                 .andExpect(status().isNoContent());
+
+        assertEquals(
+                AccountStatus.INACTIVE, userService.findById(citizen.getId()).getAccountStatus());
     }
 
     @Test
@@ -143,13 +149,15 @@ class AdminUserControllerTest {
 
         User admin = registerUser("Admin", "User", "activate-admin@example.com");
 
-        userService.changeUserRole(admin.getId(), UserRole.ADMIN);
+        userService.changeUserRole(new ChangeUserRoleCommand(admin.getId(), UserRole.ADMIN));
 
-        userService.deactivateUser(citizen.getId(), admin.getId());
+        userService.deactivateUser(new DeactivateUserCommand(citizen.getId(), admin.getId()));
 
         mockMvc.perform(patch("/api/admin/users/" + citizen.getId() + "/activate")
                         .header("Authorization", "Bearer " + adminToken(admin)))
                 .andExpect(status().isNoContent());
+
+        assertEquals(AccountStatus.ACTIVE, userService.findById(citizen.getId()).getAccountStatus());
     }
 
     @Test
@@ -180,7 +188,7 @@ class AdminUserControllerTest {
     void shouldRejectAdminSelfDeactivation() throws Exception {
         User admin = registerUser("Maria", "Schneider", "self-deactivation-admin@example.com");
 
-        userService.changeUserRole(admin.getId(), UserRole.ADMIN);
+        userService.changeUserRole(new ChangeUserRoleCommand(admin.getId(), UserRole.ADMIN));
 
         mockMvc.perform(patch("/api/admin/users/" + admin.getId() + "/deactivate")
                         .header("Authorization", "Bearer " + adminToken(admin)))
@@ -191,22 +199,21 @@ class AdminUserControllerTest {
     }
 
     @Test
-    @DirtiesContext(methodMode = DirtiesContext.MethodMode.BEFORE_METHOD)
-    void shouldReturnConflictWhenDemotingLastActiveAdmin() throws Exception {
-        User admin = registerUser("Maria", "Schneider", "last-active-admin@example.com");
+    void shouldRejectAdminChangingOwnRole() throws Exception {
+        User admin = registerUser("Maria", "Schneider", "self-role-change-admin@example.com");
 
-        userService.changeUserRole(admin.getId(), UserRole.ADMIN);
+        userService.changeUserRole(new ChangeUserRoleCommand(admin.getId(), UserRole.ADMIN));
 
         mockMvc.perform(patch("/api/admin/users/" + admin.getId() + "/role")
                         .header("Authorization", "Bearer " + adminToken(admin))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                             {
-                                "role": "CITIZEN"
+                                "role": "STAFF"
                             }
                             """))
-                .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.message").value("At least one active administrator must remain"));
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.message").value("Administrators cannot change their own role"));
 
         assertEquals(UserRole.ADMIN, userService.findById(admin.getId()).getRole());
     }

@@ -1,14 +1,12 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { CheckCircle2, Clock3, FileText, Inbox, Settings } from 'lucide-react'
 import { Link } from 'react-router'
 
-import { useAuthenticatedApi } from '../../../shared/api/useAuthenticatedApi'
 import FeedbackEmptyState from '../components/FeedbackEmptyState'
 import FeedbackSectionHeader from '../components/FeedbackSectionHeader'
 import FeedbackStatCard from '../components/FeedbackStatCard'
 import FeedbackTable from '../components/FeedbackTable'
-import type { Category } from '../types/category'
-import type { Feedback } from '../types/feedback'
+import { useFeedbackListData } from '../hooks/useFeedbackListData'
 import {
     countFeedbacksByStatus,
     createCategoryNameMap,
@@ -16,44 +14,10 @@ import {
 } from '../utils/feedbackUtils'
 
 export default function StaffDashboard() {
-    const { get } = useAuthenticatedApi()
-
-    const [feedbacks, setFeedbacks] = useState<Feedback[]>([])
-    const [categories, setCategories] = useState<Category[]>([])
-    const [isLoading, setIsLoading] = useState(true)
-    const [error, setError] = useState<string | null>(null)
-
-    useEffect(() => {
-        let isMounted = true
-
-        async function loadDashboard() {
-            try {
-                const [feedbackData, categoryData] = await Promise.all([
-                    get<Feedback[]>('/api/staff/feedbacks'),
-                    get<Category[]>('/api/categories').catch(() => []),
-                ])
-
-                if (isMounted) {
-                    setFeedbacks(feedbackData ?? [])
-                    setCategories(categoryData ?? [])
-                }
-            } catch {
-                if (isMounted) {
-                    setError('Die Anliegen konnten nicht geladen werden.')
-                }
-            } finally {
-                if (isMounted) {
-                    setIsLoading(false)
-                }
-            }
-        }
-
-        void loadDashboard()
-
-        return () => {
-            isMounted = false
-        }
-    }, [get])
+    const { feedbacks, categories, isLoading, error } = useFeedbackListData(
+        '/api/staff/feedbacks',
+        'Die Anliegen konnten nicht geladen werden.',
+    )
 
     const sortedFeedbacks = useMemo(() => sortFeedbackNewestFirst(feedbacks), [feedbacks])
     const categoryNames = useMemo(() => createCategoryNameMap(categories), [categories])

@@ -16,12 +16,16 @@ public class FeedbackCategory {
     private boolean active;
 
     public FeedbackCategory(String name, String description) {
+        this(UUID.randomUUID(), name, description, true);
+    }
+
+    private FeedbackCategory(UUID categoryId, String name, String description, boolean active) {
         validateDetails(name, description);
 
-        this.categoryId = UUID.randomUUID();
+        this.categoryId = categoryId;
         this.name = name.trim();
         this.description = description.trim();
-        this.active = true;
+        this.active = active;
     }
 
     private void validateDetails(String name, String description) {
@@ -69,5 +73,13 @@ public class FeedbackCategory {
 
         this.name = name.trim();
         this.description = description.trim();
+    }
+
+    public FeedbackCategory withUpdatedDetails(String name, String description, Boolean active) {
+        return new FeedbackCategory(
+                this.categoryId,
+                name != null ? name : this.name,
+                description != null ? description : this.description,
+                active != null ? active : this.active);
     }
 }

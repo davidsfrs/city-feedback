@@ -40,6 +40,13 @@ describe('RegisterPage', () => {
         expect(screen.getByLabelText('Nachname')).toHaveAttribute('type', 'text')
     })
 
+    it('limits first and last names to 100 characters', () => {
+        render(<RegisterPage />, { wrapper: TestProviders })
+
+        expect(screen.getByLabelText('Vorname')).toHaveAttribute('maxlength', '100')
+        expect(screen.getByLabelText('Nachname')).toHaveAttribute('maxlength', '100')
+    })
+
     it('renders email and password fields', () => {
         render(<RegisterPage />, { wrapper: TestProviders })
 
@@ -110,6 +117,7 @@ describe('RegisterPage', () => {
                 password: 'secure-password',
             })
         })
+        expect(await screen.findByRole('alert')).toHaveTextContent('Registrierung fehlgeschlagen')
     })
 
     it('shows an error when the email is already registered', async () => {

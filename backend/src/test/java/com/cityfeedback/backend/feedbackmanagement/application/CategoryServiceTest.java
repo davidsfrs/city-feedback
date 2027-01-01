@@ -2,6 +2,10 @@ package com.cityfeedback.backend.feedbackmanagement.application;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import com.cityfeedback.backend.feedbackmanagement.application.commands.ActivateCategoryCommand;
+import com.cityfeedback.backend.feedbackmanagement.application.commands.CreateCategoryCommand;
+import com.cityfeedback.backend.feedbackmanagement.application.commands.DeactivateCategoryCommand;
+import com.cityfeedback.backend.feedbackmanagement.application.commands.UpdateCategoryCommand;
 import com.cityfeedback.backend.feedbackmanagement.application.exceptions.CategoryNotFoundException;
 import com.cityfeedback.backend.feedbackmanagement.application.services.CategoryService;
 import com.cityfeedback.backend.feedbackmanagement.domain.exceptions.DuplicateCategoryNameException;
@@ -9,7 +13,9 @@ import com.cityfeedback.backend.feedbackmanagement.domain.model.FeedbackCategory
 import com.cityfeedback.backend.feedbackmanagement.domain.repositories.FeedbackCategoryRepository;
 import com.cityfeedback.backend.feedbackmanagement.infrastructure.persistence.InMemoryFeedbackCategoryRepository;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -31,7 +37,7 @@ class CategoryServiceTest {
         String description = "Feedback about roads";
 
         // Act
-        FeedbackCategory category = categoryService.createCategory(name, description);
+        FeedbackCategory category = categoryService.createCategory(new CreateCategoryCommand(name, description));
 
         // Assert
         assertNotNull(category);
@@ -47,7 +53,7 @@ class CategoryServiceTest {
         String description = "Feedback about roads";
 
         // Act
-        FeedbackCategory category = categoryService.createCategory(name, description);
+        FeedbackCategory category = categoryService.createCategory(new CreateCategoryCommand(name, description));
 
         // Assert
         assertTrue(categoryRepository.findById(category.getCategoryId()).isPresent());
@@ -60,7 +66,9 @@ class CategoryServiceTest {
         String description = "Feedback about roads";
 
         // Act & Assert
-        assertThrows(IllegalArgumentException.class, () -> categoryService.createCategory(name, description));
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> categoryService.createCategory(new CreateCategoryCommand(name, description)));
     }
 
     @Test
@@ -115,7 +123,7 @@ class CategoryServiceTest {
         categoryRepository.save(category);
 
         // Act
-        categoryService.deactivateCategory(category.getCategoryId());
+        categoryService.deactivateCategory(new DeactivateCategoryCommand(category.getCategoryId()));
 
         // Assert
         FeedbackCategory updatedCategory =
@@ -133,7 +141,7 @@ class CategoryServiceTest {
         categoryRepository.save(category);
 
         // Act
-        categoryService.activateCategory(category.getCategoryId());
+        categoryService.activateCategory(new ActivateCategoryCommand(category.getCategoryId()));
 
         // Assert
         FeedbackCategory updatedCategory =
@@ -148,7 +156,9 @@ class CategoryServiceTest {
         UUID unknownId = UUID.randomUUID();
 
         // Act & Assert
-        assertThrows(CategoryNotFoundException.class, () -> categoryService.deactivateCategory(unknownId));
+        assertThrows(
+                CategoryNotFoundException.class,
+                () -> categoryService.deactivateCategory(new DeactivateCategoryCommand(unknownId)));
     }
 
     @Test
@@ -203,8 +213,8 @@ class CategoryServiceTest {
         FeedbackCategory category = new FeedbackCategory("Alte Kategorie", "Alte Beschreibung");
         categoryRepository.save(category);
 
-        FeedbackCategory updated =
-                categoryService.updateCategory(category.getCategoryId(), "Neue Kategorie", "Neue Beschreibung", false);
+        FeedbackCategory updated = categoryService.updateCategory(
+                new UpdateCategoryCommand(category.getCategoryId(), "Neue Kategorie", "Neue Beschreibung", false));
 
         // Rückgabewert des Service prüfen
         assertEquals("Neue Kategorie", updated.getName());
@@ -233,8 +243,8 @@ class CategoryServiceTest {
         // Act & Assert
         assertThrows(
                 DuplicateCategoryNameException.class,
-                () -> categoryService.updateCategory(
-                        categoryToUpdate.getCategoryId(), "Environment", "Changed description", false));
+                () -> categoryService.updateCategory(new UpdateCategoryCommand(
+                        categoryToUpdate.getCategoryId(), "Environment", "Changed description", false)));
 
         // Verify that the original category remains unchanged
         FeedbackCategory persistedCategory =
@@ -243,5 +253,133 @@ class CategoryServiceTest {
         assertEquals("Infrastructure", persistedCategory.getName());
         assertEquals("Original description", persistedCategory.getDescription());
         assertTrue(persistedCategory.isActive());
+    }
+
+    @Test
+    void shouldKeepOriginalCategoryUnchangedWhenUpdateFailsAfterNameNormalization() {
+        // Arrange
+        FeedbackCategory categoryToUpdate = new FeedbackCategory("Infrastructure", "Original description");
+
+        FeedbackCategory existingCategory = new FeedbackCategory("Environment", "Existing description");
+
+        categoryRepository.save(categoryToUpdate);
+        categoryRepository.save(existingCategory);
+
+        // Act & Assert
+        assertThrows(
+                DuplicateCategoryNameException.class,
+                () -> categoryService.updateCategory(new UpdateCategoryCommand(
+                        categoryToUpdate.getCategoryId(), " Environment ", "Changed description", false)));
+
+        // Assert: Original category must remain unchanged
+        FeedbackCategory persistedCategory =
+                categoryRepository.findById(categoryToUpdate.getCategoryId()).orElseThrow();
+
+        assertEquals("Infrastructure", persistedCategory.getName());
+        assertEquals("Original description", persistedCategory.getDescription());
+        assertTrue(persistedCategory.isActive());
+
+        // Assert: Existing category must also remain unchanged
+        FeedbackCategory persistedExistingCategory =
+                categoryRepository.findById(existingCategory.getCategoryId()).orElseThrow();
+
+        assertEquals("Environment", persistedExistingCategory.getName());
+        assertEquals("Existing description", persistedExistingCategory.getDescription());
+        assertTrue(persistedExistingCategory.isActive());
+    }
+
+    @Test
+    void shouldKeepOriginalCategoriesUnchangedWhenConcurrentUpdatesUseSameName() throws Exception {
+        // Arrange
+        InMemoryFeedbackCategoryRepository delegate = new InMemoryFeedbackCategoryRepository();
+
+        FeedbackCategory first = new FeedbackCategory("Infrastructure", "Original description");
+        FeedbackCategory second = new FeedbackCategory("Environment", "Original description");
+
+        delegate.save(first);
+        delegate.save(second);
+
+        CyclicBarrier barrier = new CyclicBarrier(2);
+
+        FeedbackCategoryRepository repository = new FeedbackCategoryRepository() {
+            @Override
+            public void save(FeedbackCategory category) {
+                delegate.save(category);
+            }
+
+            @Override
+            public Optional<FeedbackCategory> findById(UUID id) {
+                return delegate.findById(id);
+            }
+
+            @Override
+            public List<FeedbackCategory> findAll() {
+                return delegate.findAll();
+            }
+
+            @Override
+            public boolean existsByNameForAnotherCategory(String name, UUID categoryId) {
+                boolean exists = delegate.existsByNameForAnotherCategory(name, categoryId);
+
+                try {
+                    barrier.await(5, TimeUnit.SECONDS);
+                } catch (InterruptedException exception) {
+                    Thread.currentThread().interrupt();
+                    throw new IllegalStateException(exception);
+                } catch (BrokenBarrierException | TimeoutException exception) {
+                    throw new IllegalStateException(exception);
+                }
+
+                return exists;
+            }
+        };
+
+        CategoryService service = new CategoryService(repository);
+        ExecutorService executor = Executors.newFixedThreadPool(2);
+
+        try {
+            // Act
+            Future<Boolean> firstUpdate = executor.submit(() -> {
+                try {
+                    service.updateCategory(
+                            new UpdateCategoryCommand(first.getCategoryId(), "Shared", "Updated description", null));
+                    return true;
+                } catch (DuplicateCategoryNameException expected) {
+                    return false;
+                }
+            });
+
+            Future<Boolean> secondUpdate = executor.submit(() -> {
+                try {
+                    service.updateCategory(
+                            new UpdateCategoryCommand(second.getCategoryId(), "Shared", "Updated description", null));
+                    return true;
+                } catch (DuplicateCategoryNameException expected) {
+                    return false;
+                }
+            });
+
+            // Assert: Exactly one update must succeed
+            assertEquals(1, (firstUpdate.get() ? 1 : 0) + (secondUpdate.get() ? 1 : 0));
+
+        } finally {
+            executor.shutdownNow();
+        }
+
+        // Assert: No duplicate names and the losing update must not mutate its original category
+        List<FeedbackCategory> persistedCategories = delegate.findAll();
+
+        assertEquals(
+                1,
+                persistedCategories.stream()
+                        .filter(category -> category.getName().equals("Shared"))
+                        .count());
+
+        assertEquals(
+                1,
+                persistedCategories.stream()
+                        .filter(category -> category.getName().equals("Infrastructure")
+                                || category.getName().equals("Environment"))
+                        .count());
     }
 }

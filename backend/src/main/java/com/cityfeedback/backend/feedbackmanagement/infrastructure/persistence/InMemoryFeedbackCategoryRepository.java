@@ -12,7 +12,7 @@ public class InMemoryFeedbackCategoryRepository implements FeedbackCategoryRepos
     private final Map<UUID, FeedbackCategory> categories = new HashMap<>();
 
     @Override
-    public void save(FeedbackCategory category) {
+    public synchronized void save(FeedbackCategory category) {
         if (category == null) {
             throw new IllegalArgumentException("Feedback category must not be null");
         }
@@ -29,7 +29,7 @@ public class InMemoryFeedbackCategoryRepository implements FeedbackCategoryRepos
     }
 
     @Override
-    public Optional<FeedbackCategory> findById(UUID id) {
+    public synchronized Optional<FeedbackCategory> findById(UUID id) {
         if (id == null) {
             throw new IllegalArgumentException("Category ID must not be null");
         }
@@ -38,12 +38,12 @@ public class InMemoryFeedbackCategoryRepository implements FeedbackCategoryRepos
     }
 
     @Override
-    public List<FeedbackCategory> findAll() {
+    public synchronized List<FeedbackCategory> findAll() {
         return List.copyOf(categories.values());
     }
 
     @Override
-    public boolean existsByNameForAnotherCategory(String name, UUID categoryId) {
+    public synchronized boolean existsByNameForAnotherCategory(String name, UUID categoryId) {
         return categories.values().stream()
                 .anyMatch(category -> category.getName().equalsIgnoreCase(name)
                         && !category.getCategoryId().equals(categoryId));

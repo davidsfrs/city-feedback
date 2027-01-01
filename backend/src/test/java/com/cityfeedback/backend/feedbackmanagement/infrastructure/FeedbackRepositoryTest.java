@@ -128,91 +128,29 @@ public class FeedbackRepositoryTest {
     }
 
     @Test
-    void shouldUpdateExistingFeedback() {
+    void shouldUpdateExistingFeedbackWithoutCreatingDuplicateAndPreserveId() {
+        // Arrange
         InMemoryFeedbackRepository repository = new InMemoryFeedbackRepository();
-        UUID citizenId = UUID.randomUUID();
-        UUID categoryId = UUID.randomUUID();
 
         Feedback feedback = new Feedback(
                 "Kaputte Straßenlaterne",
-                "Das geht jetzt schon seit Monaten so. Weserstraße, Ecke Pannierstraße.",
-                citizenId,
-                categoryId);
+                "Das geht jetzt schon seit Monaten so.",
+                UUID.randomUUID(),
+                UUID.randomUUID());
 
-        repository.save(feedback);
-
-        feedback.changeStatus(FeedbackStatus.UNDER_REVIEW);
-        repository.save(feedback);
-
-        Feedback updatedFeedback = repository.findById(feedback.getId()).orElseThrow();
-
-        assertEquals(FeedbackStatus.UNDER_REVIEW, updatedFeedback.getStatus());
-    }
-
-    @Test
-    void shouldNotCreateDuplicateWhenUpdatingFeedback() {
-        InMemoryFeedbackRepository repository = new InMemoryFeedbackRepository();
-        UUID citizenId = UUID.randomUUID();
-        UUID categoryId = UUID.randomUUID();
-
-        Feedback feedback = new Feedback(
-                "Kaputte Straßenlaterne",
-                "Das geht jetzt schon seit Monaten so. Weserstraße, Ecke Pannierstraße.",
-                citizenId,
-                categoryId);
-
-        repository.save(feedback);
-
-        feedback.changeStatus(FeedbackStatus.UNDER_REVIEW);
-        repository.save(feedback);
-
-        assertEquals(1, repository.findAll().size());
-    }
-
-    @Test
-    void shouldPreserveFeedbackIdWhenUpdatingFeedback() {
-        InMemoryFeedbackRepository repository = new InMemoryFeedbackRepository();
-        UUID citizenId = UUID.randomUUID();
-        UUID categoryId = UUID.randomUUID();
-
-        Feedback feedback = new Feedback(
-                "Kaputte Straßenlaterne",
-                "Das geht jetzt schon seit Monaten so. Weserstraße, Ecke Pannierstraße.",
-                citizenId,
-                categoryId);
         UUID originalId = feedback.getId();
-
         repository.save(feedback);
 
+        // Act
         feedback.changeStatus(FeedbackStatus.UNDER_REVIEW);
         repository.save(feedback);
 
+        // Assert
         Feedback updatedFeedback = repository.findById(originalId).orElseThrow();
 
         assertEquals(originalId, updatedFeedback.getId());
-    }
-
-    @Test
-    void shouldReplaceExistingFeedbackWithSameId() {
-        InMemoryFeedbackRepository repository = new InMemoryFeedbackRepository();
-        UUID citizenId = UUID.randomUUID();
-        UUID categoryId = UUID.randomUUID();
-
-        Feedback feedback = new Feedback(
-                "Kaputte Straßenlaterne",
-                "Das geht jetzt schon seit Monaten so. Weserstraße, Ecke Pannierstraße.",
-                citizenId,
-                categoryId);
-
-        repository.save(feedback);
-
-        feedback.changeStatus(FeedbackStatus.UNDER_REVIEW);
-        repository.save(feedback);
-
+        assertEquals(FeedbackStatus.UNDER_REVIEW, updatedFeedback.getStatus());
         assertEquals(1, repository.findAll().size());
-        assertEquals(
-                FeedbackStatus.UNDER_REVIEW,
-                repository.findById(feedback.getId()).orElseThrow().getStatus());
     }
 
     @Test

@@ -1,7 +1,6 @@
 package com.cityfeedback.backend.feedbackmanagement.domain;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import com.cityfeedback.backend.feedbackmanagement.domain.exceptions.InactiveCategoryException;
 import com.cityfeedback.backend.feedbackmanagement.domain.model.FeedbackCategory;
@@ -189,5 +188,56 @@ class FeedbackCategoryTest {
 
         assertEquals("Neue Kategorie", category.getName());
         assertEquals("Neue Beschreibung", category.getDescription());
+    }
+
+    @Test
+    void shouldAcceptNameWithExactly100Characters() {
+        String name = "A".repeat(100);
+
+        FeedbackCategory category = new FeedbackCategory(name, "Valid description");
+
+        assertEquals(name, category.getName());
+    }
+
+    @Test
+    void shouldRejectNameWithMoreThan100Characters() {
+        String name = "A".repeat(101);
+
+        assertThrows(IllegalArgumentException.class, () -> new FeedbackCategory(name, "Valid description"));
+    }
+
+    @Test
+    void shouldAcceptDescriptionWithExactly500Characters() {
+        String description = "A".repeat(500);
+
+        FeedbackCategory category = new FeedbackCategory("Infrastructure", description);
+
+        assertEquals(description, category.getDescription());
+    }
+
+    @Test
+    void shouldRejectDescriptionWithMoreThan500Characters() {
+        String description = "A".repeat(501);
+
+        assertThrows(IllegalArgumentException.class, () -> new FeedbackCategory("Infrastructure", description));
+    }
+
+    @Test
+    void shouldCreateUpdatedCopyWithoutMutatingOriginal() {
+        FeedbackCategory original = new FeedbackCategory("Infrastructure", "Original description");
+        original.deactivate();
+
+        FeedbackCategory updated = original.withUpdatedDetails(" Environment ", " Updated description ", true);
+
+        assertNotSame(original, updated);
+        assertEquals(original.getCategoryId(), updated.getCategoryId());
+
+        assertEquals("Environment", updated.getName());
+        assertEquals("Updated description", updated.getDescription());
+        assertTrue(updated.isActive());
+
+        assertEquals("Infrastructure", original.getName());
+        assertEquals("Original description", original.getDescription());
+        assertFalse(original.isActive());
     }
 }

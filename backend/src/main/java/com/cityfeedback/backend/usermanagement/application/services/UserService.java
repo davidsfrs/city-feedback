@@ -2,7 +2,11 @@ package com.cityfeedback.backend.usermanagement.application.services;
 
 import com.cityfeedback.backend.common.application.ports.DomainEventPublisher;
 import com.cityfeedback.backend.common.security.UserRole;
+import com.cityfeedback.backend.usermanagement.application.commands.ActivateUserCommand;
+import com.cityfeedback.backend.usermanagement.application.commands.ChangeUserRoleCommand;
+import com.cityfeedback.backend.usermanagement.application.commands.DeactivateUserCommand;
 import com.cityfeedback.backend.usermanagement.application.commands.RegisterUserCommand;
+import com.cityfeedback.backend.usermanagement.application.commands.UpdateOwnNameCommand;
 import com.cityfeedback.backend.usermanagement.application.exceptions.InvalidCredentialsException;
 import com.cityfeedback.backend.usermanagement.application.ports.PasswordHasher;
 import com.cityfeedback.backend.usermanagement.domain.exceptions.EmailAlreadyRegisteredException;
@@ -90,7 +94,10 @@ public class UserService {
         return user;
     }
 
-    public synchronized void deactivateUser(UUID userId, UUID actingUserId) {
+    public synchronized void deactivateUser(DeactivateUserCommand command) {
+        UUID userId = command.userId();
+        UUID actingUserId = command.actingUserId();
+
         Objects.requireNonNull(actingUserId, "Acting user ID must not be null");
 
         if (actingUserId.equals(userId)) {
@@ -105,14 +112,15 @@ public class UserService {
         userRepository.save(user);
     }
 
-    public synchronized void activateUser(UUID userId) {
-        User user = findUserOrThrow(userId);
+    public synchronized void activateUser(ActivateUserCommand command) {
+        User user = findUserOrThrow(command.userId());
         user.activate();
         userRepository.save(user);
     }
 
-    public synchronized void changeUserRole(UUID userId, UserRole newRole) {
-        User user = findUserOrThrow(userId);
+    public synchronized void changeUserRole(ChangeUserRoleCommand command) {
+        User user = findUserOrThrow(command.userId());
+        UserRole newRole = command.newRole();
 
         if (newRole == null) {
             throw new IllegalArgumentException("Role must not be null");
@@ -136,9 +144,9 @@ public class UserService {
         return userRepository.findByEmail(emailAddress).orElseThrow(UserNotFoundException::new);
     }
 
-    public void updateOwnName(UUID userId, String firstName, String lastName) {
-        User user = findUserOrThrow(userId);
-        user.updateName(firstName, lastName);
+    public void updateOwnName(UpdateOwnNameCommand command) {
+        User user = findUserOrThrow(command.userId());
+        user.updateName(command.firstName(), command.lastName());
         userRepository.save(user);
     }
 

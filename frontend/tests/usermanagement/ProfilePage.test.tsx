@@ -53,6 +53,13 @@ describe('ProfilePage', () => {
         expect(await screen.findByLabelText('Nachname')).toHaveValue('Schmidt')
     })
 
+    it('limits first and last names to 100 characters', async () => {
+        renderProfilePage()
+
+        expect(await screen.findByLabelText('Vorname')).toHaveAttribute('maxlength', '100')
+        expect(screen.getByLabelText('Nachname')).toHaveAttribute('maxlength', '100')
+    })
+
     it('displays the email address as read-only', async () => {
         renderProfilePage()
 
@@ -95,6 +102,14 @@ describe('ProfilePage', () => {
         expect(await screen.findByRole('alert')).toHaveTextContent(
             'Das Profil konnte nicht geladen werden.',
         )
+    })
+
+    it('shows a loading status while the profile is being fetched', () => {
+        vi.mocked(apiClient.get).mockImplementationOnce(() => new Promise(() => {}))
+
+        renderProfilePage()
+
+        expect(screen.getByRole('status')).toHaveTextContent('Profil wird geladen...')
     })
 
     it.each([

@@ -7,8 +7,7 @@ import FeedbackEmptyState from '../components/FeedbackEmptyState'
 import FeedbackSectionHeader from '../components/FeedbackSectionHeader'
 import FeedbackStatCard from '../components/FeedbackStatCard'
 import FeedbackTable from '../components/FeedbackTable'
-import type { Category } from '../types/category'
-import type { Feedback } from '../types/feedback'
+import { useFeedbackListData } from '../hooks/useFeedbackListData'
 import {
     countFeedbacksByStatus,
     createCategoryNameMap,
@@ -27,40 +26,31 @@ type UserProfile = {
 export default function CitizenDashboard() {
     const { get } = useAuthenticatedApi()
 
-    const [feedbacks, setFeedbacks] = useState<Feedback[]>([])
-    const [categories, setCategories] = useState<Category[]>([])
+    const { feedbacks, categories, isLoading, error } = useFeedbackListData(
+        '/api/feedbacks/me',
+        'Deine Anliegen konnten nicht geladen werden.',
+    )
+
     const [profile, setProfile] = useState<UserProfile | null>(null)
-    const [isLoading, setIsLoading] = useState(true)
-    const [error, setError] = useState<string | null>(null)
 
     useEffect(() => {
         let isMounted = true
 
-        async function loadDashboard() {
+        async function loadProfile() {
             try {
-                const [feedbackData, categoryData, userProfile] = await Promise.all([
-                    get<Feedback[]>('/api/feedbacks/me'),
-                    get<Category[]>('/api/categories').catch(() => []),
-                    get<UserProfile>('/api/users/me').catch(() => null),
-                ])
+                const userProfile = await get<UserProfile>('/api/users/me')
 
                 if (isMounted) {
-                    setFeedbacks(feedbackData ?? [])
-                    setCategories(categoryData ?? [])
                     setProfile(userProfile ?? null)
                 }
             } catch {
                 if (isMounted) {
-                    setError('Deine Anliegen konnten nicht geladen werden.')
-                }
-            } finally {
-                if (isMounted) {
-                    setIsLoading(false)
+                    setProfile(null)
                 }
             }
         }
 
-        void loadDashboard()
+        void loadProfile()
 
         return () => {
             isMounted = false

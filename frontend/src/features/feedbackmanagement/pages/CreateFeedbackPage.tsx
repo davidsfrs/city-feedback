@@ -3,13 +3,7 @@ import { AlertCircle, ArrowLeft, Check } from 'lucide-react'
 import { Link, useNavigate } from 'react-router'
 
 import { useAuthenticatedApi } from '../../../shared/api/useAuthenticatedApi'
-
-type Category = {
-    categoryId: string
-    name: string
-    description: string
-    active: boolean
-}
+import type { Category } from '../types/category'
 
 export default function CreateFeedbackPage() {
     const { get, post } = useAuthenticatedApi()
@@ -158,7 +152,7 @@ export default function CreateFeedbackPage() {
                         <textarea
                             id="description"
                             required
-                            maxLength={1500}
+                            maxLength={5000}
                             rows={6}
                             value={description}
                             onChange={(event) => setDescription(event.target.value)}
@@ -187,7 +181,7 @@ export default function CreateFeedbackPage() {
                                 id="description-counter"
                                 className="shrink-0 text-right text-xs font-normal text-slate-400"
                             >
-                                {description.length} / 1.500 Zeichen
+                                {description.length} / 5.000 Zeichen
                             </span>
                         </div>
                     </div>
