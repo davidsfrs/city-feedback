@@ -23,13 +23,13 @@ class AuthControllerTest {
         String email = "test-" + java.util.UUID.randomUUID() + "@example.com";
 
         String requestBody = """
-        {
-            "firstName": "Max",
-            "lastName": "Mustermann",
-            "email": "%s",
-            "password": "SecurePassword123"
-        }
-        """.formatted(email);
+            {
+                "firstName": "Max",
+                "lastName": "Mustermann",
+                "email": "%s",
+                "password": "SecurePassword123"
+            }
+            """.formatted(email);
 
         mockMvc.perform(post("/api/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -47,13 +47,13 @@ class AuthControllerTest {
 
         // Zuerst einen Benutzer registrieren
         String registerBody = """
-        {
-            "firstName": "Max",
-            "lastName": "Mustermann",
-            "email": "%s",
-            "password": "%s"
-        }
-        """.formatted(email, password);
+            {
+                "firstName": "Max",
+                "lastName": "Mustermann",
+                "email": "%s",
+                "password": "%s"
+            }
+            """.formatted(email, password);
 
         mockMvc.perform(post("/api/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -62,11 +62,11 @@ class AuthControllerTest {
 
         // Danach mit denselben Zugangsdaten anmelden
         String loginBody = """
-        {
-            "email": "%s",
-            "password": "%s"
-        }
-        """.formatted(email, password);
+            {
+                "email": "%s",
+                "password": "%s"
+            }
+            """.formatted(email, password);
 
         mockMvc.perform(post("/api/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -84,13 +84,13 @@ class AuthControllerTest {
 
         // Benutzer registrieren
         String registerBody = """
-        {
-            "firstName": "Max",
-            "lastName": "Mustermann",
-            "email": "%s",
-            "password": "CorrectPassword123"
-        }
-        """.formatted(email);
+            {
+                "firstName": "Max",
+                "lastName": "Mustermann",
+                "email": "%s",
+                "password": "CorrectPassword123"
+            }
+            """.formatted(email);
 
         mockMvc.perform(post("/api/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -99,11 +99,11 @@ class AuthControllerTest {
 
         // Login mit falschem Passwort versuchen
         String loginBody = """
-        {
-            "email": "%s",
-            "password": "WrongPassword123"
-        }
-        """.formatted(email);
+            {
+                "email": "%s",
+                "password": "WrongPassword123"
+            }
+            """.formatted(email);
 
         mockMvc.perform(post("/api/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -117,13 +117,13 @@ class AuthControllerTest {
         String email = "duplicate-" + java.util.UUID.randomUUID() + "@example.com";
 
         String requestBody = """
-        {
-            "firstName": "Max",
-            "lastName": "Mustermann",
-            "email": "%s",
-            "password": "SecurePassword123"
-        }
-        """.formatted(email);
+            {
+                "firstName": "Max",
+                "lastName": "Mustermann",
+                "email": "%s",
+                "password": "SecurePassword123"
+            }
+            """.formatted(email);
 
         // Erste Registrierung muss erfolgreich sein
         mockMvc.perform(post("/api/auth/register")
@@ -142,13 +142,13 @@ class AuthControllerTest {
     @Test
     void shouldRejectRegistrationWithInvalidEmail() throws Exception {
         String requestBody = """
-        {
-            "firstName": "Max",
-            "lastName": "Mustermann",
-            "email": "max@",
-            "password": "SecurePassword123"
-        }
-        """;
+            {
+                "firstName": "Max",
+                "lastName": "Mustermann",
+                "email": "max@",
+                "password": "SecurePassword123"
+            }
+            """;
 
         mockMvc.perform(post("/api/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -159,13 +159,13 @@ class AuthControllerTest {
     @Test
     void shouldRejectRegistrationWithTooShortPassword() throws Exception {
         String requestBody = """
-        {
-            "firstName": "Max",
-            "lastName": "Mustermann",
-            "email": "short-password@example.com",
-            "password": "12345"
-        }
-        """;
+            {
+                "firstName": "Max",
+                "lastName": "Mustermann",
+                "email": "short-password@example.com",
+                "password": "12345"
+            }
+            """;
 
         mockMvc.perform(post("/api/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -176,13 +176,30 @@ class AuthControllerTest {
     @Test
     void shouldRejectRegistrationWithoutFirstName() throws Exception {
         String requestBody = """
-        {
-            "firstName": "",
-            "lastName": "Mustermann",
-            "email": "missing-name@example.com",
-            "password": "SecurePassword123"
-        }
-        """;
+            {
+                "firstName": "",
+                "lastName": "Mustermann",
+                "email": "missing-name@example.com",
+                "password": "SecurePassword123"
+            }
+            """;
+
+        mockMvc.perform(post("/api/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestBody))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void shouldRejectRegistrationWithTooLongFirstName() throws Exception {
+        String requestBody = """
+            {
+                "firstName": "%s",
+                "lastName": "Mustermann",
+                "email": "long-name@example.com",
+                "password": "SecurePassword123"
+            }
+            """.formatted("A".repeat(101));
 
         mockMvc.perform(post("/api/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
