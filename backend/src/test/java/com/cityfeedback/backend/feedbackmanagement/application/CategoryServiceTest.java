@@ -244,4 +244,37 @@ class CategoryServiceTest {
         assertEquals("Original description", persistedCategory.getDescription());
         assertTrue(persistedCategory.isActive());
     }
+
+    @Test
+    void shouldKeepOriginalCategoryUnchangedWhenUpdateFailsAfterNameNormalization() {
+        // Arrange
+        FeedbackCategory categoryToUpdate = new FeedbackCategory("Infrastructure", "Original description");
+
+        FeedbackCategory existingCategory = new FeedbackCategory("Environment", "Existing description");
+
+        categoryRepository.save(categoryToUpdate);
+        categoryRepository.save(existingCategory);
+
+        // Act & Assert
+        assertThrows(
+                DuplicateCategoryNameException.class,
+                () -> categoryService.updateCategory(
+                        categoryToUpdate.getCategoryId(), " Environment ", "Changed description", false));
+
+        // Assert: Original category must remain unchanged
+        FeedbackCategory persistedCategory =
+                categoryRepository.findById(categoryToUpdate.getCategoryId()).orElseThrow();
+
+        assertEquals("Infrastructure", persistedCategory.getName());
+        assertEquals("Original description", persistedCategory.getDescription());
+        assertTrue(persistedCategory.isActive());
+
+        // Assert: Existing category must also remain unchanged
+        FeedbackCategory persistedExistingCategory =
+                categoryRepository.findById(existingCategory.getCategoryId()).orElseThrow();
+
+        assertEquals("Environment", persistedExistingCategory.getName());
+        assertEquals("Existing description", persistedExistingCategory.getDescription());
+        assertTrue(persistedExistingCategory.isActive());
+    }
 }

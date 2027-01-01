@@ -63,7 +63,7 @@ public class CategoryService {
     public FeedbackCategory updateCategory(UUID categoryId, String name, String description, Boolean active) {
         FeedbackCategory category = getCategoryById(categoryId);
 
-        String updatedName = name != null ? name : category.getName();
+        String updatedName = name != null ? name.trim() : category.getName();
         String updatedDescription = description != null ? description : category.getDescription();
 
         if (categoryRepository.existsByNameForAnotherCategory(updatedName, categoryId)) {
