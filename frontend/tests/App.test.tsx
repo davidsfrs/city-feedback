@@ -1,13 +1,12 @@
-import { beforeEach, describe, it, expect } from 'vitest'
+import { beforeEach, describe, it, expect, vi } from 'vitest'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter, useLocation } from 'react-router'
+
 import App from '../src/App'
-import { vi } from 'vitest'
 import { apiClient } from '../src/shared/api/apiClient'
 
 function CurrentPath() {
     const { pathname } = useLocation()
-
     return <p data-testid="current-path">{pathname}</p>
 }
 
@@ -31,10 +30,11 @@ function renderAppAsRole(path: string, role: string) {
     )
 }
 
-
 describe('App', () => {
     beforeEach(() => {
         sessionStorage.clear()
+        vi.restoreAllMocks()
+        vi.spyOn(apiClient, 'get').mockResolvedValue([] as never)
     })
 
     it('redirects unauthenticated users from root to login', () => {
@@ -45,9 +45,7 @@ describe('App', () => {
         )
 
         expect(
-            screen.getByRole('heading', {
-                name: 'Willkommen zurück',
-            }),
+            screen.getByRole('heading', { name: 'Willkommen zurück' }),
         ).toBeInTheDocument()
     })
 
@@ -71,68 +69,67 @@ describe('App', () => {
         )
 
         expect(
-            screen.getByRole('heading', {
-                name: '404 - Page not found',
-            }),
+            screen.getByRole('heading', { name: '404 - Page not found' }),
         ).toBeInTheDocument()
     })
 
-    it.each(['/citizen', '/staff', '/admin', '/profile'])(
-        'redirects unauthenticated users from %s to login',
-        (path) => {
-            render(
-                <MemoryRouter initialEntries={[path]}>
-                    <App />
-                </MemoryRouter>,
-            )
+    it.each([
+        '/citizen',
+        '/staff',
+        '/admin',
+        '/admin/users',
+        '/admin/categories',
+        '/profile',
+    ])('redirects unauthenticated users from %s to login', (path) => {
+        render(
+            <MemoryRouter initialEntries={[path]}>
+                <App />
+            </MemoryRouter>,
+        )
 
-            expect(
-                screen.getByRole('heading', {
-                    name: 'Willkommen zurück',
-                }),
-            ).toBeInTheDocument()
-        },
-    )
+        expect(
+            screen.getByRole('heading', { name: 'Willkommen zurück' }),
+        ).toBeInTheDocument()
+    })
 
     it.each([
         ['/citizen', 'CITIZEN'],
         ['/staff', 'STAFF'],
         ['/admin', 'ADMIN'],
+        ['/admin/users', 'ADMIN'],
+        ['/admin/categories', 'ADMIN'],
         ['/profile', 'CITIZEN'],
     ])('allows role %s to access the corresponding route', (path, role) => {
         renderAppAsRole(path, role)
-
         expect(screen.getByTestId('current-path')).toHaveTextContent(path)
     })
 
     it.each([
         ['/admin', 'CITIZEN', '/citizen'],
+        ['/admin/users', 'CITIZEN', '/citizen'],
+        ['/admin/categories', 'CITIZEN', '/citizen'],
         ['/staff', 'CITIZEN', '/citizen'],
         ['/admin', 'STAFF', '/staff'],
+        ['/admin/users', 'STAFF', '/staff'],
+        ['/admin/categories', 'STAFF', '/staff'],
         ['/citizen', 'STAFF', '/staff'],
         ['/citizen', 'ADMIN', '/admin'],
         ['/staff', 'ADMIN', '/admin'],
     ])(
-        'redirects role %s from unauthorized route to its dashboard',
+        'redirects role %s from an unauthorized route to its dashboard',
         (requestedPath, role, expectedPath) => {
             renderAppAsRole(requestedPath, role)
-
-            expect(screen.getByTestId('current-path'))
-                .toHaveTextContent(expectedPath)
+            expect(screen.getByTestId('current-path')).toHaveTextContent(expectedPath)
         },
     )
 
     it('redirects to login after logout', async () => {
         renderAppAsRole('/citizen', 'CITIZEN')
 
-        fireEvent.click(
-            screen.getByRole('button', { name: 'Abmelden' }),
-        )
+        fireEvent.click(screen.getByRole('button', { name: 'Abmelden' }))
 
         expect(
-            await screen.findByRole('heading', {
-                name: 'Willkommen zurück',
-            }),
+            await screen.findByRole('heading', { name: 'Willkommen zurück' }),
         ).toBeInTheDocument()
     })
 
@@ -146,15 +143,14 @@ describe('App', () => {
             renderAppAsRole('/', role)
 
             await waitFor(() => {
-                expect(screen.getByTestId('current-path'))
-                    .toHaveTextContent(expectedPath)
+                expect(screen.getByTestId('current-path')).toHaveTextContent(
+                    expectedPath,
+                )
             })
         },
     )
 
     it('allows citizens to access the create feedback page', async () => {
-        vi.spyOn(apiClient, 'get').mockResolvedValue([] as never)
-
         renderAppAsRole('/citizen/feedback/new', 'CITIZEN')
 
         expect(
@@ -173,8 +169,9 @@ describe('App', () => {
             renderAppAsRole('/citizen/feedback/new', role)
 
             await waitFor(() => {
-                expect(screen.getByTestId('current-path'))
-                    .toHaveTextContent(expectedPath)
+                expect(screen.getByTestId('current-path')).toHaveTextContent(
+                    expectedPath,
+                )
             })
         },
     )

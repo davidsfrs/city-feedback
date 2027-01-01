@@ -1,10 +1,12 @@
 import {
+    ClipboardList,
     FileText,
     LayoutDashboard,
     LogOut,
     Plus,
-    UserRound,
-    type LucideIcon, ClipboardList,
+    Tags,
+    Users,
+    type LucideIcon,
 } from 'lucide-react'
 import { Link, useLocation } from 'react-router'
 
@@ -22,47 +24,20 @@ type SidebarProps = {
 }
 
 const citizenNavigation: NavigationItem[] = [
-    {
-        label: 'Übersicht',
-        to: '/citizen',
-        icon: LayoutDashboard,
-    },
-    {
-        label: 'Anliegen melden',
-        to: '/citizen/feedback/new',
-        icon: Plus,
-    },
-    {
-        label: 'Meine Anliegen',
-        to: '/citizen/feedback',
-        icon: FileText,
-    },
+    { label: 'Übersicht', to: '/citizen', icon: LayoutDashboard },
+    { label: 'Anliegen melden', to: '/citizen/feedback/new', icon: Plus },
+    { label: 'Meine Anliegen', to: '/citizen/feedback', icon: FileText },
 ]
 
 const staffNavigation: NavigationItem[] = [
-    {
-        label: 'Übersicht',
-        to: '/staff',
-        icon: LayoutDashboard,
-    },
-    {
-        label: 'Feedback verwalten',
-        to: '/staff/feedback',
-        icon: ClipboardList,
-    },
+    { label: 'Übersicht', to: '/staff', icon: LayoutDashboard },
+    { label: 'Feedback verwalten', to: '/staff/feedback', icon: ClipboardList },
 ]
 
 const adminNavigation: NavigationItem[] = [
-    {
-        label: 'Übersicht',
-        to: '/admin',
-        icon: LayoutDashboard,
-    },
-    {
-        label: 'Profil',
-        to: '/profile',
-        icon: UserRound,
-    },
+    { label: 'Übersicht', to: '/admin', icon: LayoutDashboard },
+    { label: 'Nutzerverwaltung', to: '/admin/users', icon: Users },
+    { label: 'Kategorien', to: '/admin/categories', icon: Tags },
 ]
 
 export default function Sidebar({ onNavigate }: SidebarProps) {
@@ -86,10 +61,8 @@ export default function Sidebar({ onNavigate }: SidebarProps) {
         if (item.to === '/citizen/feedback') {
             return (
                 pathname === '/citizen/feedback' ||
-                (
-                    pathname.startsWith('/citizen/feedback/') &&
-                    pathname !== '/citizen/feedback/new'
-                )
+                (pathname.startsWith('/citizen/feedback/') &&
+                    pathname !== '/citizen/feedback/new')
             )
         }
 
@@ -98,6 +71,18 @@ export default function Sidebar({ onNavigate }: SidebarProps) {
                 pathname === '/staff/feedback' ||
                 pathname.startsWith('/staff/feedback/')
             )
+        }
+
+        if (item.to === '/admin') {
+            return pathname === '/admin'
+        }
+
+        if (item.to === '/admin/users') {
+            return pathname === '/admin/users' || pathname.startsWith('/admin/users/')
+        }
+
+        if (item.to === '/admin/categories') {
+            return pathname === '/admin/categories' || pathname.startsWith('/admin/categories/')
         }
 
         return pathname === item.to
@@ -131,6 +116,7 @@ export default function Sidebar({ onNavigate }: SidebarProps) {
                             key={item.to}
                             to={item.to}
                             onClick={onNavigate}
+                            aria-current={active ? 'page' : undefined}
                             className={[
                                 'flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold transition',
                                 active
@@ -138,7 +124,7 @@ export default function Sidebar({ onNavigate }: SidebarProps) {
                                     : 'text-blue-100 hover:bg-white/10 hover:text-white',
                             ].join(' ')}
                         >
-                            <Icon size={18} />
+                            <Icon size={18} aria-hidden="true" />
                             {item.label}
                         </Link>
                     )
@@ -151,7 +137,7 @@ export default function Sidebar({ onNavigate }: SidebarProps) {
                     onClick={handleLogout}
                     className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold text-blue-100 hover:bg-white/10"
                 >
-                    <LogOut size={17} />
+                    <LogOut size={17} aria-hidden="true" />
                     Abmelden
                 </button>
             </div>
