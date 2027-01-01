@@ -1,5 +1,5 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { apiClient } from '../../../src/shared/api/apiClient'
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
+import {apiClient} from '../../../src/shared/api/apiClient'
 import {ApiError} from "../../../src/shared/api/apiError.ts";
 
 
@@ -20,7 +20,7 @@ describe('apiClient', () => {
     describe('GET', () => {
         it('sends a GET request to the correct endpoint', async () => {
             fetchMock.mockResolvedValue(
-                new Response(JSON.stringify([]), { status: 200 }),
+                new Response(JSON.stringify([]), {status: 200}),
             )
 
             await apiClient.get('/api/admin/users')
@@ -56,7 +56,7 @@ describe('apiClient', () => {
     describe('POST', () => {
         it('sends a POST request to the correct endpoint', async () => {
             fetchMock.mockResolvedValue(
-                new Response(JSON.stringify({}), { status: 200 }),
+                new Response(JSON.stringify({}), {status: 200}),
             )
 
             await apiClient.post('/api/auth/login')
@@ -76,7 +76,7 @@ describe('apiClient', () => {
             }
 
             fetchMock.mockResolvedValue(
-                new Response(JSON.stringify({}), { status: 200 }),
+                new Response(JSON.stringify({}), {status: 200}),
             )
 
             await apiClient.post('/api/auth/login', requestBody)
@@ -92,7 +92,7 @@ describe('apiClient', () => {
 
         it('sets the JSON Content-Type header when a body is provided', async () => {
             fetchMock.mockResolvedValue(
-                new Response(JSON.stringify({}), { status: 200 }),
+                new Response(JSON.stringify({}), {status: 200}),
             )
 
             await apiClient.post('/api/auth/login', {
@@ -113,7 +113,7 @@ describe('apiClient', () => {
     describe('PATCH', () => {
         it('sends a PATCH request to the correct endpoint', async () => {
             fetchMock.mockResolvedValue(
-                new Response(JSON.stringify({}), { status: 200 }),
+                new Response(JSON.stringify({}), {status: 200}),
             )
 
             await apiClient.patch('/api/users/me')
@@ -131,7 +131,7 @@ describe('apiClient', () => {
             }
 
             fetchMock.mockResolvedValue(
-                new Response(JSON.stringify({}), { status: 200 }),
+                new Response(JSON.stringify({}), {status: 200}),
             )
 
             await apiClient.patch('/api/users/me', requestBody)
@@ -147,7 +147,7 @@ describe('apiClient', () => {
 
         it('sets the JSON Content-Type header when a body is provided', async () => {
             fetchMock.mockResolvedValue(
-                new Response(JSON.stringify({}), { status: 200 }),
+                new Response(JSON.stringify({}), {status: 200}),
             )
 
             await apiClient.patch('/api/users/me', {
@@ -170,7 +170,7 @@ describe('apiClient', () => {
             const token = 'test-jwt-token'
 
             fetchMock.mockResolvedValue(
-                new Response(JSON.stringify([]), { status: 200 }),
+                new Response(JSON.stringify([]), {status: 200}),
             )
 
             await apiClient.get('/api/admin/users', token)
@@ -188,7 +188,7 @@ describe('apiClient', () => {
 
         it('omits the Authorization header when no token is provided', async () => {
             fetchMock.mockResolvedValue(
-                new Response(JSON.stringify([]), { status: 200 }),
+                new Response(JSON.stringify([]), {status: 200}),
             )
 
             await apiClient.get('/api/admin/users')
@@ -205,7 +205,7 @@ describe('apiClient', () => {
             }
 
             fetchMock.mockResolvedValue(
-                new Response(JSON.stringify({}), { status: 200 }),
+                new Response(JSON.stringify({}), {status: 200}),
             )
 
             await apiClient.post('/api/example', requestBody, token)
@@ -223,7 +223,7 @@ describe('apiClient', () => {
 
         it('includes the Bearer token in PATCH requests', async () => {
             fetchMock.mockResolvedValue(
-                new Response('{}', { status: 200 }),
+                new Response('{}', {status: 200}),
             )
 
             await apiClient.patch('/api/example', undefined, 'test-jwt-token')
@@ -240,7 +240,7 @@ describe('apiClient', () => {
 
         it('preserves both Authorization and Content-Type headers', async () => {
             fetchMock.mockResolvedValue(
-                new Response('{}', { status: 200 }),
+                new Response('{}', {status: 200}),
             )
 
             await apiClient.patch('/api/example', {}, 'test-jwt-token')
@@ -260,7 +260,7 @@ describe('apiClient', () => {
     describe('HTTP errors', () => {
         it('rejects unsuccessful HTTP responses', async () => {
             fetchMock.mockResolvedValue(
-                new Response('{}', { status: 400 }),
+                new Response('{}', {status: 400}),
             )
 
             await expect(
@@ -270,7 +270,7 @@ describe('apiClient', () => {
 
         it('throws an ApiError for unsuccessful HTTP responses', async () => {
             fetchMock.mockResolvedValue(
-                new Response('{}', { status: 400 }),
+                new Response('{}', {status: 400}),
             )
 
             await expect(
@@ -280,7 +280,7 @@ describe('apiClient', () => {
 
         it('preserves the backend error message', async () => {
             fetchMock.mockResolvedValue(
-                new Response('{"message":"Invalid input"}', { status: 400 }),
+                new Response('{"message":"Invalid input"}', {status: 400}),
             )
 
             await expect(
@@ -290,7 +290,7 @@ describe('apiClient', () => {
 
         it('uses a fallback message when the backend provides no error message', async () => {
             fetchMock.mockResolvedValue(
-                new Response('{}', { status: 400 }),
+                new Response('{}', {status: 400}),
             )
 
             await expect(
@@ -300,7 +300,7 @@ describe('apiClient', () => {
 
         it('throws an ApiError for non-JSON error responses', async () => {
             fetchMock.mockResolvedValue(
-                new Response('Internal Server Error', { status: 500 }),
+                new Response('Internal Server Error', {status: 500}),
             )
 
             await expect(
@@ -310,7 +310,7 @@ describe('apiClient', () => {
 
         it('handles HTTP errors with an empty response body', async () => {
             fetchMock.mockResolvedValue(
-                new Response(null, { status: 401 }),
+                new Response(null, {status: 401}),
             )
 
             await expect(
@@ -323,7 +323,7 @@ describe('apiClient', () => {
 
         it('throws an ApiError when the error response contains JSON null', async () => {
             fetchMock.mockResolvedValue(
-                new Response('null', { status: 400 }),
+                new Response('null', {status: 400}),
             )
 
             await expect(
@@ -335,12 +335,12 @@ describe('apiClient', () => {
             'preserves HTTP status code %i',
             async (status) => {
                 fetchMock.mockResolvedValue(
-                    new Response('{}', { status }),
+                    new Response('{}', {status}),
                 )
 
                 await expect(
                     apiClient.get('/api/example'),
-                ).rejects.toMatchObject({ status })
+                ).rejects.toMatchObject({status})
             },
         )
     })
@@ -376,7 +376,7 @@ describe('apiClient', () => {
     describe('Empty responses', () => {
         it('returns undefined for HTTP 204 responses', async () => {
             fetchMock.mockResolvedValue(
-                new Response(null, { status: 204 }),
+                new Response(null, {status: 204}),
             )
 
             await expect(
@@ -387,7 +387,7 @@ describe('apiClient', () => {
 
         it('returns undefined for successful responses with an empty body', async () => {
             fetchMock.mockResolvedValue(
-                new Response(null, { status: 200 }),
+                new Response(null, {status: 200}),
             )
 
             await expect(
@@ -397,7 +397,7 @@ describe('apiClient', () => {
 
         it('rejects malformed JSON responses', async () => {
             fetchMock.mockResolvedValue(
-                new Response('{', { status: 200 }),
+                new Response('{', {status: 200}),
             )
 
             await expect(
@@ -407,7 +407,7 @@ describe('apiClient', () => {
 
         it('preserves JSON null responses', async () => {
             fetchMock.mockResolvedValue(
-                new Response('null', { status: 200 }),
+                new Response('null', {status: 200}),
             )
 
             await expect(

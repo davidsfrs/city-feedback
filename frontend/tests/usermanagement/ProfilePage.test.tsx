@@ -1,8 +1,8 @@
 import {render, screen, waitFor} from '@testing-library/react'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import ProfilePage from '../../../src/features/usermanagement/pages/ProfilePage'
-import { apiClient } from '../../../src/shared/api/apiClient'
-import { AuthProvider } from '../../../src/shared/auth/AuthProvider'
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
+import ProfilePage from '../../src/features/usermanagement/pages/ProfilePage.tsx'
+import {apiClient} from '../../src/shared/api/apiClient.ts'
+import {AuthProvider} from '../../src/shared/auth/AuthProvider.tsx'
 import userEvent from '@testing-library/user-event'
 
 describe('ProfilePage', () => {
@@ -33,7 +33,7 @@ describe('ProfilePage', () => {
     function renderProfilePage() {
         return render(
             <AuthProvider>
-                <ProfilePage />
+                <ProfilePage/>
             </AuthProvider>,
         )
     }
@@ -138,7 +138,7 @@ describe('ProfilePage', () => {
         await user.clear(lastNameInput)
         await user.type(lastNameInput, 'Müller')
 
-        await user.click(screen.getByRole('button', { name: 'Änderungen speichern' }))
+        await user.click(screen.getByRole('button', {name: 'Änderungen speichern'}))
 
         expect(patchSpy).toHaveBeenCalledTimes(1)
         expect(patchSpy).toHaveBeenCalledWith(
@@ -174,7 +174,7 @@ describe('ProfilePage', () => {
         await user.clear(lastNameInput)
         await user.type(lastNameInput, 'müller')
 
-        await user.click(screen.getByRole('button', { name: 'Änderungen speichern' }))
+        await user.click(screen.getByRole('button', {name: 'Änderungen speichern'}))
 
         await waitFor(() => {
             expect(firstNameInput).toHaveValue('Maria')
@@ -202,7 +202,7 @@ describe('ProfilePage', () => {
         await user.type(firstNameInput, 'Maria')
 
         await user.click(
-            screen.getByRole('button', { name: 'Änderungen speichern' }),
+            screen.getByRole('button', {name: 'Änderungen speichern'}),
         )
 
         expect(await screen.findByRole('status')).toHaveTextContent(
@@ -219,7 +219,7 @@ describe('ProfilePage', () => {
         const firstNameInput = await screen.findByLabelText('Vorname')
 
         await user.clear(firstNameInput)
-        await user.click(screen.getByRole('button', { name: 'Änderungen speichern' }))
+        await user.click(screen.getByRole('button', {name: 'Änderungen speichern'}))
 
         expect(await screen.findByRole('alert')).toHaveTextContent(
             'Der Vorname darf nicht leer sein.',
@@ -246,7 +246,7 @@ describe('ProfilePage', () => {
             await user.type(input, value)
         }
 
-        await user.click(screen.getByRole('button', { name: 'Änderungen speichern' }))
+        await user.click(screen.getByRole('button', {name: 'Änderungen speichern'}))
 
         expect(await screen.findByRole('alert')).toHaveTextContent(message)
         expect(patchSpy).not.toHaveBeenCalled()
@@ -266,7 +266,7 @@ describe('ProfilePage', () => {
         await user.clear(firstNameInput)
         await user.type(firstNameInput, 'Maria')
 
-        await user.click(screen.getByRole('button', { name: 'Änderungen speichern' }))
+        await user.click(screen.getByRole('button', {name: 'Änderungen speichern'}))
 
         expect(await screen.findByRole('alert')).toHaveTextContent(
             'Das Profil konnte nicht aktualisiert werden.',
@@ -293,7 +293,7 @@ describe('ProfilePage', () => {
         await user.clear(lastNameInput)
         await user.type(lastNameInput, 'Müller')
 
-        await user.click(screen.getByRole('button', { name: 'Änderungen speichern' }))
+        await user.click(screen.getByRole('button', {name: 'Änderungen speichern'}))
 
         await screen.findByRole('alert')
 
@@ -309,7 +309,7 @@ describe('ProfilePage', () => {
         renderProfilePage()
 
         await user.click(
-            await screen.findByRole('button', { name: 'Änderungen speichern' }),
+            await screen.findByRole('button', {name: 'Änderungen speichern'}),
         )
 
         expect(await screen.findByRole('alert')).toHaveTextContent(
@@ -336,7 +336,7 @@ describe('ProfilePage', () => {
         await user.clear(firstNameInput)
         await user.type(firstNameInput, 'Maria')
 
-        await user.click(screen.getByRole('button', { name: 'Änderungen speichern' }))
+        await user.click(screen.getByRole('button', {name: 'Änderungen speichern'}))
 
         await screen.findByRole('status')
 
@@ -349,7 +349,7 @@ describe('ProfilePage', () => {
         renderProfilePage()
 
         expect(
-            await screen.findByRole('heading', { name: 'Anna Schmidt' }),
+            await screen.findByRole('heading', {name: 'Anna Schmidt'}),
         ).toBeInTheDocument()
     })
 
@@ -364,7 +364,7 @@ describe('ProfilePage', () => {
         renderProfilePage()
 
         expect(
-            await screen.findByRole('heading', { name: 'Mein Profil' }),
+            await screen.findByRole('heading', {name: 'Mein Profil'}),
         ).toBeInTheDocument()
     })
 

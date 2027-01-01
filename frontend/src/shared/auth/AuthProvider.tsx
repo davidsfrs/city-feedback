@@ -1,6 +1,6 @@
-import { useState, type ReactNode } from 'react'
-import { AuthContext } from './AuthContext'
-import type { AuthResponse } from './authTypes'
+import {type ReactNode, useState} from 'react'
+import {AuthContext} from './AuthContext'
+import type {AuthResponse} from './authTypes'
 
 const SESSION_STORAGE_KEY = 'cityfeedback.auth'
 
@@ -54,7 +54,7 @@ function readStoredSession(): AuthResponse | null {
     }
 }
 
-export function AuthProvider({ children }: { children: ReactNode }) {
+export function AuthProvider({children}: { children: ReactNode }) {
     const [session, setSession] = useState<AuthResponse | null>(
         readStoredSession,
     )

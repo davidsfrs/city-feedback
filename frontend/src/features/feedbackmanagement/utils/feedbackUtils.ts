@@ -1,5 +1,5 @@
-import type { Category } from '../types/category'
-import type { Feedback } from '../types/feedback'
+import type {Category} from '../types/category'
+import type {Feedback} from '../types/feedback'
 
 export type FeedbackFilterOptions = {
     search: string

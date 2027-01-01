@@ -1,12 +1,12 @@
-import { beforeEach, describe, it, expect, vi } from 'vitest'
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { MemoryRouter, useLocation } from 'react-router'
+import {beforeEach, describe, expect, it, vi} from 'vitest'
+import {fireEvent, render, screen, waitFor} from '@testing-library/react'
+import {MemoryRouter, useLocation} from 'react-router'
 
 import App from '../src/App'
-import { apiClient } from '../src/shared/api/apiClient'
+import {apiClient} from '../src/shared/api/apiClient'
 
 function CurrentPath() {
-    const { pathname } = useLocation()
+    const {pathname} = useLocation()
     return <p data-testid="current-path">{pathname}</p>
 }
 
@@ -24,8 +24,8 @@ function renderAppAsRole(path: string, role: string) {
 
     return render(
         <MemoryRouter initialEntries={[path]}>
-            <App />
-            <CurrentPath />
+            <App/>
+            <CurrentPath/>
         </MemoryRouter>,
     )
 }
@@ -40,36 +40,36 @@ describe('App', () => {
     it('redirects unauthenticated users from root to login', () => {
         render(
             <MemoryRouter initialEntries={['/']}>
-                <App />
+                <App/>
             </MemoryRouter>,
         )
 
         expect(
-            screen.getByRole('heading', { name: 'Willkommen zurück' }),
+            screen.getByRole('heading', {name: 'Willkommen zurück'}),
         ).toBeInTheDocument()
     })
 
     it('renders the login page at /login', () => {
         render(
             <MemoryRouter initialEntries={['/login']}>
-                <App />
+                <App/>
             </MemoryRouter>,
         )
 
         expect(
-            screen.getByRole('heading', { name: 'Willkommen zurück' }),
+            screen.getByRole('heading', {name: 'Willkommen zurück'}),
         ).toBeInTheDocument()
     })
 
     it('renders the not found page for unknown routes', () => {
         render(
             <MemoryRouter initialEntries={['/unknown']}>
-                <App />
+                <App/>
             </MemoryRouter>,
         )
 
         expect(
-            screen.getByRole('heading', { name: '404 - Page not found' }),
+            screen.getByRole('heading', {name: '404 - Page not found'}),
         ).toBeInTheDocument()
     })
 
@@ -83,12 +83,12 @@ describe('App', () => {
     ])('redirects unauthenticated users from %s to login', (path) => {
         render(
             <MemoryRouter initialEntries={[path]}>
-                <App />
+                <App/>
             </MemoryRouter>,
         )
 
         expect(
-            screen.getByRole('heading', { name: 'Willkommen zurück' }),
+            screen.getByRole('heading', {name: 'Willkommen zurück'}),
         ).toBeInTheDocument()
     })
 
@@ -126,10 +126,10 @@ describe('App', () => {
     it('redirects to login after logout', async () => {
         renderAppAsRole('/citizen', 'CITIZEN')
 
-        fireEvent.click(screen.getByRole('button', { name: 'Abmelden' }))
+        fireEvent.click(screen.getByRole('button', {name: 'Abmelden'}))
 
         expect(
-            await screen.findByRole('heading', { name: 'Willkommen zurück' }),
+            await screen.findByRole('heading', {name: 'Willkommen zurück'}),
         ).toBeInTheDocument()
     })
 

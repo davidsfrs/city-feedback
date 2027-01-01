@@ -1,15 +1,9 @@
-import { useEffect, useState } from 'react'
-import {
-    Bell,
-    ChevronDown,
-    CircleUserRound,
-    LogOut,
-    Menu,
-} from 'lucide-react'
-import { Link, useLocation } from 'react-router'
+import {useEffect, useState} from 'react'
+import {Bell, ChevronDown, CircleUserRound, LogOut, Menu,} from 'lucide-react'
+import {Link, useLocation} from 'react-router'
 
-import { useAuth } from '../shared/auth/useAuth'
-import { useAuthenticatedApi } from '../shared/api/useAuthenticatedApi'
+import {useAuth} from '../shared/auth/useAuth'
+import {useAuthenticatedApi} from '../shared/api/useAuthenticatedApi'
 
 type HeaderProps = {
     onMenuClick: () => void
@@ -70,10 +64,10 @@ function getPageTitle(pathname: string, search: string): string {
     return 'CityFeedback'
 }
 
-export default function Header({ onMenuClick }: HeaderProps) {
-    const { pathname, search } = useLocation()
-    const { user, logout } = useAuth()
-    const { get } = useAuthenticatedApi()
+export default function Header({onMenuClick}: HeaderProps) {
+    const {pathname, search} = useLocation()
+    const {user, logout} = useAuth()
+    const {get} = useAuthenticatedApi()
     const userId = user?.userId
 
     const [profile, setProfile] = useState<UserProfile | null>(null)
@@ -143,7 +137,8 @@ export default function Header({ onMenuClick }: HeaderProps) {
     }
 
     return (
-        <header className="sticky top-0 z-20 flex h-[77px] items-center justify-between border-b border-slate-200 bg-white/95 px-4 backdrop-blur sm:px-7 lg:px-9">
+        <header
+            className="sticky top-0 z-20 flex h-[77px] items-center justify-between border-b border-slate-200 bg-white/95 px-4 backdrop-blur sm:px-7 lg:px-9">
             <div className="flex items-center gap-3">
                 <button
                     type="button"
@@ -151,7 +146,7 @@ export default function Header({ onMenuClick }: HeaderProps) {
                     aria-label="Navigation öffnen"
                     className="grid h-10 w-10 place-items-center rounded-lg border border-slate-200 text-slate-600 transition hover:bg-slate-50 lg:hidden"
                 >
-                    <Menu size={20} />
+                    <Menu size={20}/>
                 </button>
 
                 <div>
@@ -175,7 +170,7 @@ export default function Header({ onMenuClick }: HeaderProps) {
                             aria-expanded={isNotificationOpen}
                             className="relative grid h-10 w-10 place-items-center rounded-full text-slate-500 transition hover:bg-slate-100"
                         >
-                            <Bell size={19} />
+                            <Bell size={19}/>
 
                             <span
                                 aria-hidden="true"
@@ -201,7 +196,7 @@ export default function Header({ onMenuClick }: HeaderProps) {
                         )}
                     </div>
 
-                    <div className="hidden h-7 w-px bg-slate-200 sm:block" />
+                    <div className="hidden h-7 w-px bg-slate-200 sm:block"/>
 
                     <div className="relative">
                         <button
@@ -211,7 +206,8 @@ export default function Header({ onMenuClick }: HeaderProps) {
                             aria-expanded={isProfileOpen}
                             className="flex items-center gap-3 rounded-lg p-1.5 text-left transition hover:bg-slate-50"
                         >
-                            <div className="grid h-9 w-9 place-items-center rounded-full bg-[#E8F0FC] text-xs font-bold text-[#2457A6]">
+                            <div
+                                className="grid h-9 w-9 place-items-center rounded-full bg-[#E8F0FC] text-xs font-bold text-[#2457A6]">
                                 {userInitials}
                             </div>
 
@@ -243,7 +239,7 @@ export default function Header({ onMenuClick }: HeaderProps) {
                                     onClick={() => setIsProfileOpen(false)}
                                     className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-slate-600 transition hover:bg-slate-50"
                                 >
-                                    <CircleUserRound size={16} />
+                                    <CircleUserRound size={16}/>
                                     Mein Profil
                                 </Link>
 
@@ -253,7 +249,7 @@ export default function Header({ onMenuClick }: HeaderProps) {
                                     onClick={handleLogout}
                                     className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-red-600 transition hover:bg-red-50"
                                 >
-                                    <LogOut size={16} />
+                                    <LogOut size={16}/>
                                     Abmelden
                                 </button>
                             </div>

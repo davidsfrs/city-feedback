@@ -1,6 +1,6 @@
-import { Check, X } from 'lucide-react'
+import {Check, X} from 'lucide-react'
 
-import { feedbackStatusMeta, feedbackStatusTimelineSteps } from '../utils/feedbackStatus'
+import {feedbackStatusMeta, feedbackStatusTimelineSteps} from '../utils/feedbackStatus'
 
 type FeedbackStatusTimelineProps = {
     status: string
@@ -51,9 +51,9 @@ export default function FeedbackStatusTimeline({
                                     }`}
                                 >
                                     {completed ? (
-                                        <Check size={14} />
+                                        <Check size={14}/>
                                     ) : isCurrentRejection ? (
-                                        <X size={14} />
+                                        <X size={14}/>
                                     ) : (
                                         <span className="text-[10px] font-bold">
                                             {index + 1}

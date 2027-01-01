@@ -1,4 +1,4 @@
-import { getApiBaseUrl } from './apiConfig'
+import {getApiBaseUrl} from './apiConfig'
 import {ApiError} from "./apiError.ts";
 
 type HttpMethod = 'GET' | 'POST' | 'PATCH'
@@ -22,7 +22,7 @@ async function request<T>(
 
     const options: RequestInit = {
         method,
-        ...(Object.keys(headers).length > 0 && { headers }),
+        ...(Object.keys(headers).length > 0 && {headers}),
         ...(body !== undefined && {
             body: JSON.stringify(body),
         }),

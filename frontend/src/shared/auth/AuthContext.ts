@@ -1,5 +1,5 @@
-import { createContext } from 'react'
-import type { AuthResponse, AuthUser } from './authTypes'
+import {createContext} from 'react'
+import type {AuthResponse, AuthUser} from './authTypes'
 
 type AuthContextValue = {
     token: string | null

@@ -1,11 +1,11 @@
-import { render, screen } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import {render, screen} from '@testing-library/react'
+import {describe, expect, it} from 'vitest'
 
 import FeedbackStatusTimeline from '../../src/features/feedbackmanagement/components/FeedbackStatusTimeline'
 
 describe('FeedbackStatusTimeline', () => {
     it('shows a rejected status in red with an X icon', () => {
-        render(<FeedbackStatusTimeline status="REJECTED" />)
+        render(<FeedbackStatusTimeline status="REJECTED"/>)
 
         const rejectedLabel = screen.getByText('Abgelehnt')
         expect(rejectedLabel).toHaveClass('text-red-700')
@@ -22,7 +22,7 @@ describe('FeedbackStatusTimeline', () => {
     })
 
     it('marks previous steps as completed when a feedback is rejected', () => {
-        render(<FeedbackStatusTimeline status="REJECTED" />)
+        render(<FeedbackStatusTimeline status="REJECTED"/>)
 
         const submittedLabel = screen.getByText('Eingereicht')
         const reviewLabel = screen.getByText('Wird geprüft')
@@ -46,7 +46,7 @@ describe('FeedbackStatusTimeline', () => {
     })
 
     it('keeps the active regular status blue', () => {
-        render(<FeedbackStatusTimeline status="IN_PROGRESS" />)
+        render(<FeedbackStatusTimeline status="IN_PROGRESS"/>)
 
         const currentLabel = screen.getByText('In Bearbeitung')
         expect(currentLabel).toHaveClass('text-slate-700')

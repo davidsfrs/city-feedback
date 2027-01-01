@@ -1,10 +1,10 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { fireEvent, render, screen } from '@testing-library/react'
-import { MemoryRouter } from 'react-router'
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
+import {fireEvent, render, screen} from '@testing-library/react'
+import {MemoryRouter} from 'react-router'
 
 import Header from '../../src/layouts/Header'
-import { AuthProvider } from '../../src/shared/auth/AuthProvider'
-import { apiClient } from '../../src/shared/api/apiClient'
+import {AuthProvider} from '../../src/shared/auth/AuthProvider'
+import {apiClient} from '../../src/shared/api/apiClient'
 
 const profile = {
     id: 'citizen-123',
@@ -33,7 +33,7 @@ function renderHeader(
     return render(
         <MemoryRouter initialEntries={[initialEntry]}>
             <AuthProvider>
-                <Header onMenuClick={onMenuClick} />
+                <Header onMenuClick={onMenuClick}/>
             </AuthProvider>
         </MemoryRouter>,
     )
@@ -55,7 +55,7 @@ describe('Header', () => {
         renderHeader()
 
         expect(
-            screen.getByRole('heading', { name: 'Übersicht' }),
+            screen.getByRole('heading', {name: 'Übersicht'}),
         ).toBeInTheDocument()
 
         expect(
@@ -73,7 +73,7 @@ describe('Header', () => {
         renderHeader('/citizen?view=all')
 
         expect(
-            screen.getByRole('heading', { name: 'Meine Anliegen' }),
+            screen.getByRole('heading', {name: 'Meine Anliegen'}),
         ).toBeInTheDocument()
     })
 
@@ -81,7 +81,7 @@ describe('Header', () => {
         renderHeader('/citizen/feedback/new')
 
         expect(
-            screen.getByRole('heading', { name: 'Anliegen melden' }),
+            screen.getByRole('heading', {name: 'Anliegen melden'}),
         ).toBeInTheDocument()
     })
 
@@ -127,11 +127,11 @@ describe('Header', () => {
         fireEvent.click(profileButton)
 
         expect(
-            screen.getByRole('menuitem', { name: /Mein Profil/ }),
+            screen.getByRole('menuitem', {name: /Mein Profil/}),
         ).toBeInTheDocument()
 
         fireEvent.click(
-            screen.getByRole('menuitem', { name: /Abmelden/ }),
+            screen.getByRole('menuitem', {name: /Abmelden/}),
         )
 
         expect(

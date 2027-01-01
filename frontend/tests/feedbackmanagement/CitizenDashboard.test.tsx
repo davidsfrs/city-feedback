@@ -1,10 +1,10 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { render, screen, within } from '@testing-library/react'
-import { MemoryRouter } from 'react-router'
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
+import {render, screen, within} from '@testing-library/react'
+import {MemoryRouter} from 'react-router'
 
 import CitizenDashboard from '../../src/features/feedbackmanagement/pages/CitizenDashboard'
-import { AuthProvider } from '../../src/shared/auth/AuthProvider'
-import { apiClient } from '../../src/shared/api/apiClient'
+import {AuthProvider} from '../../src/shared/auth/AuthProvider'
+import {apiClient} from '../../src/shared/api/apiClient'
 
 const categories = [
     {
@@ -73,7 +73,7 @@ function renderCitizenDashboard() {
     return render(
         <MemoryRouter initialEntries={['/citizen']}>
             <AuthProvider>
-                <CitizenDashboard />
+                <CitizenDashboard/>
             </AuthProvider>
         </MemoryRouter>,
     )

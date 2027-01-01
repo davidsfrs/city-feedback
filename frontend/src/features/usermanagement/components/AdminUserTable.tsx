@@ -1,6 +1,6 @@
-import { Users, UserCheck, UserX } from 'lucide-react'
-import type { UserRole } from '../api/useAdminUsersApi'
-import type { UserProfile } from '../types/profileTypes'
+import {UserCheck, Users, UserX} from 'lucide-react'
+import type {UserRole} from '../api/useAdminUsersApi'
+import type {UserProfile} from '../types/profileTypes'
 
 type AdminUserTableProps = {
     users: UserProfile[]
@@ -139,7 +139,7 @@ export default function AdminUserTable({
                                     <select
                                         aria-label={`Benutzerrolle von ${user.firstName} ${user.lastName}`}
                                         value={user.role}
-                                        disabled={isUpdating|| isLastActiveAdmin}
+                                        disabled={isUpdating || isLastActiveAdmin}
                                         aria-describedby={
                                             isLastActiveAdmin
                                                 ? `last-active-admin-${user.id}`

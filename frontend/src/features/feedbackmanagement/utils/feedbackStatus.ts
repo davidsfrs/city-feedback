@@ -46,23 +46,23 @@ export const feedbackStatusTransitions: Record<
     string,
     FeedbackStatusTransition[]
 > = {
-    SUBMITTED: [{ value: 'UNDER_REVIEW', label: 'Wird geprüft' }],
+    SUBMITTED: [{value: 'UNDER_REVIEW', label: 'Wird geprüft'}],
     UNDER_REVIEW: [
-        { value: 'ACCEPTED', label: 'Angenommen' },
-        { value: 'REJECTED', label: 'Abgelehnt' },
+        {value: 'ACCEPTED', label: 'Angenommen'},
+        {value: 'REJECTED', label: 'Abgelehnt'},
     ],
-    ACCEPTED: [{ value: 'IN_PROGRESS', label: 'In Bearbeitung' }],
-    IN_PROGRESS: [{ value: 'RESOLVED', label: 'Erledigt' }],
+    ACCEPTED: [{value: 'IN_PROGRESS', label: 'In Bearbeitung'}],
+    IN_PROGRESS: [{value: 'RESOLVED', label: 'Erledigt'}],
     REJECTED: [],
     RESOLVED: [],
 }
 
 export const feedbackStatusTimelineSteps = [
-    { value: 'SUBMITTED', label: feedbackStatusMeta.SUBMITTED.label },
-    { value: 'UNDER_REVIEW', label: feedbackStatusMeta.UNDER_REVIEW.label },
-    { value: 'ACCEPTED', label: feedbackStatusMeta.ACCEPTED.label },
-    { value: 'IN_PROGRESS', label: feedbackStatusMeta.IN_PROGRESS.label },
-    { value: 'RESOLVED', label: feedbackStatusMeta.RESOLVED.label },
+    {value: 'SUBMITTED', label: feedbackStatusMeta.SUBMITTED.label},
+    {value: 'UNDER_REVIEW', label: feedbackStatusMeta.UNDER_REVIEW.label},
+    {value: 'ACCEPTED', label: feedbackStatusMeta.ACCEPTED.label},
+    {value: 'IN_PROGRESS', label: feedbackStatusMeta.IN_PROGRESS.label},
+    {value: 'RESOLVED', label: feedbackStatusMeta.RESOLVED.label},
 ]
 
 export function getFeedbackStatusMeta(status: string): FeedbackStatusMeta {

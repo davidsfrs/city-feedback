@@ -1,7 +1,7 @@
-import { useState, type FormEvent } from 'react'
-import { X } from 'lucide-react'
-import type { Category } from '../types/category'
-import type { CreateCategoryRequest } from '../api/useAdminCategoriesApi'
+import {type FormEvent, useState} from 'react'
+import {X} from 'lucide-react'
+import type {Category} from '../types/category'
+import type {CreateCategoryRequest} from '../api/useAdminCategoriesApi'
 
 type CategoryFormModalProps = {
     category: Category | null
@@ -96,7 +96,7 @@ export default function CategoryFormModal({
                         disabled={isSaving}
                         className="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 disabled:cursor-not-allowed disabled:opacity-50"
                     >
-                        <X size={18} aria-hidden="true" />
+                        <X size={18} aria-hidden="true"/>
                     </button>
                 </div>
 
@@ -168,7 +168,8 @@ export default function CategoryFormModal({
                         </p>
                     )}
 
-                    <div className="mt-6 flex flex-col-reverse gap-3 border-t border-slate-100 pt-5 sm:flex-row sm:justify-end">
+                    <div
+                        className="mt-6 flex flex-col-reverse gap-3 border-t border-slate-100 pt-5 sm:flex-row sm:justify-end">
                         <button
                             type="button"
                             onClick={onClose}

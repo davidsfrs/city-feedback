@@ -1,10 +1,10 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { fireEvent, render, screen } from '@testing-library/react'
-import { MemoryRouter } from 'react-router'
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
+import {fireEvent, render, screen} from '@testing-library/react'
+import {MemoryRouter} from 'react-router'
 
 import FeedbackComments from '../../src/features/feedbackmanagement/components/FeedbackComments'
-import { AuthProvider } from '../../src/shared/auth/AuthProvider'
-import { apiClient } from '../../src/shared/api/apiClient'
+import {AuthProvider} from '../../src/shared/auth/AuthProvider'
+import {apiClient} from '../../src/shared/api/apiClient'
 
 type RenderOptions = {
     role?: 'CITIZEN' | 'STAFF' | 'ADMIN'
@@ -29,7 +29,7 @@ function renderFeedbackComments({
     return render(
         <MemoryRouter>
             <AuthProvider>
-                <FeedbackComments feedbackId="feedback-123" />
+                <FeedbackComments feedbackId="feedback-123"/>
             </AuthProvider>
         </MemoryRouter>,
     )
@@ -145,11 +145,11 @@ describe('FeedbackComments', () => {
         await screen.findByText('Noch keine Kommentare vorhanden.')
 
         fireEvent.change(screen.getByLabelText('Kommentar hinzufügen'), {
-            target: { value: 'Vielen Dank für die Rückmeldung.' },
+            target: {value: 'Vielen Dank für die Rückmeldung.'},
         })
 
         fireEvent.click(
-            screen.getByRole('button', { name: 'Kommentar senden' }),
+            screen.getByRole('button', {name: 'Kommentar senden'}),
         )
 
         expect(
@@ -169,7 +169,7 @@ describe('FeedbackComments', () => {
 
         expect(postSpy).toHaveBeenCalledWith(
             '/api/feedbacks/feedback-123/comments',
-            { content: 'Vielen Dank für die Rückmeldung.' },
+            {content: 'Vielen Dank für die Rückmeldung.'},
             'jwt-test-token',
         )
     })
@@ -190,7 +190,7 @@ describe('FeedbackComments', () => {
 
         vi.spyOn(apiClient, 'get').mockResolvedValue(comments as never)
 
-        renderFeedbackComments({ role: 'CITIZEN', userId: 'citizen-123' })
+        renderFeedbackComments({role: 'CITIZEN', userId: 'citizen-123'})
 
         expect(
             await screen.findByText('Ihre Meldung wird bearbeitet.'),
@@ -221,7 +221,7 @@ describe('FeedbackComments', () => {
 
         vi.spyOn(apiClient, 'get').mockResolvedValue(comments as never)
 
-        renderFeedbackComments({ role: 'STAFF', userId: 'staff-123' })
+        renderFeedbackComments({role: 'STAFF', userId: 'staff-123'})
 
         expect(
             await screen.findByText('Vielen Dank für die Rückmeldung!'),
@@ -254,7 +254,7 @@ describe('FeedbackComments', () => {
 
         vi.spyOn(apiClient, 'get').mockResolvedValue(comments as never)
 
-        renderFeedbackComments({ role: 'STAFF', userId: 'staff-123' })
+        renderFeedbackComments({role: 'STAFF', userId: 'staff-123'})
 
         expect(
             await screen.findByText('Die Arbeiten haben begonnen.'),
@@ -291,11 +291,11 @@ describe('FeedbackComments', () => {
         await screen.findByText('Noch keine Kommentare vorhanden.')
 
         fireEvent.change(screen.getByLabelText('Kommentar hinzufügen'), {
-            target: { value: 'Ein neuer Kommentar.' },
+            target: {value: 'Ein neuer Kommentar.'},
         })
 
         fireEvent.click(
-            screen.getByRole('button', { name: 'Kommentar senden' }),
+            screen.getByRole('button', {name: 'Kommentar senden'}),
         )
 
         expect(await screen.findByRole('alert')).toHaveTextContent(

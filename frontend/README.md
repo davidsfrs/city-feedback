@@ -4,16 +4,20 @@ This template provides a minimal setup to get React working in Vite with HMR and
 
 Currently, two official plugins are available:
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react)
+  uses [Oxc](https://oxc.rs)
+- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc)
+  uses [SWC](https://swc.rs/)
 
 ## React Compiler
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it,
+see [this documentation](https://react.dev/learn/react-compiler/installation).
 
 ## Expanding the Oxlint configuration
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
+If you are developing a production application, we recommend enabling type-aware lint rules by installing
+`oxlint-tsgolint` and editing `.oxlintrc.json`:
 
 ```json
 {
@@ -29,13 +33,15 @@ If you are developing a production application, we recommend enabling type-aware
 }
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and
+categories.
 
 ## Testing
 
 The frontend uses Vitest and React Testing Library for unit and component testing.
 
 ### Testing Stack
+
 - Vitest
 - React Testing Library
 - jsdom
@@ -97,17 +103,20 @@ All methods support generic response types and return `Promise<T | null | undefi
 
 HTTP and network failures are represented by `ApiError`.
 
-HTTP errors preserve the response status code and the backend error message, if available. Network errors have no HTTP status code.
+HTTP errors preserve the response status code and the backend error message, if available. Network errors have no HTTP
+status code.
 
 ### Local Development
 
 - Backend: `http://localhost:8080`
 - Frontend: `http://localhost:5173`
 
-The backend must be running with the appropriate environment configuration. Activate the Spring Boot `dev` profile to initialize development data, including the development admin account.
+The backend must be running with the appropriate environment configuration. Activate the Spring Boot `dev` profile to
+initialize development data, including the development admin account.
 
 ### Testing
 
 The API client is tested using Vitest and mocked HTTP requests.
 
-Manual integration testing has successfully verified GET, POST and PATCH requests, JWT authentication, HTTP error handling and CORS compatibility with the local Spring Boot backend.
+Manual integration testing has successfully verified GET, POST and PATCH requests, JWT authentication, HTTP error
+handling and CORS compatibility with the local Spring Boot backend.

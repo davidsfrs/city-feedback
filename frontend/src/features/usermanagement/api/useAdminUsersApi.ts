@@ -1,11 +1,11 @@
-import { useCallback } from 'react'
-import { useAuthenticatedApi } from '../../../shared/api/useAuthenticatedApi'
-import type { UserProfile } from '../types/profileTypes'
+import {useCallback} from 'react'
+import {useAuthenticatedApi} from '../../../shared/api/useAuthenticatedApi'
+import type {UserProfile} from '../types/profileTypes'
 
 export type UserRole = 'CITIZEN' | 'STAFF' | 'ADMIN'
 
 export function useAdminUsersApi() {
-    const { get, patch } = useAuthenticatedApi()
+    const {get, patch} = useAuthenticatedApi()
 
     const getAllUsers = useCallback(
         () => get<UserProfile[]>('/api/admin/users'),
@@ -14,7 +14,7 @@ export function useAdminUsersApi() {
 
     const changeUserRole = useCallback(
         (userId: string, role: UserRole) =>
-            patch<void>(`/api/admin/users/${userId}/role`, { role }),
+            patch<void>(`/api/admin/users/${userId}/role`, {role}),
         [patch],
     )
 
@@ -30,5 +30,5 @@ export function useAdminUsersApi() {
         [patch],
     )
 
-    return { getAllUsers, changeUserRole, activateUser, deactivateUser }
+    return {getAllUsers, changeUserRole, activateUser, deactivateUser}
 }

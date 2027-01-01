@@ -1,10 +1,7 @@
-import { describe, expect, it } from 'vitest'
+import {describe, expect, it} from 'vitest'
 
-import type { Feedback } from '../../src/features/feedbackmanagement/types/feedback'
-import {
-    countFeedbacksByStatus,
-    filterFeedbacks,
-} from '../../src/features/feedbackmanagement/utils/feedbackUtils'
+import type {Feedback} from '../../src/features/feedbackmanagement/types/feedback'
+import {countFeedbacksByStatus, filterFeedbacks,} from '../../src/features/feedbackmanagement/utils/feedbackUtils'
 
 function createFeedback(
     id: string,

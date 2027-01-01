@@ -1,8 +1,8 @@
-import { useEffect, useState, type FormEvent } from 'react'
-import { ArrowLeft, AlertCircle, Check } from 'lucide-react'
-import { Link, useNavigate } from 'react-router'
+import {type FormEvent, useEffect, useState} from 'react'
+import {AlertCircle, ArrowLeft, Check} from 'lucide-react'
+import {Link, useNavigate} from 'react-router'
 
-import { useAuthenticatedApi } from '../../../shared/api/useAuthenticatedApi'
+import {useAuthenticatedApi} from '../../../shared/api/useAuthenticatedApi'
 
 type Category = {
     categoryId: string
@@ -12,7 +12,7 @@ type Category = {
 }
 
 export default function CreateFeedbackPage() {
-    const { get, post } = useAuthenticatedApi()
+    const {get, post} = useAuthenticatedApi()
     const navigate = useNavigate()
 
     const [categories, setCategories] = useState<Category[]>([])
@@ -98,7 +98,7 @@ export default function CreateFeedbackPage() {
                 to="/citizen"
                 className="mb-5 flex w-fit items-center gap-2 text-sm font-semibold text-slate-500 transition hover:text-[#2457A6]"
             >
-                <ArrowLeft size={16} />
+                <ArrowLeft size={16}/>
                 Zurück
             </Link>
 
@@ -151,7 +151,7 @@ export default function CreateFeedbackPage() {
                                 id="title-error"
                                 className="mt-1 flex items-center gap-1 text-xs text-red-600"
                             >
-                                <AlertCircle size={12} />
+                                <AlertCircle size={12}/>
                                 Bitte geben Sie einen Titel ein.
                             </span>
                         )}
@@ -190,11 +190,11 @@ export default function CreateFeedbackPage() {
                                     className="flex items-center gap-1 text-xs text-red-600"
                                     role="alert"
                                 >
-                                    <AlertCircle size={12} />
+                                    <AlertCircle size={12}/>
                                     Bitte beschreiben Sie Ihr Anliegen.
                                 </span>
                             ) : (
-                                <span />
+                                <span/>
                             )}
 
                             <span
@@ -253,7 +253,7 @@ export default function CreateFeedbackPage() {
                                 id="category-error"
                                 className="mt-1 flex items-center gap-1 text-xs text-red-600"
                             >
-                                <AlertCircle size={12} />
+                                <AlertCircle size={12}/>
                                 Bitte wählen Sie eine Kategorie.
                             </span>
                         )}
@@ -287,7 +287,7 @@ export default function CreateFeedbackPage() {
                         }
                         className="btn-primary disabled:cursor-not-allowed disabled:opacity-50"
                     >
-                        <Check size={17} />
+                        <Check size={17}/>
                         {isSubmitting
                             ? 'Wird eingereicht ...'
                             : 'Anliegen einreichen'}

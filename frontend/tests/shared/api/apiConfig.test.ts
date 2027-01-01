@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import {afterEach, describe, expect, it, vi} from 'vitest'
 import {getApiBaseUrl} from "../../../src/shared/api/apiConfig.ts";
 
 describe('API configuration', () => {

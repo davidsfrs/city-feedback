@@ -1,7 +1,7 @@
-import { useEffect, useState, type SubmitEvent } from 'react'
-import { useAuth } from '../../../shared/auth/useAuth'
+import {type SubmitEvent, useEffect, useState} from 'react'
+import {useAuth} from '../../../shared/auth/useAuth'
 import {getOwnProfile, updateOwnProfile} from '../api/profileApi'
-import type { UserProfile } from '../types/profileTypes'
+import type {UserProfile} from '../types/profileTypes'
 
 const roleLabels: Record<string, string> = {
     CITIZEN: 'Bürger',
@@ -12,7 +12,7 @@ const inputClassName =
     'mt-2 h-12 w-full rounded-lg border border-slate-200 bg-white px-4 text-sm font-normal text-[#172B4D] outline-none transition focus:border-[#2457A6] focus:ring-3 focus:ring-blue-100'
 
 export default function ProfilePage() {
-    const { token } = useAuth()
+    const {token} = useAuth()
     const [profile, setProfile] = useState<UserProfile | null>(null)
     const [loadError, setLoadError] = useState(false)
     const [saveSuccess, setSaveSuccess] = useState(false)
@@ -53,9 +53,9 @@ export default function ProfilePage() {
     if (loadError) {
         return (
             <div className="mx-auto max-w-2xl">
-            <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-                Das Profil konnte nicht geladen werden.
-            </p>
+                <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                    Das Profil konnte nicht geladen werden.
+                </p>
             </div>
         )
     }
@@ -79,7 +79,7 @@ export default function ProfilePage() {
 
         setProfile((currentProfile) =>
             currentProfile
-                ? { ...currentProfile, [field]: value }
+                ? {...currentProfile, [field]: value}
                 : null,
         )
     }

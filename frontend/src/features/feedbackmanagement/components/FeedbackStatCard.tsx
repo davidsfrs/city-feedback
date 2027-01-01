@@ -1,4 +1,4 @@
-import type { LucideIcon } from 'lucide-react'
+import type {LucideIcon} from 'lucide-react'
 
 type FeedbackStatCardProps = {
     id: string
@@ -18,13 +18,13 @@ const statTones = {
 }
 
 export default function FeedbackStatCard({
-    id,
-    label,
-    value,
-    icon: Icon,
-    tone = 'blue',
-    hint,
-}: FeedbackStatCardProps) {
+                                             id,
+                                             label,
+                                             value,
+                                             icon: Icon,
+                                             tone = 'blue',
+                                             hint,
+                                         }: FeedbackStatCardProps) {
     return (
         <div
             data-testid={id}
@@ -44,7 +44,7 @@ export default function FeedbackStatCard({
                 <div
                     className={`grid h-11 w-11 place-items-center rounded-xl ${statTones[tone]}`}
                 >
-                    <Icon size={21} />
+                    <Icon size={21}/>
                 </div>
             </div>
 

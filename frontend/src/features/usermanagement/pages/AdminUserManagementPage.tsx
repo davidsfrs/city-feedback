@@ -1,15 +1,15 @@
-import { useEffect, useState } from 'react'
-import { AlertCircle, CheckCircle2 } from 'lucide-react'
+import {useEffect, useState} from 'react'
+import {AlertCircle, CheckCircle2} from 'lucide-react'
 
-import { useAdminUsersApi, type UserRole } from '../api/useAdminUsersApi'
+import {useAdminUsersApi, type UserRole} from '../api/useAdminUsersApi'
 import AdminStatistics from '../components/AdminStatistics'
 import AdminUserTable from '../components/AdminUserTable'
-import type { UserProfile } from '../types/profileTypes'
-import { useAuth } from '../../../shared/auth/useAuth'
-import { ApiError } from '../../../shared/api/apiError'
+import type {UserProfile} from '../types/profileTypes'
+import {useAuth} from '../../../shared/auth/useAuth'
+import {ApiError} from '../../../shared/api/apiError'
 
 export default function AdminUserManagementPage() {
-    const { user: currentUser } = useAuth()
+    const {user: currentUser} = useAuth()
     const {
         getAllUsers,
         changeUserRole,
@@ -180,7 +180,7 @@ export default function AdminUserManagementPage() {
                     role="alert"
                     className="flex items-center gap-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
                 >
-                    <AlertCircle size={18} aria-hidden="true" />
+                    <AlertCircle size={18} aria-hidden="true"/>
                     Die Benutzer konnten nicht geladen werden.
                 </p>
             )}
@@ -215,7 +215,7 @@ export default function AdminUserManagementPage() {
                         </p>
                     )}
 
-                    <AdminStatistics users={users} />
+                    <AdminStatistics users={users}/>
 
                     <div className="mt-8">
                         <AdminUserTable

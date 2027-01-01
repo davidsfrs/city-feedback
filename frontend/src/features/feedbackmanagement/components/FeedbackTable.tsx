@@ -1,7 +1,7 @@
-import { ArrowRight } from 'lucide-react'
-import { Link } from 'react-router'
+import {ArrowRight} from 'lucide-react'
+import {Link} from 'react-router'
 
-import type { Feedback } from '../types/feedback'
+import type {Feedback} from '../types/feedback'
 import FeedbackStatusBadge from './FeedbackStatusBadge'
 
 type FeedbackTableProps = {
@@ -15,14 +15,14 @@ type FeedbackTableProps = {
 }
 
 export default function FeedbackTable({
-    items,
-    categoryNames,
-    getDetailPath,
-    identifierDisplay = 'full',
-    testIdPrefix,
-    compact = false,
-    dateLabel = 'Datum',
-}: FeedbackTableProps) {
+                                          items,
+                                          categoryNames,
+                                          getDetailPath,
+                                          identifierDisplay = 'full',
+                                          testIdPrefix,
+                                          compact = false,
+                                          dateLabel = 'Datum',
+                                      }: FeedbackTableProps) {
     const gridColumns = compact
         ? 'md:grid-cols-[1.7fr_1fr_120px_140px_24px]'
         : 'md:grid-cols-[1.7fr_1fr_.8fr_.8fr_40px]'
@@ -36,7 +36,7 @@ export default function FeedbackTable({
                 <span>Kategorie</span>
                 <span>{dateLabel}</span>
                 <span>Status</span>
-                <span />
+                <span/>
             </div>
 
             {items.map((feedback) => {
@@ -78,7 +78,7 @@ export default function FeedbackTable({
                         </div>
 
                         <div>
-                            <FeedbackStatusBadge status={feedback.status} />
+                            <FeedbackStatusBadge status={feedback.status}/>
                         </div>
 
                         <ArrowRight

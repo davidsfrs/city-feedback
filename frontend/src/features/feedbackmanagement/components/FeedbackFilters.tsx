@@ -1,7 +1,7 @@
-import { Search } from 'lucide-react'
+import {Search} from 'lucide-react'
 
-import type { Category } from '../types/category'
-import { feedbackStatusOptions } from '../utils/feedbackStatus'
+import type {Category} from '../types/category'
+import {feedbackStatusOptions} from '../utils/feedbackStatus'
 
 type FeedbackFiltersProps = {
     search: string
@@ -15,15 +15,15 @@ type FeedbackFiltersProps = {
 }
 
 export default function FeedbackFilters({
-    search,
-    selectedStatus,
-    selectedCategory,
-    categories,
-    searchPlaceholder,
-    onSearchChange,
-    onStatusChange,
-    onCategoryChange,
-}: FeedbackFiltersProps) {
+                                            search,
+                                            selectedStatus,
+                                            selectedCategory,
+                                            categories,
+                                            searchPlaceholder,
+                                            onSearchChange,
+                                            onStatusChange,
+                                            onCategoryChange,
+                                        }: FeedbackFiltersProps) {
     return (
         <div className="mb-5 flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 md:flex-row">
             <div className="relative flex-1">

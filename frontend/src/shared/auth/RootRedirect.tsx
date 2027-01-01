@@ -1,5 +1,5 @@
-import { Navigate } from 'react-router'
-import { useAuth } from './useAuth'
+import {Navigate} from 'react-router'
+import {useAuth} from './useAuth'
 
 const dashboardPaths: Record<string, string> = {
     CITIZEN: '/citizen',
@@ -8,13 +8,13 @@ const dashboardPaths: Record<string, string> = {
 }
 
 export default function RootRedirect() {
-    const { user } = useAuth()
+    const {user} = useAuth()
 
     if (!user) {
-        return <Navigate to="/login" replace />
+        return <Navigate to="/login" replace/>
     }
 
     const targetPath = dashboardPaths[user.role] ?? '/login'
 
-    return <Navigate to={targetPath} replace />
+    return <Navigate to={targetPath} replace/>
 }

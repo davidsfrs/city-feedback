@@ -1,11 +1,5 @@
-import {
-    BarChart3,
-    CircleUserRound,
-    FileText,
-    UserCog,
-    Users,
-} from 'lucide-react'
-import type { UserProfile } from '../types/profileTypes'
+import {BarChart3, CircleUserRound, FileText, UserCog, Users,} from 'lucide-react'
+import type {UserProfile} from '../types/profileTypes'
 
 type AdminStatisticsProps = {
     users: UserProfile[]
@@ -102,7 +96,7 @@ export default function AdminStatistics({
                             <div
                                 className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl ${statistic.iconClassName}`}
                             >
-                                <Icon size={21} aria-hidden="true" />
+                                <Icon size={21} aria-hidden="true"/>
                             </div>
                         </div>
                         <p className="mt-3 text-xs text-slate-400">

@@ -1,10 +1,10 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { render, screen } from '@testing-library/react'
-import { MemoryRouter, Route, Routes } from 'react-router'
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
+import {render, screen} from '@testing-library/react'
+import {MemoryRouter, Route, Routes} from 'react-router'
 
 import FeedbackDetailPage from '../../src/features/feedbackmanagement/pages/FeedbackDetailPage'
-import { AuthProvider } from '../../src/shared/auth/AuthProvider'
-import { apiClient } from '../../src/shared/api/apiClient'
+import {AuthProvider} from '../../src/shared/auth/AuthProvider'
+import {apiClient} from '../../src/shared/api/apiClient'
 
 const feedback = {
     id: 'feedback-123',
@@ -53,7 +53,7 @@ function renderFeedbackDetailPage() {
                 <Routes>
                     <Route
                         path="/citizen/feedback/:feedbackId"
-                        element={<FeedbackDetailPage />}
+                        element={<FeedbackDetailPage/>}
                     />
                 </Routes>
             </AuthProvider>
@@ -94,11 +94,11 @@ describe('FeedbackDetailPage', () => {
         expect(screen.getByText('Anna Weber')).toBeInTheDocument()
 
         expect(
-            screen.getByRole('heading', { name: 'Statusverlauf' }),
+            screen.getByRole('heading', {name: 'Statusverlauf'}),
         ).toBeInTheDocument()
 
         expect(
-            screen.getByRole('heading', { name: 'Eingereicht von' }),
+            screen.getByRole('heading', {name: 'Eingereicht von'}),
         ).toBeInTheDocument()
 
         expect(getSpy).toHaveBeenCalledWith(
@@ -158,7 +158,7 @@ describe('FeedbackDetailPage', () => {
         renderFeedbackDetailPage()
 
         expect(
-            await screen.findByText('Abgelehnt', { selector: 'p' }),
+            await screen.findByText('Abgelehnt', {selector: 'p'}),
         ).toBeInTheDocument()
 
         expect(screen.getByText('Eingereicht')).toBeInTheDocument()

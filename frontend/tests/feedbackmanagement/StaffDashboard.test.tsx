@@ -1,10 +1,10 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { render, screen } from '@testing-library/react'
-import { MemoryRouter } from 'react-router'
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
+import {render, screen} from '@testing-library/react'
+import {MemoryRouter} from 'react-router'
 
 import StaffDashboard from '../../src/features/feedbackmanagement/pages/StaffDashboard'
-import { AuthProvider } from '../../src/shared/auth/AuthProvider'
-import { apiClient } from '../../src/shared/api/apiClient'
+import {AuthProvider} from '../../src/shared/auth/AuthProvider'
+import {apiClient} from '../../src/shared/api/apiClient'
 
 const categories = [
     {
@@ -118,7 +118,7 @@ function renderStaffDashboard() {
     return render(
         <MemoryRouter initialEntries={['/staff']}>
             <AuthProvider>
-                <StaffDashboard />
+                <StaffDashboard/>
             </AuthProvider>
         </MemoryRouter>,
     )

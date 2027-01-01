@@ -1,5 +1,5 @@
-import { Routes, Route } from 'react-router'
-import { AuthProvider } from './shared/auth/AuthProvider'
+import {Route, Routes} from 'react-router'
+import {AuthProvider} from './shared/auth/AuthProvider'
 import AuthLayout from './layouts/AuthLayout'
 import DashboardLayout from './layouts/DashboardLayout'
 import LoginPage from './features/usermanagement/pages/LoginPage'
@@ -24,16 +24,16 @@ export default function App() {
         <AuthProvider>
             <Routes>
                 {/* Authentifizierung */}
-                <Route element={<AuthLayout />}>
-                    <Route path="/login" element={<LoginPage />} />
-                    <Route path="/register" element={<RegisterPage />} />
+                <Route element={<AuthLayout/>}>
+                    <Route path="/login" element={<LoginPage/>}/>
+                    <Route path="/register" element={<RegisterPage/>}/>
                 </Route>
 
                 {/* Einstiegspunkt */}
-                <Route path="/" element={<RootRedirect />} />
+                <Route path="/" element={<RootRedirect/>}/>
 
                 {/* Dashboard */}
-                <Route element={<DashboardLayout />}>
+                <Route element={<DashboardLayout/>}>
                     {/* Profil bleibt für alle angemeldeten Benutzer erreichbar. */}
                     <Route
                         element={
@@ -42,51 +42,51 @@ export default function App() {
                             />
                         }
                     >
-                        <Route path="/profile" element={<ProfilePage />} />
+                        <Route path="/profile" element={<ProfilePage/>}/>
                     </Route>
 
                     {/* Bürgerbereich */}
-                    <Route element={<ProtectedRoute allowedRoles={['CITIZEN']} />}>
-                        <Route path="/citizen" element={<CitizenDashboard />} />
+                    <Route element={<ProtectedRoute allowedRoles={['CITIZEN']}/>}>
+                        <Route path="/citizen" element={<CitizenDashboard/>}/>
                         <Route
                             path="/citizen/feedback/new"
-                            element={<CreateFeedbackPage />}
+                            element={<CreateFeedbackPage/>}
                         />
                         <Route
                             path="/citizen/feedback/:feedbackId"
-                            element={<FeedbackDetailPage />}
+                            element={<FeedbackDetailPage/>}
                         />
                         <Route
                             path="/citizen/feedback"
-                            element={<MyFeedbackPage />}
+                            element={<MyFeedbackPage/>}
                         />
                     </Route>
 
                     {/* Mitarbeiterbereich */}
-                    <Route element={<ProtectedRoute allowedRoles={['STAFF']} />}>
-                        <Route path="/staff" element={<StaffDashboard />} />
-                        <Route path="/staff/feedback" element={<StaffFeedbackListPage />} />
+                    <Route element={<ProtectedRoute allowedRoles={['STAFF']}/>}>
+                        <Route path="/staff" element={<StaffDashboard/>}/>
+                        <Route path="/staff/feedback" element={<StaffFeedbackListPage/>}/>
                         <Route
                             path="/staff/feedback/:feedbackId"
-                            element={<StaffFeedbackDetailPage />}
+                            element={<StaffFeedbackDetailPage/>}
                         />
                     </Route>
 
                     {/* Administration */}
-                    <Route element={<ProtectedRoute allowedRoles={['ADMIN']} />}>
-                        <Route path="/admin" element={<AdminDashboard />} />
+                    <Route element={<ProtectedRoute allowedRoles={['ADMIN']}/>}>
+                        <Route path="/admin" element={<AdminDashboard/>}/>
                         <Route
                             path="/admin/users"
-                            element={<AdminUserManagementPage />}
+                            element={<AdminUserManagementPage/>}
                         />
                         <Route
                             path="/admin/categories"
-                            element={<CategoryManagementPage />}
+                            element={<CategoryManagementPage/>}
                         />
                     </Route>
                 </Route>
 
-                <Route path="*" element={<NotFoundPage />} />
+                <Route path="*" element={<NotFoundPage/>}/>
             </Routes>
         </AuthProvider>
     )

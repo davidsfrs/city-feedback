@@ -1,10 +1,10 @@
-import { Building2 } from 'lucide-react'
+import {Building2} from 'lucide-react'
 
 type BrandLogoProps = {
     light?: boolean
 }
 
-export default function BrandLogo({ light = false }: BrandLogoProps) {
+export default function BrandLogo({light = false}: BrandLogoProps) {
     return (
         <div className="flex items-center gap-3">
             <div
@@ -14,7 +14,7 @@ export default function BrandLogo({ light = false }: BrandLogoProps) {
                         : 'bg-[#2457A6] text-white'
                 }`}
             >
-                <Building2 size={22} strokeWidth={2.2} />
+                <Building2 size={22} strokeWidth={2.2}/>
             </div>
 
             <div>

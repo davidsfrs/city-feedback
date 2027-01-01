@@ -1,10 +1,10 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { fireEvent, render, screen } from '@testing-library/react'
-import { MemoryRouter, useLocation } from 'react-router'
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
+import {fireEvent, render, screen} from '@testing-library/react'
+import {MemoryRouter, useLocation} from 'react-router'
 
 import CreateFeedbackPage from '../../src/features/feedbackmanagement/pages/CreateFeedbackPage'
-import { AuthProvider } from '../../src/shared/auth/AuthProvider'
-import { apiClient } from '../../src/shared/api/apiClient'
+import {AuthProvider} from '../../src/shared/auth/AuthProvider'
+import {apiClient} from '../../src/shared/api/apiClient'
 
 const categories = [
     {
@@ -28,7 +28,7 @@ const categories = [
 ]
 
 function CurrentPath() {
-    const { pathname } = useLocation()
+    const {pathname} = useLocation()
 
     return <p data-testid="current-path">{pathname}</p>
 }
@@ -54,8 +54,8 @@ function renderCreateFeedbackPage() {
     return render(
         <MemoryRouter initialEntries={['/citizen/feedback/new']}>
             <AuthProvider>
-                <CreateFeedbackPage />
-                <CurrentPath />
+                <CreateFeedbackPage/>
+                <CurrentPath/>
             </AuthProvider>
         </MemoryRouter>,
     )
@@ -165,7 +165,7 @@ describe('CreateFeedbackPage', () => {
         const description = screen.getByLabelText('Beschreibung *')
 
         fireEvent.change(description, {
-            target: { value: 'Ein Testanliegen' },
+            target: {value: 'Ein Testanliegen'},
         })
 
         expect(

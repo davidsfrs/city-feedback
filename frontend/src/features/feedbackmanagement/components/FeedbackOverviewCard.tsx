@@ -1,4 +1,4 @@
-import type { Feedback } from '../types/feedback'
+import type {Feedback} from '../types/feedback'
 import FeedbackStatusBadge from './FeedbackStatusBadge'
 
 type FeedbackOverviewCardProps = {
@@ -8,10 +8,10 @@ type FeedbackOverviewCardProps = {
 }
 
 export default function FeedbackOverviewCard({
-    feedback,
-    categoryName,
-    className = '',
-}: FeedbackOverviewCardProps) {
+                                                 feedback,
+                                                 categoryName,
+                                                 className = '',
+                                             }: FeedbackOverviewCardProps) {
     return (
         <section
             className={`rounded-xl border border-slate-200 bg-white p-6 sm:p-8 ${className}`}
@@ -27,7 +27,7 @@ export default function FeedbackOverviewCard({
                     </h1>
                 </div>
 
-                <FeedbackStatusBadge status={feedback.status} />
+                <FeedbackStatusBadge status={feedback.status}/>
             </div>
 
             <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2 border-b border-slate-100 pb-5 text-xs text-slate-500">

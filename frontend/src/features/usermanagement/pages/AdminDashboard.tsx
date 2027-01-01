@@ -1,18 +1,14 @@
-import { useEffect, useState } from 'react'
-import {
-    ArrowRight,
-    BarChart3,
-    Users,
-} from 'lucide-react'
-import { Link } from 'react-router'
+import {useEffect, useState} from 'react'
+import {ArrowRight, BarChart3, Users,} from 'lucide-react'
+import {Link} from 'react-router'
 
-import { useAuthenticatedApi } from '../../../shared/api/useAuthenticatedApi'
-import { useAdminCategoriesApi } from '../../feedbackmanagement/api/useAdminCategoriesApi'
-import type { Category } from '../../feedbackmanagement/types/category'
-import type { Feedback } from '../../feedbackmanagement/types/feedback'
-import { useAdminUsersApi } from '../api/useAdminUsersApi'
+import {useAuthenticatedApi} from '../../../shared/api/useAuthenticatedApi'
+import {useAdminCategoriesApi} from '../../feedbackmanagement/api/useAdminCategoriesApi'
+import type {Category} from '../../feedbackmanagement/types/category'
+import type {Feedback} from '../../feedbackmanagement/types/feedback'
+import {useAdminUsersApi} from '../api/useAdminUsersApi'
 import AdminStatistics from '../components/AdminStatistics'
-import type { UserProfile } from '../types/profileTypes'
+import type {UserProfile} from '../types/profileTypes'
 
 type AdminOverviewData = {
     users: UserProfile[]
@@ -46,9 +42,9 @@ const quickAccessItems: QuickAccessItem[] = [
 ]
 
 export default function AdminDashboard() {
-    const { get } = useAuthenticatedApi()
-    const { getAllUsers } = useAdminUsersApi()
-    const { getAllCategories } = useAdminCategoriesApi()
+    const {get} = useAuthenticatedApi()
+    const {getAllUsers} = useAdminUsersApi()
+    const {getAllCategories} = useAdminCategoriesApi()
 
     const [overview, setOverview] = useState<AdminOverviewData | null>(null)
     const [isLoading, setIsLoading] = useState(true)
@@ -74,7 +70,7 @@ export default function AdminDashboard() {
                     return
                 }
 
-                setOverview({ users, feedbacks, categories })
+                setOverview({users, feedbacks, categories})
                 setLoadError(false)
             } catch {
                 if (isMounted) {
@@ -160,7 +156,7 @@ export default function AdminDashboard() {
                                         <div
                                             className={`grid h-11 w-11 place-items-center rounded-xl ${item.iconClassName}`}
                                         >
-                                            <Icon size={21} aria-hidden="true" />
+                                            <Icon size={21} aria-hidden="true"/>
                                         </div>
                                         <h3 className="mt-5 font-bold text-[#172B4D]">
                                             {item.title}

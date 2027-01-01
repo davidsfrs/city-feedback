@@ -1,10 +1,10 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { fireEvent, render, screen } from '@testing-library/react'
-import { MemoryRouter } from 'react-router'
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
+import {fireEvent, render, screen} from '@testing-library/react'
+import {MemoryRouter} from 'react-router'
 
 import MyFeedbackPage from '../../src/features/feedbackmanagement/pages/MyFeedbackPage'
-import { AuthProvider } from '../../src/shared/auth/AuthProvider'
-import { apiClient } from '../../src/shared/api/apiClient'
+import {AuthProvider} from '../../src/shared/auth/AuthProvider'
+import {apiClient} from '../../src/shared/api/apiClient'
 
 const categories = [
     {
@@ -97,7 +97,7 @@ function renderMyFeedbackPage() {
     return render(
         <MemoryRouter initialEntries={['/citizen/feedback']}>
             <AuthProvider>
-                <MyFeedbackPage />
+                <MyFeedbackPage/>
             </AuthProvider>
         </MemoryRouter>,
     )
@@ -155,7 +155,7 @@ describe('MyFeedbackPage', () => {
         })
 
         fireEvent.change(searchInput, {
-            target: { value: 'Schlagloch' },
+            target: {value: 'Schlagloch'},
         })
 
         expect(
@@ -179,7 +179,7 @@ describe('MyFeedbackPage', () => {
         })
 
         fireEvent.change(searchInput, {
-            target: { value: 'feedback-2' },
+            target: {value: 'feedback-2'},
         })
 
         expect(
@@ -199,7 +199,7 @@ describe('MyFeedbackPage', () => {
         })
 
         fireEvent.change(statusFilter, {
-            target: { value: 'UNDER_REVIEW' },
+            target: {value: 'UNDER_REVIEW'},
         })
 
         expect(
@@ -223,7 +223,7 @@ describe('MyFeedbackPage', () => {
         })
 
         fireEvent.change(categoryFilter, {
-            target: { value: 'category-456' },
+            target: {value: 'category-456'},
         })
 
         expect(
@@ -255,11 +255,11 @@ describe('MyFeedbackPage', () => {
         })
 
         fireEvent.change(statusFilter, {
-            target: { value: 'UNDER_REVIEW' },
+            target: {value: 'UNDER_REVIEW'},
         })
 
         fireEvent.change(categoryFilter, {
-            target: { value: 'category-456' },
+            target: {value: 'category-456'},
         })
 
         expect(
@@ -279,7 +279,7 @@ describe('MyFeedbackPage', () => {
         })
 
         fireEvent.change(searchInput, {
-            target: { value: 'nicht vorhanden' },
+            target: {value: 'nicht vorhanden'},
         })
 
         expect(

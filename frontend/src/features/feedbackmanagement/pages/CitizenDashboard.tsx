@@ -1,26 +1,15 @@
-import { useEffect, useMemo, useState } from 'react'
-import {
-    CheckCircle2,
-    Clock3,
-    FileText,
-    Plus,
-    Search,
-    Settings,
-} from 'lucide-react'
-import { Link } from 'react-router'
+import {useEffect, useMemo, useState} from 'react'
+import {CheckCircle2, Clock3, FileText, Plus, Search, Settings,} from 'lucide-react'
+import {Link} from 'react-router'
 
-import { useAuthenticatedApi } from '../../../shared/api/useAuthenticatedApi'
+import {useAuthenticatedApi} from '../../../shared/api/useAuthenticatedApi'
 import FeedbackEmptyState from '../components/FeedbackEmptyState'
 import FeedbackSectionHeader from '../components/FeedbackSectionHeader'
 import FeedbackStatCard from '../components/FeedbackStatCard'
 import FeedbackTable from '../components/FeedbackTable'
-import type { Category } from '../types/category'
-import type { Feedback } from '../types/feedback'
-import {
-    countFeedbacksByStatus,
-    createCategoryNameMap,
-    sortFeedbackNewestFirst,
-} from '../utils/feedbackUtils'
+import type {Category} from '../types/category'
+import type {Feedback} from '../types/feedback'
+import {countFeedbacksByStatus, createCategoryNameMap, sortFeedbackNewestFirst,} from '../utils/feedbackUtils'
 
 type UserProfile = {
     id: string
@@ -32,7 +21,7 @@ type UserProfile = {
 }
 
 export default function CitizenDashboard() {
-    const { get } = useAuthenticatedApi()
+    const {get} = useAuthenticatedApi()
 
     const [feedbacks, setFeedbacks] = useState<Feedback[]>([])
     const [categories, setCategories] = useState<Category[]>([])
@@ -111,7 +100,7 @@ export default function CitizenDashboard() {
                         aria-label="Neues Anliegen erstellen"
                         className="btn-primary"
                     >
-                        <Plus size={17} />
+                        <Plus size={17}/>
                         Neues Anliegen
                     </Link>
                 }

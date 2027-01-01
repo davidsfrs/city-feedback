@@ -1,8 +1,8 @@
-import { useEffect, useState, type FormEvent } from 'react'
-import { MessageSquare } from 'lucide-react'
+import {type FormEvent, useEffect, useState} from 'react'
+import {MessageSquare} from 'lucide-react'
 
-import { useAuthenticatedApi } from '../../../shared/api/useAuthenticatedApi'
-import { useAuth } from '../../../shared/auth/useAuth'
+import {useAuthenticatedApi} from '../../../shared/api/useAuthenticatedApi'
+import {useAuth} from '../../../shared/auth/useAuth'
 
 type FeedbackComment = {
     id: string
@@ -22,8 +22,8 @@ type FeedbackCommentsProps = {
 export default function FeedbackComments({
                                              feedbackId,
                                          }: FeedbackCommentsProps) {
-    const { get, post } = useAuthenticatedApi()
-    const { user } = useAuth()
+    const {get, post} = useAuthenticatedApi()
+    const {user} = useAuth()
 
     const [comments, setComments] = useState<FeedbackComment[]>([])
     const [content, setContent] = useState('')
@@ -83,7 +83,7 @@ export default function FeedbackComments({
         try {
             const newComment = await post<FeedbackComment>(
                 `/api/feedbacks/${feedbackId}/comments`,
-                { content: normalizedContent },
+                {content: normalizedContent},
             )
 
             if (newComment) {
@@ -172,7 +172,8 @@ export default function FeedbackComments({
                                         </span>
 
                                         {isCityStaff && (
-                                            <span className="rounded-full bg-blue-100 px-2 py-1 text-[10px] font-semibold text-[#2457A6]">
+                                            <span
+                                                className="rounded-full bg-blue-100 px-2 py-1 text-[10px] font-semibold text-[#2457A6]">
                                                 Stadtverwaltung
                                             </span>
                                         )}
@@ -228,7 +229,7 @@ export default function FeedbackComments({
                         disabled={isSubmitting || !content.trim()}
                         className="inline-flex items-center gap-2 rounded-lg bg-[#2457A6] px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#1c4789] disabled:cursor-not-allowed disabled:opacity-50"
                     >
-                        <MessageSquare size={16} />
+                        <MessageSquare size={16}/>
 
                         {isSubmitting
                             ? 'Wird gesendet ...'

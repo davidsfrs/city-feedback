@@ -1,16 +1,16 @@
-import { useEffect, useMemo, useState } from 'react'
+import {useEffect, useMemo, useState} from 'react'
 
-import { useAuthenticatedApi } from '../../../shared/api/useAuthenticatedApi'
+import {useAuthenticatedApi} from '../../../shared/api/useAuthenticatedApi'
 import FeedbackEmptyState from '../components/FeedbackEmptyState'
 import FeedbackFilters from '../components/FeedbackFilters'
 import FeedbackSectionHeader from '../components/FeedbackSectionHeader'
 import FeedbackTable from '../components/FeedbackTable'
-import type { Category } from '../types/category'
-import type { Feedback } from '../types/feedback'
-import { createCategoryNameMap, filterFeedbacks } from '../utils/feedbackUtils'
+import type {Category} from '../types/category'
+import type {Feedback} from '../types/feedback'
+import {createCategoryNameMap, filterFeedbacks} from '../utils/feedbackUtils'
 
 export default function MyFeedbackPage() {
-    const { get } = useAuthenticatedApi()
+    const {get} = useAuthenticatedApi()
 
     const [feedbacks, setFeedbacks] = useState<Feedback[]>([])
     const [categories, setCategories] = useState<Category[]>([])
@@ -118,7 +118,7 @@ export default function MyFeedbackPage() {
                             identifierDisplay="full"
                         />
                     ) : (
-                        <FeedbackEmptyState text="Keine passenden Anliegen gefunden." />
+                        <FeedbackEmptyState text="Keine passenden Anliegen gefunden."/>
                     )}
                 </>
             )}

@@ -1,10 +1,10 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { fireEvent, render, screen } from '@testing-library/react'
-import { MemoryRouter } from 'react-router'
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
+import {fireEvent, render, screen} from '@testing-library/react'
+import {MemoryRouter} from 'react-router'
 
 import StaffFeedbackListPage from '../../src/features/feedbackmanagement/pages/StaffFeedbackListPage'
-import { AuthProvider } from '../../src/shared/auth/AuthProvider'
-import { apiClient } from '../../src/shared/api/apiClient'
+import {AuthProvider} from '../../src/shared/auth/AuthProvider'
+import {apiClient} from '../../src/shared/api/apiClient'
 
 const categories = [
     {
@@ -118,7 +118,7 @@ function renderStaffFeedbackListPage() {
     return render(
         <MemoryRouter initialEntries={['/staff/feedback']}>
             <AuthProvider>
-                <StaffFeedbackListPage />
+                <StaffFeedbackListPage/>
             </AuthProvider>
         </MemoryRouter>,
     )
@@ -189,7 +189,7 @@ describe('StaffFeedbackListPage', () => {
         })
 
         fireEvent.change(searchInput, {
-            target: { value: 'Straßenlaterne' },
+            target: {value: 'Straßenlaterne'},
         })
 
         expect(
@@ -211,7 +211,7 @@ describe('StaffFeedbackListPage', () => {
         })
 
         fireEvent.change(statusFilter, {
-            target: { value: 'SUBMITTED' },
+            target: {value: 'SUBMITTED'},
         })
 
         expect(
@@ -233,7 +233,7 @@ describe('StaffFeedbackListPage', () => {
         })
 
         fireEvent.change(categoryFilter, {
-            target: { value: 'category-2' },
+            target: {value: 'category-2'},
         })
 
         expect(
@@ -255,7 +255,7 @@ describe('StaffFeedbackListPage', () => {
         })
 
         fireEvent.change(searchInput, {
-            target: { value: 'citizen-123' },
+            target: {value: 'citizen-123'},
         })
 
         expect(
@@ -273,7 +273,7 @@ describe('StaffFeedbackListPage', () => {
         })
 
         fireEvent.change(statusFilter, {
-            target: { value: 'SUBMITTED' },
+            target: {value: 'SUBMITTED'},
         })
 
         fireEvent.change(
@@ -281,7 +281,7 @@ describe('StaffFeedbackListPage', () => {
                 name: 'Anliegen suchen',
             }),
             {
-                target: { value: 'nicht vorhanden' },
+                target: {value: 'nicht vorhanden'},
             },
         )
 

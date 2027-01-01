@@ -1,10 +1,10 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { fireEvent, render, screen } from '@testing-library/react'
-import { MemoryRouter, Route, Routes } from 'react-router'
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
+import {fireEvent, render, screen} from '@testing-library/react'
+import {MemoryRouter, Route, Routes} from 'react-router'
 
 import StaffFeedbackDetailPage from '../../src/features/feedbackmanagement/pages/StaffFeedbackDetailPage'
-import { AuthProvider } from '../../src/shared/auth/AuthProvider'
-import { apiClient } from '../../src/shared/api/apiClient'
+import {AuthProvider} from '../../src/shared/auth/AuthProvider'
+import {apiClient} from '../../src/shared/api/apiClient'
 
 const feedback = {
     id: 'feedback-123',
@@ -65,7 +65,7 @@ function renderStaffFeedbackDetailPage() {
                 <Routes>
                     <Route
                         path="/staff/feedback/:feedbackId"
-                        element={<StaffFeedbackDetailPage />}
+                        element={<StaffFeedbackDetailPage/>}
                     />
                 </Routes>
             </AuthProvider>
@@ -124,11 +124,11 @@ describe('StaffFeedbackDetailPage', () => {
         })
 
         expect(
-            screen.getByRole('option', { name: 'Wird geprüft' }),
+            screen.getByRole('option', {name: 'Wird geprüft'}),
         ).toBeInTheDocument()
 
         expect(
-            screen.queryByRole('option', { name: 'Angenommen' }),
+            screen.queryByRole('option', {name: 'Angenommen'}),
         ).not.toBeInTheDocument()
 
         expect(select).toHaveValue('')
@@ -154,7 +154,7 @@ describe('StaffFeedbackDetailPage', () => {
         })
 
         fireEvent.change(select, {
-            target: { value: 'UNDER_REVIEW' },
+            target: {value: 'UNDER_REVIEW'},
         })
 
         fireEvent.click(
@@ -173,7 +173,7 @@ describe('StaffFeedbackDetailPage', () => {
 
         expect(patchSpy).toHaveBeenCalledWith(
             '/api/staff/feedbacks/feedback-123/status',
-            { status: 'UNDER_REVIEW' },
+            {status: 'UNDER_REVIEW'},
             'jwt-test-token',
         )
     })
@@ -228,7 +228,7 @@ describe('StaffFeedbackDetailPage', () => {
         })
 
         fireEvent.change(select, {
-            target: { value: 'UNDER_REVIEW' },
+            target: {value: 'UNDER_REVIEW'},
         })
 
         fireEvent.click(

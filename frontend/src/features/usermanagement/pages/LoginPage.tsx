@@ -1,13 +1,10 @@
-import { useState, type FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router'
-import { ArrowRight, Eye, EyeOff } from 'lucide-react'
+import {type FormEvent, useState} from 'react'
+import {Link, useNavigate} from 'react-router'
+import {ArrowRight, Eye, EyeOff} from 'lucide-react'
 
-import { apiClient } from '../../../shared/api/apiClient'
-import { useAuth } from '../../../shared/auth/useAuth'
-import type {
-    AuthResponse,
-    LoginRequest,
-} from '../../../shared/auth/authTypes'
+import {apiClient} from '../../../shared/api/apiClient'
+import {useAuth} from '../../../shared/auth/useAuth'
+import type {AuthResponse, LoginRequest,} from '../../../shared/auth/authTypes'
 import AuthFormField from '../components/AuthFormField'
 
 const dashboardPaths: Record<string, string> = {
@@ -17,7 +14,7 @@ const dashboardPaths: Record<string, string> = {
 }
 
 export default function LoginPage() {
-    const { login } = useAuth()
+    const {login} = useAuth()
     const navigate = useNavigate()
 
     const [email, setEmail] = useState('')
@@ -49,7 +46,7 @@ export default function LoginPage() {
                 }
 
                 login(response)
-                navigate(dashboardPath, { replace: true })
+                navigate(dashboardPath, {replace: true})
             }
         } catch {
             setLoginError('Anmeldung fehlgeschlagen')
@@ -113,8 +110,8 @@ export default function LoginPage() {
                             className="absolute inset-y-0 right-3 flex items-center text-slate-400 transition hover:text-[#2457A6]"
                         >
                             {showPassword
-                                ? <EyeOff size={18} />
-                                : <Eye size={18} />
+                                ? <EyeOff size={18}/>
+                                : <Eye size={18}/>
                             }
                         </button>
                     </div>
@@ -134,7 +131,7 @@ export default function LoginPage() {
                     className="flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-[#2457A6] text-sm font-bold text-white shadow-sm transition hover:bg-[#1c4789] focus:outline-none focus:ring-3 focus:ring-blue-100"
                 >
                     Sicher anmelden
-                    <ArrowRight size={17} />
+                    <ArrowRight size={17}/>
                 </button>
             </form>
 

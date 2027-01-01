@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type {ReactNode} from 'react'
 
 type FeedbackSectionHeaderProps = {
     title: string
@@ -7,10 +7,10 @@ type FeedbackSectionHeaderProps = {
 }
 
 export default function FeedbackSectionHeader({
-    title,
-    subtitle,
-    action,
-}: FeedbackSectionHeaderProps) {
+                                                  title,
+                                                  subtitle,
+                                                  action,
+                                              }: FeedbackSectionHeaderProps) {
     return (
         <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
             <div>

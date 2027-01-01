@@ -1,16 +1,16 @@
-import { useEffect, useState } from 'react'
-import { ArrowLeft } from 'lucide-react'
-import { Link, useParams } from 'react-router'
+import {useEffect, useState} from 'react'
+import {ArrowLeft} from 'lucide-react'
+import {Link, useParams} from 'react-router'
 
-import { useAuthenticatedApi } from '../../../shared/api/useAuthenticatedApi'
-import { useAuth } from '../../../shared/auth/useAuth'
+import {useAuthenticatedApi} from '../../../shared/api/useAuthenticatedApi'
+import {useAuth} from '../../../shared/auth/useAuth'
 import FeedbackComments from '../components/FeedbackComments'
 import FeedbackOverviewCard from '../components/FeedbackOverviewCard'
 import FeedbackStatusTimeline from '../components/FeedbackStatusTimeline'
 import FeedbackSubmitterCard from '../components/FeedbackSubmitterCard'
-import type { Category } from '../types/category'
-import type { Feedback } from '../types/feedback'
-import { getInitials } from '../utils/feedbackUtils'
+import type {Category} from '../types/category'
+import type {Feedback} from '../types/feedback'
+import {getInitials} from '../utils/feedbackUtils'
 
 type UserProfile = {
     id: string
@@ -22,9 +22,9 @@ type UserProfile = {
 }
 
 export default function FeedbackDetailPage() {
-    const { feedbackId } = useParams<{ feedbackId: string }>()
-    const { get } = useAuthenticatedApi()
-    const { user } = useAuth()
+    const {feedbackId} = useParams<{ feedbackId: string }>()
+    const {get} = useAuthenticatedApi()
+    const {user} = useAuth()
 
     const [feedback, setFeedback] = useState<Feedback | null>(null)
     const [categoryName, setCategoryName] = useState(
@@ -99,7 +99,7 @@ export default function FeedbackDetailPage() {
                 to="/citizen"
                 className="mb-5 inline-flex items-center gap-2 text-sm font-semibold text-slate-500 transition hover:text-[#2457A6]"
             >
-                <ArrowLeft size={16} />
+                <ArrowLeft size={16}/>
                 Zurück zur Übersicht
             </Link>
 
@@ -123,11 +123,11 @@ export default function FeedbackDetailPage() {
                             categoryName={categoryName}
                         />
 
-                        <FeedbackComments feedbackId={feedback.id} />
+                        <FeedbackComments feedbackId={feedback.id}/>
                     </div>
 
                     <aside className="space-y-6">
-                        <FeedbackStatusTimeline status={feedback.status} />
+                        <FeedbackStatusTimeline status={feedback.status}/>
 
                         <FeedbackSubmitterCard
                             name={submitterName}

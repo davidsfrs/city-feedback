@@ -1,12 +1,12 @@
-import { getFeedbackStatusMeta } from '../utils/feedbackStatus'
+import {getFeedbackStatusMeta} from '../utils/feedbackStatus'
 
 type FeedbackStatusBadgeProps = {
     status: string
 }
 
 export default function FeedbackStatusBadge({
-    status,
-}: FeedbackStatusBadgeProps) {
+                                                status,
+                                            }: FeedbackStatusBadgeProps) {
     const meta = getFeedbackStatusMeta(status)
 
     return (

@@ -1,13 +1,13 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { render, screen, within } from '@testing-library/react'
-import { MemoryRouter } from 'react-router'
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
+import {render, screen, within} from '@testing-library/react'
+import {MemoryRouter} from 'react-router'
 
-import AdminDashboard from '../../../src/features/usermanagement/pages/AdminDashboard'
-import { apiClient } from '../../../src/shared/api/apiClient'
-import { AuthProvider } from '../../../src/shared/auth/AuthProvider'
-import type { UserProfile } from '../../../src/features/usermanagement/types/profileTypes'
-import type { Category } from '../../../src/features/feedbackmanagement/types/category'
-import type { Feedback } from '../../../src/features/feedbackmanagement/types/feedback'
+import AdminDashboard from '../../src/features/usermanagement/pages/AdminDashboard.tsx'
+import {apiClient} from '../../src/shared/api/apiClient.ts'
+import {AuthProvider} from '../../src/shared/auth/AuthProvider.tsx'
+import type {UserProfile} from '../../src/features/usermanagement/types/profileTypes.ts'
+import type {Category} from '../../src/features/feedbackmanagement/types/category.ts'
+import type {Feedback} from '../../src/features/feedbackmanagement/types/feedback.ts'
 
 const mockUsers: UserProfile[] = [
     {
@@ -36,7 +36,7 @@ const mockUsers: UserProfile[] = [
     },
 ]
 
-const mockFeedbacks: Feedback[] = Array.from({ length: 12 }, (_, index) => ({
+const mockFeedbacks: Feedback[] = Array.from({length: 12}, (_, index) => ({
     id: `feedback-${index + 1}`,
     title: `Anliegen ${index + 1}`,
     description: 'Beschreibung',
@@ -96,7 +96,7 @@ describe('AdminDashboard', () => {
         return render(
             <MemoryRouter>
                 <AuthProvider>
-                    <AdminDashboard />
+                    <AdminDashboard/>
                 </AuthProvider>
             </MemoryRouter>,
         )
@@ -118,7 +118,7 @@ describe('AdminDashboard', () => {
     it('loads user, feedback and category data from the backend', async () => {
         renderDashboard()
 
-        await screen.findByRole('heading', { name: 'Schnellzugriff' })
+        await screen.findByRole('heading', {name: 'Schnellzugriff'})
 
         expect(apiClient.get).toHaveBeenNthCalledWith(
             1,
@@ -145,19 +145,19 @@ describe('AdminDashboard', () => {
         })
 
         expect(
-            within(statistics).getByRole('group', { name: 'Nutzer gesamt' }),
+            within(statistics).getByRole('group', {name: 'Nutzer gesamt'}),
         ).toHaveTextContent('3')
         expect(
-            within(statistics).getByRole('group', { name: 'Bürger:innen' }),
+            within(statistics).getByRole('group', {name: 'Bürger:innen'}),
         ).toHaveTextContent('1')
         expect(
-            within(statistics).getByRole('group', { name: 'Mitarbeitende' }),
+            within(statistics).getByRole('group', {name: 'Mitarbeitende'}),
         ).toHaveTextContent('1')
         expect(
-            within(statistics).getByRole('group', { name: 'Anliegen' }),
+            within(statistics).getByRole('group', {name: 'Anliegen'}),
         ).toHaveTextContent('12')
         expect(
-            within(statistics).getByRole('group', { name: 'Aktive Kategorien' }),
+            within(statistics).getByRole('group', {name: 'Aktive Kategorien'}),
         ).toHaveTextContent('2')
     })
 
@@ -165,19 +165,20 @@ describe('AdminDashboard', () => {
         renderDashboard()
 
         expect(
-            await screen.findByRole('link', { name: /Nutzerverwaltung/ }),
+            await screen.findByRole('link', {name: /Nutzerverwaltung/}),
         ).toHaveAttribute('href', '/admin/users')
         expect(
-            screen.getByRole('link', { name: /Kategorien/ }),
+            screen.getByRole('link', {name: /Kategorien/}),
         ).toHaveAttribute('href', '/admin/categories')
         expect(
-            screen.queryByRole('link', { name: /Feedback verwalten/ }),
+            screen.queryByRole('link', {name: /Feedback verwalten/}),
         ).not.toBeInTheDocument()
     })
 
     it('displays a loading message while the overview data is being fetched', () => {
         vi.mocked(apiClient.get).mockReset()
-        vi.mocked(apiClient.get).mockReturnValue(new Promise(() => {}))
+        vi.mocked(apiClient.get).mockReturnValue(new Promise(() => {
+        }))
 
         renderDashboard()
 
