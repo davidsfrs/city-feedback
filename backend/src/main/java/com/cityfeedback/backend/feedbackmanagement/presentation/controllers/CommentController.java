@@ -50,11 +50,7 @@ public class CommentController {
             @Valid @RequestBody CreateCommentRequest request,
             @AuthenticationPrincipal AuthenticatedUser userDetails) {
         CreateCommentCommand command = new CreateCommentCommand(
-                feedbackId,
-                userDetails.getUserId(),
-                userDetails.getUserId(),
-                userDetails.getUserRole(),
-                request.content());
+                feedbackId, userDetails.getUserId(), userDetails.getUserRole(), request.content());
 
         Comment comment = commentService.createCommentAsAuthor(command);
 

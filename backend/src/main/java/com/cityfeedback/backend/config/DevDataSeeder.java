@@ -258,7 +258,7 @@ public class DevDataSeeder {
 
             if (!alreadyExists) {
                 commentService.createCommentAsAuthor(new CreateCommentCommand(
-                        feedback.getId(), author.getId(), author.getId(), author.getRole(), seedComment.content()));
+                        feedback.getId(), author.getId(), author.getRole(), seedComment.content()));
 
                 feedback = feedbackRepository.findById(feedback.getId()).orElseThrow();
             }
