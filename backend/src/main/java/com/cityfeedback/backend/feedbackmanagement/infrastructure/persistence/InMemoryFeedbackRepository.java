@@ -11,7 +11,7 @@ public class InMemoryFeedbackRepository implements FeedbackRepository {
     private final Map<UUID, Feedback> feedbacks = new HashMap<>();
 
     @Override
-    public void save(Feedback feedback) {
+    public synchronized void save(Feedback feedback) {
         if (feedback == null) {
             throw new IllegalArgumentException("Feedback must not be null");
         }
@@ -20,7 +20,7 @@ public class InMemoryFeedbackRepository implements FeedbackRepository {
     }
 
     @Override
-    public Optional<Feedback> findById(UUID id) {
+    public synchronized Optional<Feedback> findById(UUID id) {
         if (id == null) {
             return Optional.empty();
         }
@@ -29,7 +29,7 @@ public class InMemoryFeedbackRepository implements FeedbackRepository {
     }
 
     @Override
-    public Optional<Feedback> findByCommentId(UUID commentId) {
+    public synchronized Optional<Feedback> findByCommentId(UUID commentId) {
         if (commentId == null) {
             return Optional.empty();
         }
@@ -40,12 +40,12 @@ public class InMemoryFeedbackRepository implements FeedbackRepository {
     }
 
     @Override
-    public List<Feedback> findAll() {
+    public synchronized List<Feedback> findAll() {
         return new ArrayList<>(feedbacks.values());
     }
 
     @Override
-    public List<Feedback> findByCitizenId(UUID citizenId) {
+    public synchronized List<Feedback> findByCitizenId(UUID citizenId) {
         return feedbacks.values().stream()
                 .filter(feedback -> feedback.getCitizenId().equals(citizenId))
                 .toList();
