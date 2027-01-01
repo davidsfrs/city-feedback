@@ -35,7 +35,7 @@ jobs:
           ./mvnw --batch-mode verify
 
   frontend:
-    name: Frontend - Build und Tests
+    name: Frontend - Qualität, Build und Tests
     runs-on: ubuntu-latest
 
     steps:
@@ -52,6 +52,14 @@ jobs:
       - name: Abhängigkeiten installieren
         working-directory: frontend
         run: npm ci
+
+      - name: Frontend linten
+        working-directory: frontend
+        run: npm run lint
+
+      - name: Frontend-Formatierung prüfen
+        working-directory: frontend
+        run: npm run format:check
 
       - name: Frontend-Tests ausführen
         working-directory: frontend
