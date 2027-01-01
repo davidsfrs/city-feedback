@@ -64,23 +64,15 @@ public class CategoryService {
         FeedbackCategory category = getCategoryById(categoryId);
 
         String updatedName = name != null ? name.trim() : category.getName();
-        String updatedDescription = description != null ? description : category.getDescription();
 
         if (categoryRepository.existsByNameForAnotherCategory(updatedName, categoryId)) {
             throw new DuplicateCategoryNameException(updatedName);
         }
 
-        category.updateDetails(updatedName, updatedDescription);
+        FeedbackCategory updatedCategory = category.withUpdatedDetails(name, description, active);
 
-        if (active != null) {
-            if (active) {
-                category.activate();
-            } else {
-                category.deactivate();
-            }
-        }
+        categoryRepository.save(updatedCategory);
 
-        categoryRepository.save(category);
-        return category;
+        return updatedCategory;
     }
 }

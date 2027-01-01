@@ -6,7 +6,10 @@ import com.cityfeedback.backend.feedbackmanagement.domain.events.FeedbackStatusC
 import com.cityfeedback.backend.feedbackmanagement.domain.events.FeedbackSubmittedEvent;
 import com.cityfeedback.backend.feedbackmanagement.domain.exceptions.InvalidFeedbackStatusTransitionException;
 import java.time.LocalDateTime;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 import lombok.Getter;
 
 @Getter
@@ -74,7 +77,7 @@ public class Feedback {
     }
 
     public synchronized List<Comment> getComments() {
-        return Collections.unmodifiableList(comments);
+        return List.copyOf(comments);
     }
 
     public synchronized Optional<Comment> findCommentById(UUID commentId) {
@@ -106,7 +109,7 @@ public class Feedback {
     }
 
     public synchronized List<DomainEvent> getDomainEvents() {
-        return Collections.unmodifiableList(domainEvents);
+        return List.copyOf(domainEvents);
     }
 
     public synchronized List<DomainEvent> pullDomainEvents() {

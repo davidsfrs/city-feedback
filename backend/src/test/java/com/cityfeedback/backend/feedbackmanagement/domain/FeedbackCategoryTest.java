@@ -221,4 +221,23 @@ class FeedbackCategoryTest {
 
         assertThrows(IllegalArgumentException.class, () -> new FeedbackCategory("Infrastructure", description));
     }
+
+    @Test
+    void shouldCreateUpdatedCopyWithoutMutatingOriginal() {
+        FeedbackCategory original = new FeedbackCategory("Infrastructure", "Original description");
+        original.deactivate();
+
+        FeedbackCategory updated = original.withUpdatedDetails(" Environment ", " Updated description ", true);
+
+        assertNotSame(original, updated);
+        assertEquals(original.getCategoryId(), updated.getCategoryId());
+
+        assertEquals("Environment", updated.getName());
+        assertEquals("Updated description", updated.getDescription());
+        assertTrue(updated.isActive());
+
+        assertEquals("Infrastructure", original.getName());
+        assertEquals("Original description", original.getDescription());
+        assertFalse(original.isActive());
+    }
 }
