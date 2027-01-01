@@ -31,13 +31,9 @@ export default function FeedbackSubmitterCard({
                 </div>
 
                 <div className="min-w-0">
-                    <p className="truncate text-sm font-bold text-slate-700">
-                        {name}
-                    </p>
+                    <p className="truncate text-sm font-bold text-slate-700">{name}</p>
 
-                    <p className="truncate text-xs text-slate-400">
-                        {email}
-                    </p>
+                    <p className="truncate text-xs text-slate-400">{email}</p>
                 </div>
             </div>
         </section>

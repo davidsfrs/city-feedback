@@ -39,10 +39,7 @@ describe('useAuthenticatedApi', () => {
 
         await result.current.api.get('/api/users/me')
 
-        expect(getSpy).toHaveBeenCalledWith(
-            '/api/users/me',
-            'jwt-test-token',
-        )
+        expect(getSpy).toHaveBeenCalledWith('/api/users/me', 'jwt-test-token')
     })
 
     it.each(['post', 'patch'] as const)(
@@ -72,11 +69,7 @@ describe('useAuthenticatedApi', () => {
 
             await result.current.api[method]('/api/example', requestBody)
 
-            expect(spy).toHaveBeenCalledWith(
-                '/api/example',
-                requestBody,
-                'jwt-test-token',
-            )
+            expect(spy).toHaveBeenCalledWith('/api/example', requestBody, 'jwt-test-token')
         },
     )
 
@@ -85,14 +78,9 @@ describe('useAuthenticatedApi', () => {
         async (method) => {
             const spy = vi.spyOn(apiClient, method).mockResolvedValue(null)
 
-            const { result } = renderHook(
-                () => useAuthenticatedApi(),
-                { wrapper: AuthProvider },
-            )
+            const { result } = renderHook(() => useAuthenticatedApi(), { wrapper: AuthProvider })
 
-            await expect(
-                result.current[method]('/api/example'),
-            ).rejects.toBeInstanceOf(ApiError)
+            await expect(result.current[method]('/api/example')).rejects.toBeInstanceOf(ApiError)
 
             expect(spy).not.toHaveBeenCalled()
         },
@@ -122,9 +110,7 @@ describe('useAuthenticatedApi', () => {
         })
 
         await act(async () => {
-            await expect(
-                result.current.api.get('/api/users/me'),
-            ).rejects.toBe(error)
+            await expect(result.current.api.get('/api/users/me')).rejects.toBe(error)
         })
 
         expect(result.current.auth.token).toBeNull()
@@ -158,9 +144,7 @@ describe('useAuthenticatedApi', () => {
             })
 
             await act(async () => {
-                await expect(
-                    result.current.api.get('/api/users/me'),
-                ).rejects.toBe(error)
+                await expect(result.current.api.get('/api/users/me')).rejects.toBe(error)
             })
 
             expect(result.current.auth.token).toBe('valid-token')

@@ -1,5 +1,5 @@
 import { getApiBaseUrl } from './apiConfig'
-import {ApiError} from "./apiError.ts";
+import { ApiError } from './apiError.ts'
 
 type HttpMethod = 'GET' | 'POST' | 'PATCH'
 
@@ -34,10 +34,7 @@ async function request<T>(
     if (!response.ok) {
         const errorBody = await response.json().catch(() => ({}))
 
-        throw new ApiError(
-            errorBody?.message ?? 'HTTP request failed',
-            response.status,
-        )
+        throw new ApiError(errorBody?.message ?? 'HTTP request failed', response.status)
     }
 
     const responseBody = await response.text()

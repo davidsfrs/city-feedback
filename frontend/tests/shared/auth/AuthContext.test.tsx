@@ -85,16 +85,11 @@ describe('AuthContext', () => {
 
         fireEvent.click(screen.getByRole('button', { name: 'Apply login' }))
 
-        expect(sessionStorage.getItem('cityfeedback.auth')).toBe(
-            JSON.stringify(loginResponse),
-        )
+        expect(sessionStorage.getItem('cityfeedback.auth')).toBe(JSON.stringify(loginResponse))
     })
 
     it('restores an existing session when the provider is initialized', () => {
-        sessionStorage.setItem(
-            'cityfeedback.auth',
-            JSON.stringify(loginResponse),
-        )
+        sessionStorage.setItem('cityfeedback.auth', JSON.stringify(loginResponse))
 
         render(
             <AuthProvider>

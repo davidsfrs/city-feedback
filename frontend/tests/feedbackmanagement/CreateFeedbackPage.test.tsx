@@ -34,9 +34,7 @@ function CurrentPath() {
 }
 
 function mockCategories() {
-    return vi
-        .spyOn(apiClient, 'get')
-        .mockResolvedValue(categories as never)
+    return vi.spyOn(apiClient, 'get').mockResolvedValue(categories as never)
 }
 
 function renderCreateFeedbackPage() {
@@ -66,32 +64,23 @@ async function fillValidForm() {
         name: 'Straßen und Verkehr',
     })
 
-    fireEvent.change(
-        screen.getByLabelText('Titel des Anliegens *'),
-        {
-            target: {
-                value: 'Schlagloch in der Wilhelmstraße',
-            },
+    fireEvent.change(screen.getByLabelText('Titel des Anliegens *'), {
+        target: {
+            value: 'Schlagloch in der Wilhelmstraße',
         },
-    )
+    })
 
-    fireEvent.change(
-        screen.getByLabelText('Beschreibung *'),
-        {
-            target: {
-                value: 'Auf der Straße befindet sich ein großes Schlagloch.',
-            },
+    fireEvent.change(screen.getByLabelText('Beschreibung *'), {
+        target: {
+            value: 'Auf der Straße befindet sich ein großes Schlagloch.',
         },
-    )
+    })
 
-    fireEvent.change(
-        screen.getByLabelText('Kategorie *'),
-        {
-            target: {
-                value: 'category-123',
-            },
+    fireEvent.change(screen.getByLabelText('Kategorie *'), {
+        target: {
+            value: 'category-123',
         },
-    )
+    })
 }
 
 describe('CreateFeedbackPage', () => {
@@ -115,9 +104,7 @@ describe('CreateFeedbackPage', () => {
             }),
         ).toBeInTheDocument()
 
-        expect(
-            screen.getByText(/Beschreiben Sie Ihr Anliegen möglichst genau/),
-        ).toBeInTheDocument()
+        expect(screen.getByText(/Beschreiben Sie Ihr Anliegen möglichst genau/)).toBeInTheDocument()
 
         expect(
             await screen.findByRole('option', {
@@ -125,25 +112,15 @@ describe('CreateFeedbackPage', () => {
             }),
         ).toBeInTheDocument()
 
-        expect(
-            screen.getByLabelText('Titel des Anliegens *'),
-        ).toBeInTheDocument()
+        expect(screen.getByLabelText('Titel des Anliegens *')).toBeInTheDocument()
 
-        expect(
-            screen.getByLabelText('Beschreibung *'),
-        ).toBeInTheDocument()
+        expect(screen.getByLabelText('Beschreibung *')).toBeInTheDocument()
 
-        expect(
-            screen.getByLabelText('Kategorie *'),
-        ).toBeInTheDocument()
+        expect(screen.getByLabelText('Kategorie *')).toBeInTheDocument()
 
-        expect(
-            screen.queryByText('Ort'),
-        ).not.toBeInTheDocument()
+        expect(screen.queryByText('Ort')).not.toBeInTheDocument()
 
-        expect(
-            screen.queryByText('Foto'),
-        ).not.toBeInTheDocument()
+        expect(screen.queryByText('Foto')).not.toBeInTheDocument()
 
         expect(
             screen.queryByRole('option', {
@@ -151,10 +128,7 @@ describe('CreateFeedbackPage', () => {
             }),
         ).not.toBeInTheDocument()
 
-        expect(getSpy).toHaveBeenCalledWith(
-            '/api/categories',
-            'jwt-test-token',
-        )
+        expect(getSpy).toHaveBeenCalledWith('/api/categories', 'jwt-test-token')
     })
 
     it('displays the description character counter', async () => {
@@ -168,9 +142,7 @@ describe('CreateFeedbackPage', () => {
             target: { value: 'Ein Testanliegen' },
         })
 
-        expect(
-            screen.getByText('16 / 1.500 Zeichen'),
-        ).toBeInTheDocument()
+        expect(screen.getByText('16 / 1.500 Zeichen')).toBeInTheDocument()
     })
 
     it('shows validation errors when submitting an empty form', async () => {
@@ -190,25 +162,17 @@ describe('CreateFeedbackPage', () => {
             }),
         )
 
-        expect(
-            screen.getByText('Bitte geben Sie einen Titel ein.'),
-        ).toBeInTheDocument()
+        expect(screen.getByText('Bitte geben Sie einen Titel ein.')).toBeInTheDocument()
 
-        expect(
-            screen.getByText('Bitte beschreiben Sie Ihr Anliegen.'),
-        ).toBeInTheDocument()
+        expect(screen.getByText('Bitte beschreiben Sie Ihr Anliegen.')).toBeInTheDocument()
 
-        expect(
-            screen.getByText('Bitte wählen Sie eine Kategorie.'),
-        ).toBeInTheDocument()
+        expect(screen.getByText('Bitte wählen Sie eine Kategorie.')).toBeInTheDocument()
 
         expect(postSpy).not.toHaveBeenCalled()
     })
 
     it('submits feedback and navigates to the citizen dashboard', async () => {
-        const postSpy = vi
-            .spyOn(apiClient, 'post')
-            .mockResolvedValue(null)
+        const postSpy = vi.spyOn(apiClient, 'post').mockResolvedValue(null)
 
         mockCategories()
 
@@ -222,16 +186,13 @@ describe('CreateFeedbackPage', () => {
             }),
         )
 
-        expect(
-            await screen.findByText('/citizen'),
-        ).toBeInTheDocument()
+        expect(await screen.findByText('/citizen')).toBeInTheDocument()
 
         expect(postSpy).toHaveBeenCalledWith(
             '/api/feedbacks',
             {
                 title: 'Schlagloch in der Wilhelmstraße',
-                description:
-                    'Auf der Straße befindet sich ein großes Schlagloch.',
+                description: 'Auf der Straße befindet sich ein großes Schlagloch.',
                 categoryId: 'category-123',
             },
             'jwt-test-token',
@@ -241,9 +202,7 @@ describe('CreateFeedbackPage', () => {
     it('shows an error when submitting feedback fails', async () => {
         mockCategories()
 
-        vi.spyOn(apiClient, 'post').mockRejectedValue(
-            new Error('Network request failed'),
-        )
+        vi.spyOn(apiClient, 'post').mockRejectedValue(new Error('Network request failed'))
 
         renderCreateFeedbackPage()
 
@@ -271,8 +230,6 @@ describe('CreateFeedbackPage', () => {
             }),
         )
 
-        expect(
-            await screen.findByText('/citizen'),
-        ).toBeInTheDocument()
+        expect(await screen.findByText('/citizen')).toBeInTheDocument()
     })
 })

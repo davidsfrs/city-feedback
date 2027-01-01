@@ -1,159 +1,106 @@
 import { useEffect, useState } from 'react'
-import { useAdminUsersApi, type UserRole } from '../api/useAdminUsersApi'
-import type { UserProfile } from '../types/profileTypes'
-import {
-    CheckCircle2,
-    AlertCircle,
-} from 'lucide-react'
-import AdminStatistics from "../components/AdminStatistics.tsx";
-import AdminUserTable from "../components/AdminUserTable.tsx";
-import { useAuth } from '../../../shared/auth/useAuth'
-import { ApiError } from '../../../shared/api/apiError'
+import { ArrowRight, BarChart3, Users } from 'lucide-react'
+import { Link } from 'react-router'
 
+import { useAuthenticatedApi } from '../../../shared/api/useAuthenticatedApi'
+import { useAdminCategoriesApi } from '../../feedbackmanagement/api/useAdminCategoriesApi'
+import type { Category } from '../../feedbackmanagement/types/category'
+import type { Feedback } from '../../feedbackmanagement/types/feedback'
+import { useAdminUsersApi } from '../api/useAdminUsersApi'
+import AdminStatistics from '../components/AdminStatistics'
+import type { UserProfile } from '../types/profileTypes'
+
+type AdminOverviewData = {
+    users: UserProfile[]
+    feedbacks: Feedback[]
+    categories: Category[]
+}
+
+type QuickAccessItem = {
+    to: string
+    title: string
+    description: string
+    icon: typeof Users
+    iconClassName: string
+}
+
+const quickAccessItems: QuickAccessItem[] = [
+    {
+        to: '/admin/users',
+        title: 'Nutzerverwaltung',
+        description: 'Konten, Rollen und Zugänge verwalten',
+        icon: Users,
+        iconClassName: 'bg-blue-50 text-blue-700',
+    },
+    {
+        to: '/admin/categories',
+        title: 'Kategorien',
+        description: 'Themenbereiche erstellen und bearbeiten',
+        icon: BarChart3,
+        iconClassName: 'bg-teal-50 text-teal-700',
+    },
+]
 
 export default function AdminDashboard() {
-    const { user: currentUser } = useAuth()
-    const { getAllUsers, changeUserRole, activateUser, deactivateUser, } = useAdminUsersApi()
+    const { get } = useAuthenticatedApi()
+    const { getAllUsers } = useAdminUsersApi()
+    const { getAllCategories } = useAdminCategoriesApi()
 
-    const [users, setUsers] = useState<UserProfile[]>([])
+    const [overview, setOverview] = useState<AdminOverviewData | null>(null)
     const [isLoading, setIsLoading] = useState(true)
     const [loadError, setLoadError] = useState(false)
-    const [isUpdating, setIsUpdating] = useState(false)
-    const [successMessage, setSuccessMessage] = useState<string | null>(null)
-    const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
     useEffect(() => {
-        let ignore = false
+        let isMounted = true
 
-        async function loadUsers() {
+        async function loadOverview() {
             try {
-                const response = await getAllUsers()
+                const [users, feedbacks, categories] = await Promise.all([
+                    getAllUsers(),
+                    get<Feedback[]>('/api/staff/feedbacks'),
+                    getAllCategories(),
+                ])
 
-                if (ignore) {
+                if (!isMounted) {
                     return
                 }
 
-                if (!response) {
+                if (!users || !feedbacks || !categories) {
                     setLoadError(true)
                     return
                 }
 
-                setUsers(response)
+                setOverview({ users, feedbacks, categories })
                 setLoadError(false)
             } catch {
-                if (!ignore) {
+                if (isMounted) {
                     setLoadError(true)
                 }
             } finally {
-                if (!ignore) {
+                if (isMounted) {
                     setIsLoading(false)
                 }
             }
         }
 
-        void loadUsers()
+        void loadOverview()
 
         return () => {
-            ignore = true
+            isMounted = false
         }
-    }, [getAllUsers])
+    }, [get, getAllUsers, getAllCategories])
 
-    async function updateUser(
-        action: () => Promise<unknown>,
-        messages: {
-            success: string
-            error: string
-            refreshError: string
-        },
-    ) {
-        setIsUpdating(true)
-        setSuccessMessage(null)
-        setErrorMessage(null)
-
-        try {
-            await action()
-        } catch (error) {
-            if (
-                error instanceof ApiError &&
-                error.status === 409 &&
-                error.message === 'At least one active administrator must remain'
-            ) {
-                setErrorMessage(
-                    'Mindestens ein aktiver Administrator muss erhalten bleiben.',
-                )
-            } else {
-                setErrorMessage(messages.error)
-            }
-
-            setIsUpdating(false)
-            return
-        }
-
-        try {
-            const updatedUsers = await getAllUsers()
-
-            if (!updatedUsers) {
-                setErrorMessage(messages.refreshError)
-                return
-            }
-
-            setUsers(updatedUsers)
-            setSuccessMessage(messages.success)
-        } catch {
-            setErrorMessage(messages.refreshError)
-        } finally {
-            setIsUpdating(false)
-        }
-    }
-
-    async function handleRoleChange(userId: string, role: UserRole) {
-        return updateUser(
-            () => changeUserRole(userId, role),
-            {
-                success: 'Die Benutzerrolle wurde erfolgreich geändert.',
-                error: 'Die Benutzerrolle konnte nicht geändert werden.',
-                refreshError:
-                    'Die Benutzerrolle wurde geändert, aber die Benutzerliste konnte nicht aktualisiert werden.',
-            },
-        )
-    }
-
-    function handleAccountStatusChange(user: UserProfile) {
-        if (user.accountStatus === 'ACTIVE') {
-            return updateUser(
-                () => deactivateUser(user.id),
-                {
-                    success: 'Das Benutzerkonto wurde erfolgreich deaktiviert.',
-                    error: 'Das Benutzerkonto konnte nicht deaktiviert werden.',
-                    refreshError:
-                        'Das Benutzerkonto wurde deaktiviert, aber die Benutzerliste konnte nicht aktualisiert werden.',
-                },
-            )
-        }
-
-        if (user.accountStatus === 'INACTIVE') {
-            return updateUser(
-                () => activateUser(user.id),
-                {
-                    success: 'Das Benutzerkonto wurde erfolgreich aktiviert.',
-                    error: 'Das Benutzerkonto konnte nicht aktiviert werden.',
-                    refreshError:
-                        'Das Benutzerkonto wurde aktiviert, aber die Benutzerliste konnte nicht aktualisiert werden.',
-                },
-            )
-        }
-    }
-
+    const activeCategoryCount =
+        overview?.categories.filter((category) => category.active).length ?? 0
 
     return (
         <div>
             <div className="mb-6">
-                <h1 className="text-2xl font-bold text-[#172B4D]">
+                <h1 className="text-2xl font-bold tracking-tight text-[#172B4D]">
                     Administrationsübersicht
                 </h1>
-
                 <p className="mt-1 text-sm text-slate-500">
-                    Nutzer, Rollen und Konten zentral verwalten
+                    Nutzer, Inhalte und Systeme zentral verwalten
                 </p>
             </div>
 
@@ -162,73 +109,74 @@ export default function AdminDashboard() {
                     role="status"
                     className="rounded-xl border border-slate-200 bg-white p-6 text-sm text-slate-500"
                 >
-                    Benutzer werden geladen.
+                    Administrationsübersicht wird geladen.
                 </p>
             )}
 
-            {loadError && (
+            {!isLoading && loadError && (
                 <p
                     role="alert"
-                    className="flex items-center gap-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+                    className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
                 >
-                    <AlertCircle size={18} aria-hidden="true" />
-                    Die Benutzer konnten nicht geladen werden.
+                    Die Kennzahlen konnten nicht geladen werden. Bitte versuche es erneut.
                 </p>
             )}
 
-            {!isLoading && !loadError && (
+            {!isLoading && !loadError && overview && (
                 <>
-                    <AdminStatistics users={users} />
+                    <AdminStatistics
+                        users={overview.users}
+                        feedbackCount={overview.feedbacks.length}
+                        activeCategoryCount={activeCategoryCount}
+                    />
 
-                    <div className="mt-8">
+                    <section className="mt-8" aria-labelledby="quick-access-heading">
                         <div className="mb-5">
-                            <h2 className="text-xl font-bold text-[#172B4D]">
-                                Nutzerverwaltung
+                            <h2
+                                id="quick-access-heading"
+                                className="text-xl font-bold tracking-[-.02em] text-[#172B4D]"
+                            >
+                                Schnellzugriff
                             </h2>
-
                             <p className="mt-1 text-sm text-slate-500">
-                                Konten, Rollen und Zugänge verwalten
+                                Häufig verwendete Verwaltungsbereiche
                             </p>
                         </div>
 
-                        {successMessage && (
-                            <p
-                                role="status"
-                                className="mb-4 flex items-center gap-3 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700"
-                            >
-                                <CheckCircle2
-                                    size={18}
-                                    className="shrink-0"
-                                    aria-hidden="true"
-                                />
+                        <div className="grid gap-4 md:grid-cols-2">
+                            {quickAccessItems.map((item) => {
+                                const Icon = item.icon
 
-                                {successMessage}
-                            </p>
-                        )}
-
-                        {errorMessage && (
-                            <p
-                                role="alert"
-                                className="mb-4 flex items-center gap-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
-                            >
-                                <AlertCircle
-                                    size={18}
-                                    className="shrink-0"
-                                    aria-hidden="true"
-                                />
-
-                                {errorMessage}
-                            </p>
-                        )}
-
-                        <AdminUserTable
-                            users={users}
-                            currentUserId={currentUser?.userId}
-                            isUpdating={isUpdating}
-                            onRoleChange={handleRoleChange}
-                            onAccountStatusChange={handleAccountStatusChange}
-                        />
-                    </div>
+                                return (
+                                    <Link
+                                        key={item.to}
+                                        to={item.to}
+                                        className="group block rounded-xl border border-slate-200 bg-white p-6 text-left transition hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-lg hover:shadow-blue-900/5 focus:outline-none focus:ring-3 focus:ring-blue-100"
+                                    >
+                                        <div
+                                            className={`grid h-11 w-11 place-items-center rounded-xl ${item.iconClassName}`}
+                                        >
+                                            <Icon size={21} aria-hidden="true" />
+                                        </div>
+                                        <h3 className="mt-5 font-bold text-[#172B4D]">
+                                            {item.title}
+                                        </h3>
+                                        <p className="mt-1 text-sm text-slate-500">
+                                            {item.description}
+                                        </p>
+                                        <span className="mt-5 flex items-center gap-1 text-xs font-bold text-[#2457A6]">
+                                            Öffnen
+                                            <ArrowRight
+                                                size={14}
+                                                className="transition group-hover:translate-x-1"
+                                                aria-hidden="true"
+                                            />
+                                        </span>
+                                    </Link>
+                                )
+                            })}
+                        </div>
+                    </section>
                 </>
             )}
         </div>

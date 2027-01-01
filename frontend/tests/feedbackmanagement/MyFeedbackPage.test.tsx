@@ -41,12 +41,7 @@ function createFeedback(
 }
 
 const feedbacks = [
-    createFeedback(
-        'feedback-5',
-        'Defekte Straßenlaterne',
-        'RESOLVED',
-        '2026-12-15T10:00:00',
-    ),
+    createFeedback('feedback-5', 'Defekte Straßenlaterne', 'RESOLVED', '2026-12-15T10:00:00'),
     createFeedback(
         'feedback-4',
         'Überfüllter Mülleimer',
@@ -54,12 +49,7 @@ const feedbacks = [
         '2026-12-14T10:00:00',
         'category-456',
     ),
-    createFeedback(
-        'feedback-3',
-        'Schlagloch in der Straße',
-        'ACCEPTED',
-        '2026-12-13T10:00:00',
-    ),
+    createFeedback('feedback-3', 'Schlagloch in der Straße', 'ACCEPTED', '2026-12-13T10:00:00'),
     createFeedback(
         'feedback-2',
         'Anliegen in Prüfung',
@@ -67,12 +57,7 @@ const feedbacks = [
         '2026-12-12T10:00:00',
         'category-456',
     ),
-    createFeedback(
-        'feedback-1',
-        'Fehlendes Verkehrsschild',
-        'SUBMITTED',
-        '2026-12-11T10:00:00',
-    ),
+    createFeedback('feedback-1', 'Fehlendes Verkehrsschild', 'SUBMITTED', '2026-12-11T10:00:00'),
 ]
 
 function mockFeedbackRequests(data = feedbacks) {
@@ -124,25 +109,15 @@ describe('MyFeedbackPage', () => {
             }),
         ).toBeInTheDocument()
 
-        expect(
-            screen.getByText('Alle Ihre Meldungen auf einen Blick'),
-        ).toBeInTheDocument()
+        expect(screen.getByText('Alle Ihre Meldungen auf einen Blick')).toBeInTheDocument()
 
-        expect(
-            await screen.findByText('Defekte Straßenlaterne'),
-        ).toBeInTheDocument()
+        expect(await screen.findByText('Defekte Straßenlaterne')).toBeInTheDocument()
 
         expect(screen.getByText('5 Ergebnisse')).toBeInTheDocument()
 
-        expect(getSpy).toHaveBeenCalledWith(
-            '/api/feedbacks/me',
-            'jwt-test-token',
-        )
+        expect(getSpy).toHaveBeenCalledWith('/api/feedbacks/me', 'jwt-test-token')
 
-        expect(getSpy).toHaveBeenCalledWith(
-            '/api/categories',
-            'jwt-test-token',
-        )
+        expect(getSpy).toHaveBeenCalledWith('/api/categories', 'jwt-test-token')
     })
 
     it('filters feedbacks by title', async () => {
@@ -158,13 +133,9 @@ describe('MyFeedbackPage', () => {
             target: { value: 'Schlagloch' },
         })
 
-        expect(
-            screen.getByText('Schlagloch in der Straße'),
-        ).toBeInTheDocument()
+        expect(screen.getByText('Schlagloch in der Straße')).toBeInTheDocument()
 
-        expect(
-            screen.queryByText('Defekte Straßenlaterne'),
-        ).not.toBeInTheDocument()
+        expect(screen.queryByText('Defekte Straßenlaterne')).not.toBeInTheDocument()
 
         expect(screen.getByText('1 Ergebnis')).toBeInTheDocument()
     })
@@ -182,9 +153,7 @@ describe('MyFeedbackPage', () => {
             target: { value: 'feedback-2' },
         })
 
-        expect(
-            screen.getByText('Anliegen in Prüfung'),
-        ).toBeInTheDocument()
+        expect(screen.getByText('Anliegen in Prüfung')).toBeInTheDocument()
 
         expect(screen.getByText('1 Ergebnis')).toBeInTheDocument()
     })
@@ -202,13 +171,9 @@ describe('MyFeedbackPage', () => {
             target: { value: 'UNDER_REVIEW' },
         })
 
-        expect(
-            screen.getByText('Anliegen in Prüfung'),
-        ).toBeInTheDocument()
+        expect(screen.getByText('Anliegen in Prüfung')).toBeInTheDocument()
 
-        expect(
-            screen.queryByText('Defekte Straßenlaterne'),
-        ).not.toBeInTheDocument()
+        expect(screen.queryByText('Defekte Straßenlaterne')).not.toBeInTheDocument()
 
         expect(screen.getByText('1 Ergebnis')).toBeInTheDocument()
     })
@@ -226,17 +191,11 @@ describe('MyFeedbackPage', () => {
             target: { value: 'category-456' },
         })
 
-        expect(
-            screen.getByText('Überfüllter Mülleimer'),
-        ).toBeInTheDocument()
+        expect(screen.getByText('Überfüllter Mülleimer')).toBeInTheDocument()
 
-        expect(
-            screen.getByText('Anliegen in Prüfung'),
-        ).toBeInTheDocument()
+        expect(screen.getByText('Anliegen in Prüfung')).toBeInTheDocument()
 
-        expect(
-            screen.queryByText('Defekte Straßenlaterne'),
-        ).not.toBeInTheDocument()
+        expect(screen.queryByText('Defekte Straßenlaterne')).not.toBeInTheDocument()
 
         expect(screen.getByText('2 Ergebnisse')).toBeInTheDocument()
     })
@@ -262,9 +221,7 @@ describe('MyFeedbackPage', () => {
             target: { value: 'category-456' },
         })
 
-        expect(
-            screen.getByText('Anliegen in Prüfung'),
-        ).toBeInTheDocument()
+        expect(screen.getByText('Anliegen in Prüfung')).toBeInTheDocument()
 
         expect(screen.getByText('1 Ergebnis')).toBeInTheDocument()
     })
@@ -282,9 +239,7 @@ describe('MyFeedbackPage', () => {
             target: { value: 'nicht vorhanden' },
         })
 
-        expect(
-            screen.getByText('Keine passenden Anliegen gefunden.'),
-        ).toBeInTheDocument()
+        expect(screen.getByText('Keine passenden Anliegen gefunden.')).toBeInTheDocument()
 
         expect(screen.getByText('0 Ergebnisse')).toBeInTheDocument()
     })

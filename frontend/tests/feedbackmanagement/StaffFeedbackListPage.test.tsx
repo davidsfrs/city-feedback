@@ -93,14 +93,12 @@ const feedbacks = [
 ]
 
 function mockFeedbackRequests(data = feedbacks) {
-    return vi.spyOn(apiClient, 'get').mockImplementation(
-        async (path) => {
-            if (path === '/api/staff/feedbacks') return data as never
-            if (path === '/api/categories') return categories as never
+    return vi.spyOn(apiClient, 'get').mockImplementation(async (path) => {
+        if (path === '/api/staff/feedbacks') return data as never
+        if (path === '/api/categories') return categories as never
 
-            return null
-        },
-    )
+        return null
+    })
 }
 
 function renderStaffFeedbackListPage() {
@@ -145,23 +143,13 @@ describe('StaffFeedbackListPage', () => {
             }),
         ).toBeInTheDocument()
 
-        expect(
-            screen.getByText('Schlagloch in der Hauptstraße'),
-        ).toBeInTheDocument()
+        expect(screen.getByText('Schlagloch in der Hauptstraße')).toBeInTheDocument()
 
-        expect(
-            screen.getByText('Überfüllte Mülleimer'),
-        ).toBeInTheDocument()
+        expect(screen.getByText('Überfüllte Mülleimer')).toBeInTheDocument()
 
-        expect(getSpy).toHaveBeenCalledWith(
-            '/api/staff/feedbacks',
-            'jwt-test-token',
-        )
+        expect(getSpy).toHaveBeenCalledWith('/api/staff/feedbacks', 'jwt-test-token')
 
-        expect(getSpy).toHaveBeenCalledWith(
-            '/api/categories',
-            'jwt-test-token',
-        )
+        expect(getSpy).toHaveBeenCalledWith('/api/categories', 'jwt-test-token')
     })
 
     it('displays the newest feedbacks first', async () => {
@@ -173,10 +161,7 @@ describe('StaffFeedbackListPage', () => {
             name: /Schlagloch in der Hauptstraße/,
         })
 
-        expect(firstLink).toHaveAttribute(
-            'href',
-            '/staff/feedback/feedback-1',
-        )
+        expect(firstLink).toHaveAttribute('href', '/staff/feedback/feedback-1')
     })
 
     it('filters feedbacks by search query', async () => {
@@ -192,13 +177,9 @@ describe('StaffFeedbackListPage', () => {
             target: { value: 'Straßenlaterne' },
         })
 
-        expect(
-            screen.getByText('Defekte Straßenlaterne'),
-        ).toBeInTheDocument()
+        expect(screen.getByText('Defekte Straßenlaterne')).toBeInTheDocument()
 
-        expect(
-            screen.queryByText('Schlagloch in der Hauptstraße'),
-        ).not.toBeInTheDocument()
+        expect(screen.queryByText('Schlagloch in der Hauptstraße')).not.toBeInTheDocument()
     })
 
     it('filters feedbacks by status', async () => {
@@ -214,13 +195,9 @@ describe('StaffFeedbackListPage', () => {
             target: { value: 'SUBMITTED' },
         })
 
-        expect(
-            screen.getByText('Schlagloch in der Hauptstraße'),
-        ).toBeInTheDocument()
+        expect(screen.getByText('Schlagloch in der Hauptstraße')).toBeInTheDocument()
 
-        expect(
-            screen.queryByText('Überfüllte Mülleimer'),
-        ).not.toBeInTheDocument()
+        expect(screen.queryByText('Überfüllte Mülleimer')).not.toBeInTheDocument()
     })
 
     it('filters feedbacks by category', async () => {
@@ -236,13 +213,9 @@ describe('StaffFeedbackListPage', () => {
             target: { value: 'category-2' },
         })
 
-        expect(
-            screen.getByText('Überfüllte Mülleimer'),
-        ).toBeInTheDocument()
+        expect(screen.getByText('Überfüllte Mülleimer')).toBeInTheDocument()
 
-        expect(
-            screen.queryByText('Schlagloch in der Hauptstraße'),
-        ).not.toBeInTheDocument()
+        expect(screen.queryByText('Schlagloch in der Hauptstraße')).not.toBeInTheDocument()
     })
 
     it('searches by citizen ID', async () => {
@@ -258,9 +231,7 @@ describe('StaffFeedbackListPage', () => {
             target: { value: 'citizen-123' },
         })
 
-        expect(
-            screen.getAllByRole('link').length,
-        ).toBe(6)
+        expect(screen.getAllByRole('link').length).toBe(6)
     })
 
     it('resets active filters', async () => {
@@ -291,13 +262,9 @@ describe('StaffFeedbackListPage', () => {
 
         fireEvent.click(resetButton)
 
-        expect(
-            await screen.findByText('Überfüllte Mülleimer'),
-        ).toBeInTheDocument()
+        expect(await screen.findByText('Überfüllte Mülleimer')).toBeInTheDocument()
 
-        expect(
-            screen.getAllByRole('link').length,
-        ).toBe(6)
+        expect(screen.getAllByRole('link').length).toBe(6)
     })
 
     it('shows an empty state when no feedbacks exist', async () => {
@@ -305,27 +272,21 @@ describe('StaffFeedbackListPage', () => {
 
         renderStaffFeedbackListPage()
 
-        expect(
-            await screen.findByText(
-                'Keine passenden Meldungen gefunden.',
-            ),
-        ).toBeInTheDocument()
+        expect(await screen.findByText('Keine passenden Meldungen gefunden.')).toBeInTheDocument()
     })
 
     it('shows an error when loading feedbacks fails', async () => {
-        vi.spyOn(apiClient, 'get').mockImplementation(
-            async (path) => {
-                if (path === '/api/staff/feedbacks') {
-                    throw new Error('Network request failed')
-                }
+        vi.spyOn(apiClient, 'get').mockImplementation(async (path) => {
+            if (path === '/api/staff/feedbacks') {
+                throw new Error('Network request failed')
+            }
 
-                if (path === '/api/categories') {
-                    return categories as never
-                }
+            if (path === '/api/categories') {
+                return categories as never
+            }
 
-                return null
-            },
-        )
+            return null
+        })
 
         renderStaffFeedbackListPage()
 

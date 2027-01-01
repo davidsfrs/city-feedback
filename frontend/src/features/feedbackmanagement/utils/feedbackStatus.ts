@@ -35,17 +35,12 @@ export const feedbackStatusMeta: Record<string, FeedbackStatusMeta> = {
     },
 }
 
-export const feedbackStatusOptions = Object.entries(feedbackStatusMeta).map(
-    ([value, meta]) => ({
-        value,
-        label: meta.label,
-    }),
-)
+export const feedbackStatusOptions = Object.entries(feedbackStatusMeta).map(([value, meta]) => ({
+    value,
+    label: meta.label,
+}))
 
-export const feedbackStatusTransitions: Record<
-    string,
-    FeedbackStatusTransition[]
-> = {
+export const feedbackStatusTransitions: Record<string, FeedbackStatusTransition[]> = {
     SUBMITTED: [{ value: 'UNDER_REVIEW', label: 'Wird geprüft' }],
     UNDER_REVIEW: [
         { value: 'ACCEPTED', label: 'Angenommen' },

@@ -7,10 +7,7 @@ export type UserRole = 'CITIZEN' | 'STAFF' | 'ADMIN'
 export function useAdminUsersApi() {
     const { get, patch } = useAuthenticatedApi()
 
-    const getAllUsers = useCallback(
-        () => get<UserProfile[]>('/api/admin/users'),
-        [get],
-    )
+    const getAllUsers = useCallback(() => get<UserProfile[]>('/api/admin/users'), [get])
 
     const changeUserRole = useCallback(
         (userId: string, role: UserRole) =>
@@ -19,14 +16,12 @@ export function useAdminUsersApi() {
     )
 
     const activateUser = useCallback(
-        (userId: string) =>
-            patch<void>(`/api/admin/users/${userId}/activate`),
+        (userId: string) => patch<void>(`/api/admin/users/${userId}/activate`),
         [patch],
     )
 
     const deactivateUser = useCallback(
-        (userId: string) =>
-            patch<void>(`/api/admin/users/${userId}/deactivate`),
+        (userId: string) => patch<void>(`/api/admin/users/${userId}/deactivate`),
         [patch],
     )
 

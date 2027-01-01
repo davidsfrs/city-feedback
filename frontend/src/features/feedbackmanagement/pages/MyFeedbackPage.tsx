@@ -52,10 +52,7 @@ export default function MyFeedbackPage() {
         }
     }, [get])
 
-    const categoryNames = useMemo(
-        () => createCategoryNameMap(categories),
-        [categories],
-    )
+    const categoryNames = useMemo(() => createCategoryNameMap(categories), [categories])
 
     const filteredFeedbacks = useMemo(
         () =>
@@ -69,8 +66,7 @@ export default function MyFeedbackPage() {
         [feedbacks, categoryNames, search, selectedStatus, selectedCategory],
     )
 
-    const resultLabel =
-        filteredFeedbacks.length === 1 ? 'Ergebnis' : 'Ergebnisse'
+    const resultLabel = filteredFeedbacks.length === 1 ? 'Ergebnis' : 'Ergebnisse'
 
     return (
         <div>
@@ -112,9 +108,7 @@ export default function MyFeedbackPage() {
                         <FeedbackTable
                             items={filteredFeedbacks}
                             categoryNames={categoryNames}
-                            getDetailPath={(feedback) =>
-                                `/citizen/feedback/${feedback.id}`
-                            }
+                            getDetailPath={(feedback) => `/citizen/feedback/${feedback.id}`}
                             identifierDisplay="full"
                         />
                     ) : (

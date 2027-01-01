@@ -24,12 +24,7 @@ const profile = {
     accountStatus: 'ACTIVE',
 }
 
-function createFeedback(
-    id: string,
-    title: string,
-    status: string,
-    createdAt: string,
-) {
+function createFeedback(id: string, title: string, status: string, createdAt: string) {
     return {
         id,
         title,
@@ -100,9 +95,7 @@ describe('CitizenDashboard', () => {
             }),
         ).toBeInTheDocument()
 
-        expect(
-            await screen.findByText('Neuestes Anliegen'),
-        ).toBeInTheDocument()
+        expect(await screen.findByText('Neuestes Anliegen')).toBeInTheDocument()
 
         expect(screen.getByText('Straßen und Verkehr')).toBeInTheDocument()
 
@@ -110,30 +103,15 @@ describe('CitizenDashboard', () => {
             name: /Neuestes Anliegen/,
         })
 
-        expect(
-            within(feedbackRow).getByText('Erledigt'),
-        ).toBeInTheDocument()
+        expect(within(feedbackRow).getByText('Erledigt')).toBeInTheDocument()
 
-        expect(getSpy).toHaveBeenCalledWith(
-            '/api/feedbacks/me',
-            'jwt-test-token',
-        )
+        expect(getSpy).toHaveBeenCalledWith('/api/feedbacks/me', 'jwt-test-token')
 
-        expect(getSpy).toHaveBeenCalledWith(
-            '/api/categories',
-            'jwt-test-token',
-        )
+        expect(getSpy).toHaveBeenCalledWith('/api/categories', 'jwt-test-token')
 
-        expect(getSpy).toHaveBeenCalledWith(
-            '/api/users/me',
-            'jwt-test-token',
-        )
+        expect(getSpy).toHaveBeenCalledWith('/api/users/me', 'jwt-test-token')
 
-        expect(
-            getSpy.mock.calls.filter(
-                ([path]) => path === '/api/feedbacks/me',
-            ),
-        ).toHaveLength(1)
+        expect(getSpy.mock.calls.filter(([path]) => path === '/api/feedbacks/me')).toHaveLength(1)
     })
 
     it('calculates the dashboard statistics from feedback statuses', async () => {
@@ -141,9 +119,7 @@ describe('CitizenDashboard', () => {
 
         renderCitizenDashboard()
 
-        expect(
-            await screen.findByTestId('stat-total'),
-        ).toHaveTextContent('5')
+        expect(await screen.findByTestId('stat-total')).toHaveTextContent('5')
 
         expect(screen.getByTestId('stat-review')).toHaveTextContent('1')
         expect(screen.getByTestId('stat-progress')).toHaveTextContent('2')
@@ -155,15 +131,11 @@ describe('CitizenDashboard', () => {
 
         renderCitizenDashboard()
 
-        expect(
-            await screen.findByText('Neuestes Anliegen'),
-        ).toBeInTheDocument()
+        expect(await screen.findByText('Neuestes Anliegen')).toBeInTheDocument()
 
         expect(screen.getByText('Anliegen in Prüfung')).toBeInTheDocument()
 
-        expect(
-            screen.queryByText('Ältestes Anliegen'),
-        ).not.toBeInTheDocument()
+        expect(screen.queryByText('Ältestes Anliegen')).not.toBeInTheDocument()
     })
 
     it('links to the separate Meine Anliegen page', async () => {
@@ -183,9 +155,7 @@ describe('CitizenDashboard', () => {
 
         renderCitizenDashboard()
 
-        expect(
-            await screen.findByText('Noch keine Anliegen vorhanden.'),
-        ).toBeInTheDocument()
+        expect(await screen.findByText('Noch keine Anliegen vorhanden.')).toBeInTheDocument()
 
         expect(screen.getByTestId('stat-total')).toHaveTextContent('0')
     })

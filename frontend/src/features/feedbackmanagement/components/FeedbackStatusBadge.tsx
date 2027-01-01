@@ -4,9 +4,7 @@ type FeedbackStatusBadgeProps = {
     status: string
 }
 
-export default function FeedbackStatusBadge({
-    status,
-}: FeedbackStatusBadgeProps) {
+export default function FeedbackStatusBadge({ status }: FeedbackStatusBadgeProps) {
     const meta = getFeedbackStatusMeta(status)
 
     return (

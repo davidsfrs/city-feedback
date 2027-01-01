@@ -12,10 +12,7 @@ export default function AuthFormField({
     ...inputProps
 }: AuthFormFieldProps) {
     return (
-        <label
-            htmlFor={id}
-            className="block text-sm font-semibold text-slate-700"
-        >
+        <label htmlFor={id} className="block text-sm font-semibold text-slate-700">
             {label}
 
             <input

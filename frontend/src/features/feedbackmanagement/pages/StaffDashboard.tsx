@@ -1,11 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import {
-    CheckCircle2,
-    Clock3,
-    FileText,
-    Inbox,
-    Settings,
-} from 'lucide-react'
+import { CheckCircle2, Clock3, FileText, Inbox, Settings } from 'lucide-react'
 import { Link } from 'react-router'
 
 import { useAuthenticatedApi } from '../../../shared/api/useAuthenticatedApi'
@@ -61,25 +55,15 @@ export default function StaffDashboard() {
         }
     }, [get])
 
-    const sortedFeedbacks = useMemo(
-        () => sortFeedbackNewestFirst(feedbacks),
-        [feedbacks],
-    )
-    const categoryNames = useMemo(
-        () => createCategoryNameMap(categories),
-        [categories],
-    )
-    const statusCounts = useMemo(
-        () => countFeedbacksByStatus(feedbacks),
-        [feedbacks],
-    )
+    const sortedFeedbacks = useMemo(() => sortFeedbackNewestFirst(feedbacks), [feedbacks])
+    const categoryNames = useMemo(() => createCategoryNameMap(categories), [categories])
+    const statusCounts = useMemo(() => countFeedbacksByStatus(feedbacks), [feedbacks])
 
     const totalCount = feedbacks.length
     const newCount = statusCounts.get('SUBMITTED') ?? 0
     const reviewCount = statusCounts.get('UNDER_REVIEW') ?? 0
     const inProgressCount =
-        (statusCounts.get('ACCEPTED') ?? 0) +
-        (statusCounts.get('IN_PROGRESS') ?? 0)
+        (statusCounts.get('ACCEPTED') ?? 0) + (statusCounts.get('IN_PROGRESS') ?? 0)
     const completedCount = statusCounts.get('RESOLVED') ?? 0
 
     return (
@@ -161,24 +145,20 @@ export default function StaffDashboard() {
                     }
                 />
 
-                {!isLoading && !error &&
+                {!isLoading &&
+                    !error &&
                     (sortedFeedbacks.length > 0 ? (
                         <FeedbackTable
                             items={sortedFeedbacks.slice(0, 5)}
                             categoryNames={categoryNames}
-                            getDetailPath={(feedback) =>
-                                `/staff/feedback/${feedback.id}`
-                            }
+                            getDetailPath={(feedback) => `/staff/feedback/${feedback.id}`}
                             identifierDisplay="short"
                             testIdPrefix="feedback-row-"
                             compact
                             dateLabel="Eingereicht"
                         />
                     ) : (
-                        <FeedbackEmptyState
-                            text="Noch keine Meldungen eingegangen."
-                            icon={Inbox}
-                        />
+                        <FeedbackEmptyState text="Noch keine Meldungen eingegangen." icon={Inbox} />
                     ))}
             </div>
         </div>

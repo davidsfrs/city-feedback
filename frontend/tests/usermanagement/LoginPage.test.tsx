@@ -1,18 +1,16 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import LoginPage from '../../../src/features/usermanagement/pages/LoginPage'
-import {apiClient} from "../../../src/shared/api/apiClient.ts";
-import { AuthProvider } from '../../../src/shared/auth/AuthProvider'
-import { useAuth } from '../../../src/shared/auth/useAuth'
+import LoginPage from '../../src/features/usermanagement/pages/LoginPage.tsx'
+import { apiClient } from '../../src/shared/api/apiClient.ts'
+import { AuthProvider } from '../../src/shared/auth/AuthProvider.tsx'
+import { useAuth } from '../../src/shared/auth/useAuth.ts'
 import { MemoryRouter, useLocation } from 'react-router'
 import type { PropsWithChildren } from 'react'
 
 function TestProviders({ children }: PropsWithChildren) {
     return (
         <MemoryRouter>
-            <AuthProvider>
-                {children}
-            </AuthProvider>
+            <AuthProvider>{children}</AuthProvider>
         </MemoryRouter>
     )
 }
@@ -41,7 +39,7 @@ describe('LoginPage', () => {
         expect(screen.getByLabelText('Passwort')).toHaveAttribute('type', 'password')
     })
 
-    it('\'renders email and password fields', () => {
+    it("'renders email and password fields", () => {
         render(<LoginPage />, { wrapper: TestProviders })
 
         expect(screen.getByLabelText('E-Mail-Adresse')).toHaveAttribute('required')
@@ -57,9 +55,10 @@ describe('LoginPage', () => {
     it('renders a login submit button', () => {
         render(<LoginPage />, { wrapper: TestProviders })
 
-        expect(
-            screen.getByRole('button', { name: 'Sicher anmelden' }),
-        ).toHaveAttribute('type', 'submit')
+        expect(screen.getByRole('button', { name: 'Sicher anmelden' })).toHaveAttribute(
+            'type',
+            'submit',
+        )
     })
 
     it('submits the credentials to the login endpoint', async () => {
@@ -73,9 +72,7 @@ describe('LoginPage', () => {
         fireEvent.change(screen.getByLabelText('Passwort'), {
             target: { value: 'secure-password' },
         })
-        fireEvent.submit(
-            screen.getByRole('button', { name: 'Sicher anmelden' }).closest('form')!,
-        )
+        fireEvent.submit(screen.getByRole('button', { name: 'Sicher anmelden' }).closest('form')!)
 
         await waitFor(() => {
             expect(postSpy).toHaveBeenCalledWith('/api/auth/login', {
@@ -96,13 +93,9 @@ describe('LoginPage', () => {
         fireEvent.change(screen.getByLabelText('Passwort'), {
             target: { value: 'secure-password' },
         })
-        fireEvent.submit(
-            screen.getByRole('button', { name: 'Sicher anmelden' }).closest('form')!,
-        )
+        fireEvent.submit(screen.getByRole('button', { name: 'Sicher anmelden' }).closest('form')!)
 
-        expect(await screen.findByRole('alert')).toHaveTextContent(
-            'Anmeldung fehlgeschlagen',
-        )
+        expect(await screen.findByRole('alert')).toHaveTextContent('Anmeldung fehlgeschlagen')
     })
 
     it('updates the authentication context after successful login', async () => {
@@ -146,9 +139,7 @@ describe('LoginPage', () => {
             target: { value: 'secure-password' },
         })
 
-        fireEvent.submit(
-            screen.getByRole('button', { name: 'Sicher anmelden' }).closest('form')!,
-        )
+        fireEvent.submit(screen.getByRole('button', { name: 'Sicher anmelden' }).closest('form')!)
 
         await waitFor(() => {
             expect(postSpy).toHaveBeenCalledWith('/api/auth/login', {
@@ -189,13 +180,10 @@ describe('LoginPage', () => {
                 target: { value: 'secure-password' },
             })
 
-            fireEvent.click(
-                screen.getByRole('button', { name: 'Sicher anmelden' }),
-            )
+            fireEvent.click(screen.getByRole('button', { name: 'Sicher anmelden' }))
 
             await waitFor(() => {
-                expect(screen.getByTestId('current-path'))
-                    .toHaveTextContent(expectedPath)
+                expect(screen.getByTestId('current-path')).toHaveTextContent(expectedPath)
             })
         },
     )

@@ -1,14 +1,11 @@
-import { useState, type FormEvent } from 'react'
+import { type FormEvent, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { ArrowRight, Eye, EyeOff } from 'lucide-react'
 
 import { apiClient } from '../../../shared/api/apiClient'
 import { ApiError } from '../../../shared/api/apiError'
 import { useAuth } from '../../../shared/auth/useAuth'
-import type {
-    AuthResponse,
-    RegisterRequest,
-} from '../../../shared/auth/authTypes'
+import type { AuthResponse, RegisterRequest } from '../../../shared/auth/authTypes'
 import AuthFormField from '../components/AuthFormField'
 
 const dashboardPaths: Record<string, string> = {
@@ -47,10 +44,7 @@ export default function RegisterPage() {
                 password,
             }
 
-            const response = await apiClient.post<AuthResponse>(
-                '/api/auth/register',
-                request,
-            )
+            const response = await apiClient.post<AuthResponse>('/api/auth/register', request)
 
             if (response) {
                 const dashboardPath = dashboardPaths[response.role]
@@ -65,9 +59,7 @@ export default function RegisterPage() {
             }
         } catch (error) {
             if (error instanceof ApiError && error.status === 409) {
-                setRegisterError(
-                    'Diese E-Mail-Adresse ist bereits registriert',
-                )
+                setRegisterError('Diese E-Mail-Adresse ist bereits registriert')
             } else {
                 setRegisterError('Registrierung fehlgeschlagen')
             }
@@ -125,12 +117,8 @@ export default function RegisterPage() {
                     required
                 />
 
-                <label
-                    htmlFor="password"
-                    className="block text-sm font-semibold text-slate-700"
-                >
+                <label htmlFor="password" className="block text-sm font-semibold text-slate-700">
                     Passwort
-
                     <div className="relative mt-1.5">
                         <input
                             id="password"
@@ -148,18 +136,11 @@ export default function RegisterPage() {
                         <button
                             type="button"
                             onClick={() => setShowPassword(!showPassword)}
-                            aria-label={
-                                showPassword
-                                    ? 'Passwort ausblenden'
-                                    : 'Passwort anzeigen'
-                            }
+                            aria-label={showPassword ? 'Passwort ausblenden' : 'Passwort anzeigen'}
                             aria-pressed={showPassword}
                             className="absolute inset-y-0 right-3 flex items-center text-slate-400 transition hover:text-[#2457A6]"
                         >
-                            {showPassword
-                                ? <EyeOff size={18} />
-                                : <Eye size={18} />
-                            }
+                            {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                         </button>
                     </div>
                 </label>
@@ -178,10 +159,7 @@ export default function RegisterPage() {
                 />
 
                 {registerError && (
-                    <p
-                        role="alert"
-                        className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-600"
-                    >
+                    <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-600">
                         {registerError}
                     </p>
                 )}
@@ -197,10 +175,7 @@ export default function RegisterPage() {
 
             <p className="mt-7 text-center text-sm text-slate-500">
                 Bereits registriert?{' '}
-                <Link
-                    to="/login"
-                    className="font-bold text-[#2457A6] hover:underline"
-                >
+                <Link to="/login" className="font-bold text-[#2457A6] hover:underline">
                     Zur Anmeldung
                 </Link>
             </p>

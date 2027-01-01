@@ -1,11 +1,11 @@
 import { render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import AdminDashboard from '../../../src/features/usermanagement/pages/AdminDashboard'
-import { apiClient } from '../../../src/shared/api/apiClient'
-import { AuthProvider } from '../../../src/shared/auth/AuthProvider'
-import type { UserProfile } from '../../../src/features/usermanagement/types/profileTypes'
+import AdminDashboard from '../../src/features/usermanagement/pages/AdminUserManagementPage.tsx'
+import { apiClient } from '../../src/shared/api/apiClient.ts'
+import { AuthProvider } from '../../src/shared/auth/AuthProvider.tsx'
+import type { UserProfile } from '../../src/features/usermanagement/types/profileTypes.ts'
 import userEvent from '@testing-library/user-event'
-import { ApiError } from '../../../src/shared/api/apiError'
+import { ApiError } from '../../src/shared/api/apiError.ts'
 
 const mockUsers: UserProfile[] = [
     {
@@ -36,13 +36,16 @@ const mockUsers: UserProfile[] = [
 
 describe('AdminDashboard', () => {
     beforeEach(() => {
-        sessionStorage.setItem('cityfeedback.auth', JSON.stringify({
-            token: 'test-token',
-            tokenType: 'Bearer',
-            userId: 'user-3',
-            email: 'maria@example.com',
-            role: 'ADMIN',
-        }))
+        sessionStorage.setItem(
+            'cityfeedback.auth',
+            JSON.stringify({
+                token: 'test-token',
+                tokenType: 'Bearer',
+                userId: 'user-3',
+                email: 'maria@example.com',
+                role: 'ADMIN',
+            }),
+        )
 
         vi.spyOn(apiClient, 'get').mockResolvedValue(mockUsers)
     })
@@ -63,10 +66,11 @@ describe('AdminDashboard', () => {
     it('displays the user management heading', async () => {
         renderAdminDashboard()
 
-        await screen.findByRole('table')
-
         expect(
-            screen.getByRole('heading', { name: 'Nutzerverwaltung' }),
+            screen.getByRole('heading', {
+                name: 'Nutzerverwaltung',
+                level: 1,
+            }),
         ).toBeInTheDocument()
     })
 
@@ -75,22 +79,15 @@ describe('AdminDashboard', () => {
 
         await screen.findByRole('table')
 
-        expect(apiClient.get).toHaveBeenCalledWith(
-            '/api/admin/users',
-            'test-token',
-        )
+        expect(apiClient.get).toHaveBeenCalledWith('/api/admin/users', 'test-token')
     })
 
     it('displays a loading message while fetching users', () => {
-        vi.mocked(apiClient.get).mockReturnValueOnce(
-            new Promise(() => {}),
-        )
+        vi.mocked(apiClient.get).mockReturnValueOnce(new Promise(() => {}))
 
         renderAdminDashboard()
 
-        expect(screen.getByRole('status')).toHaveTextContent(
-            'Benutzer werden geladen.',
-        )
+        expect(screen.getByRole('status')).toHaveTextContent('Benutzer werden geladen.')
     })
 
     it('displays the user table with the required columns', async () => {
@@ -98,9 +95,7 @@ describe('AdminDashboard', () => {
 
         const table = await screen.findByRole('table')
 
-        expect(
-            within(table).getByRole('columnheader', { name: 'Name' }),
-        ).toBeInTheDocument()
+        expect(within(table).getByRole('columnheader', { name: 'Name' })).toBeInTheDocument()
 
         expect(
             within(table).getByRole('columnheader', { name: 'E-Mail-Adresse' }),
@@ -110,13 +105,9 @@ describe('AdminDashboard', () => {
             within(table).getByRole('columnheader', { name: 'Benutzerrolle' }),
         ).toBeInTheDocument()
 
-        expect(
-            within(table).getByRole('columnheader', { name: 'Kontostatus' }),
-        ).toBeInTheDocument()
+        expect(within(table).getByRole('columnheader', { name: 'Kontostatus' })).toBeInTheDocument()
 
-        expect(
-            within(table).getByRole('columnheader', { name: 'Aktionen' }),
-        ).toBeInTheDocument()
+        expect(within(table).getByRole('columnheader', { name: 'Aktionen' })).toBeInTheDocument()
     })
 
     it('displays all registered users', async () => {
@@ -173,15 +164,11 @@ describe('AdminDashboard', () => {
 
         renderAdminDashboard()
 
-        expect(
-            await screen.findByText('Keine Benutzer vorhanden.'),
-        ).toBeInTheDocument()
+        expect(await screen.findByText('Keine Benutzer vorhanden.')).toBeInTheDocument()
     })
 
     it('displays an error message when loading users fails', async () => {
-        vi.mocked(apiClient.get).mockRejectedValueOnce(
-            new Error('Network request failed'),
-        )
+        vi.mocked(apiClient.get).mockRejectedValueOnce(new Error('Network request failed'))
 
         renderAdminDashboard()
 
@@ -207,17 +194,13 @@ describe('AdminDashboard', () => {
             name: 'Benutzerrolle von Anna Schmidt',
         })
 
-        expect(
-            within(roleSelect).getByRole('option', { name: 'Bürger' }),
-        ).toHaveValue('CITIZEN')
+        expect(within(roleSelect).getByRole('option', { name: 'Bürger' })).toHaveValue('CITIZEN')
 
-        expect(
-            within(roleSelect).getByRole('option', { name: 'Mitarbeiter' }),
-        ).toHaveValue('STAFF')
+        expect(within(roleSelect).getByRole('option', { name: 'Mitarbeiter' })).toHaveValue('STAFF')
 
-        expect(
-            within(roleSelect).getByRole('option', { name: 'Administrator' }),
-        ).toHaveValue('ADMIN')
+        expect(within(roleSelect).getByRole('option', { name: 'Administrator' })).toHaveValue(
+            'ADMIN',
+        )
     })
 
     it('submits the selected role for the correct user', async () => {
@@ -250,9 +233,7 @@ describe('AdminDashboard', () => {
             .mockResolvedValueOnce(mockUsers)
             .mockResolvedValueOnce(
                 mockUsers.map((currentUser) =>
-                    currentUser.id === 'user-1'
-                        ? { ...currentUser, role: 'STAFF' }
-                        : currentUser,
+                    currentUser.id === 'user-1' ? { ...currentUser, role: 'STAFF' } : currentUser,
                 ),
             )
 
@@ -269,10 +250,7 @@ describe('AdminDashboard', () => {
         )
 
         expect(apiClient.get).toHaveBeenCalledTimes(2)
-        expect(apiClient.get).toHaveBeenLastCalledWith(
-            '/api/admin/users',
-            'test-token',
-        )
+        expect(apiClient.get).toHaveBeenLastCalledWith('/api/admin/users', 'test-token')
 
         expect(
             screen.getByRole('combobox', {
@@ -284,9 +262,7 @@ describe('AdminDashboard', () => {
     it('displays an error message when a role change fails', async () => {
         const user = userEvent.setup()
 
-        vi.spyOn(apiClient, 'patch').mockRejectedValueOnce(
-            new Error('Role change rejected'),
-        )
+        vi.spyOn(apiClient, 'patch').mockRejectedValueOnce(new Error('Role change rejected'))
 
         renderAdminDashboard()
 
@@ -306,9 +282,7 @@ describe('AdminDashboard', () => {
     it('preserves the original role when a role change fails', async () => {
         const user = userEvent.setup()
 
-        vi.spyOn(apiClient, 'patch').mockRejectedValueOnce(
-            new Error('Role change rejected'),
-        )
+        vi.spyOn(apiClient, 'patch').mockRejectedValueOnce(new Error('Role change rejected'))
 
         renderAdminDashboard()
 
@@ -327,9 +301,7 @@ describe('AdminDashboard', () => {
     it('disables role selection while a role change is pending', async () => {
         const user = userEvent.setup()
 
-        vi.spyOn(apiClient, 'patch').mockReturnValueOnce(
-            new Promise(() => {}),
-        )
+        vi.spyOn(apiClient, 'patch').mockReturnValueOnce(new Promise(() => {}))
 
         renderAdminDashboard()
 
@@ -373,13 +345,9 @@ describe('AdminDashboard', () => {
             name: /Anna Schmidt/,
         })
 
-        expect(
-            within(row).getByRole('button', { name: 'Deaktivieren' }),
-        ).toBeInTheDocument()
+        expect(within(row).getByRole('button', { name: 'Deaktivieren' })).toBeInTheDocument()
 
-        expect(
-            within(row).queryByRole('button', { name: 'Aktivieren' }),
-        ).not.toBeInTheDocument()
+        expect(within(row).queryByRole('button', { name: 'Aktivieren' })).not.toBeInTheDocument()
     })
 
     it('displays an activate button for inactive users', async () => {
@@ -389,13 +357,9 @@ describe('AdminDashboard', () => {
             name: /Thomas Müller/,
         })
 
-        expect(
-            within(row).getByRole('button', { name: 'Aktivieren' }),
-        ).toBeInTheDocument()
+        expect(within(row).getByRole('button', { name: 'Aktivieren' })).toBeInTheDocument()
 
-        expect(
-            within(row).queryByRole('button', { name: 'Deaktivieren' }),
-        ).not.toBeInTheDocument()
+        expect(within(row).queryByRole('button', { name: 'Deaktivieren' })).not.toBeInTheDocument()
     })
 
     it('submits a deactivation request for the correct user', async () => {
@@ -408,9 +372,7 @@ describe('AdminDashboard', () => {
             name: /Anna Schmidt/,
         })
 
-        await user.click(
-            within(row).getByRole('button', { name: 'Deaktivieren' }),
-        )
+        await user.click(within(row).getByRole('button', { name: 'Deaktivieren' }))
 
         expect(patchSpy).toHaveBeenCalledTimes(1)
 
@@ -431,9 +393,7 @@ describe('AdminDashboard', () => {
             name: /Thomas Müller/,
         })
 
-        await user.click(
-            within(row).getByRole('button', { name: 'Aktivieren' }),
-        )
+        await user.click(within(row).getByRole('button', { name: 'Aktivieren' }))
 
         expect(patchSpy).toHaveBeenCalledTimes(1)
 
@@ -465,9 +425,7 @@ describe('AdminDashboard', () => {
             name: /Anna Schmidt/,
         })
 
-        await user.click(
-            within(row).getByRole('button', { name: 'Deaktivieren' }),
-        )
+        await user.click(within(row).getByRole('button', { name: 'Deaktivieren' }))
 
         expect(await screen.findByRole('status')).toHaveTextContent(
             'Das Benutzerkonto wurde erfolgreich deaktiviert.',
@@ -476,9 +434,7 @@ describe('AdminDashboard', () => {
         expect(apiClient.get).toHaveBeenCalledTimes(2)
         expect(within(row).getByText('Inaktiv')).toBeInTheDocument()
 
-        expect(
-            within(row).getByRole('button', { name: 'Aktivieren' }),
-        ).toBeInTheDocument()
+        expect(within(row).getByRole('button', { name: 'Aktivieren' })).toBeInTheDocument()
     })
 
     it('updates the account status after successful activation', async () => {
@@ -502,9 +458,7 @@ describe('AdminDashboard', () => {
             name: /Thomas Müller/,
         })
 
-        await user.click(
-            within(row).getByRole('button', { name: 'Aktivieren' }),
-        )
+        await user.click(within(row).getByRole('button', { name: 'Aktivieren' }))
 
         expect(await screen.findByRole('status')).toHaveTextContent(
             'Das Benutzerkonto wurde erfolgreich aktiviert.',
@@ -513,9 +467,7 @@ describe('AdminDashboard', () => {
         expect(apiClient.get).toHaveBeenCalledTimes(2)
         expect(within(row).getByText('Aktiv')).toBeInTheDocument()
 
-        expect(
-            within(row).getByRole('button', { name: 'Deaktivieren' }),
-        ).toBeInTheDocument()
+        expect(within(row).getByRole('button', { name: 'Deaktivieren' })).toBeInTheDocument()
     })
 
     it.each([
@@ -546,13 +498,9 @@ describe('AdminDashboard', () => {
                 name: new RegExp(name),
             })
 
-            await user.click(
-                within(row).getByRole('button', { name: action }),
-            )
+            await user.click(within(row).getByRole('button', { name: action }))
 
-            expect(await screen.findByRole('alert')).toHaveTextContent(
-                errorMessage,
-            )
+            expect(await screen.findByRole('alert')).toHaveTextContent(errorMessage)
 
             expect(within(row).getByText(originalStatus)).toBeInTheDocument()
             expect(screen.queryByRole('status')).not.toBeInTheDocument()
@@ -563,9 +511,7 @@ describe('AdminDashboard', () => {
     it('disables administrative actions while an account update is pending', async () => {
         const user = userEvent.setup()
 
-        vi.spyOn(apiClient, 'patch').mockReturnValueOnce(
-            new Promise(() => {}),
-        )
+        vi.spyOn(apiClient, 'patch').mockReturnValueOnce(new Promise(() => {}))
 
         renderAdminDashboard()
 
@@ -573,9 +519,7 @@ describe('AdminDashboard', () => {
             name: /Anna Schmidt/,
         })
 
-        await user.click(
-            within(row).getByRole('button', { name: 'Deaktivieren' }),
-        )
+        await user.click(within(row).getByRole('button', { name: 'Deaktivieren' }))
 
         for (const button of screen.getAllByRole('button')) {
             expect(button).toBeDisabled()
@@ -601,23 +545,19 @@ describe('AdminDashboard', () => {
             name: /Anna Schmidt/,
         })
 
-        await user.click(
-            within(row).getByRole('button', { name: 'Deaktivieren' }),
-        )
+        await user.click(within(row).getByRole('button', { name: 'Deaktivieren' }))
 
         expect(await screen.findByRole('alert')).toHaveTextContent(
             'Das Benutzerkonto wurde deaktiviert, aber die Benutzerliste konnte nicht aktualisiert werden.',
         )
     })
 
-    it('displays the administration dashboard heading', async () => {
+    it('displays the user management heading', async () => {
         renderAdminDashboard()
-
-        await screen.findByRole('table')
 
         expect(
             screen.getByRole('heading', {
-                name: 'Administrationsübersicht',
+                name: 'Nutzerverwaltung',
                 level: 1,
             }),
         ).toBeInTheDocument()
@@ -690,9 +630,7 @@ describe('AdminDashboard', () => {
             .mockResolvedValueOnce(mockUsers)
             .mockResolvedValueOnce(
                 mockUsers.map((currentUser) =>
-                    currentUser.id === 'user-1'
-                        ? { ...currentUser, role: 'STAFF' }
-                        : currentUser,
+                    currentUser.id === 'user-1' ? { ...currentUser, role: 'STAFF' } : currentUser,
                 ),
             )
 
@@ -769,9 +707,7 @@ describe('AdminDashboard', () => {
             within(row).getByRole('button', {
                 name: 'Deaktivieren',
             }),
-        ).toHaveAccessibleDescription(
-            'Das eigene Benutzerkonto kann nicht deaktiviert werden.',
-        )
+        ).toHaveAccessibleDescription('Das eigene Benutzerkonto kann nicht deaktiviert werden.')
     })
 
     it('disables role selection for the last active administrator', async () => {
@@ -799,9 +735,7 @@ describe('AdminDashboard', () => {
     it('allows role changes when another active administrator exists', async () => {
         vi.mocked(apiClient.get).mockResolvedValueOnce(
             mockUsers.map((currentUser) =>
-                currentUser.id === 'user-1'
-                    ? { ...currentUser, role: 'ADMIN' }
-                    : currentUser,
+                currentUser.id === 'user-1' ? { ...currentUser, role: 'ADMIN' } : currentUser,
             ),
         )
 
@@ -817,9 +751,7 @@ describe('AdminDashboard', () => {
     it('does not count inactive administrators as active administrators', async () => {
         vi.mocked(apiClient.get).mockResolvedValueOnce(
             mockUsers.map((currentUser) =>
-                currentUser.id === 'user-2'
-                    ? { ...currentUser, role: 'ADMIN' }
-                    : currentUser,
+                currentUser.id === 'user-2' ? { ...currentUser, role: 'ADMIN' } : currentUser,
             ),
         )
 
@@ -835,9 +767,7 @@ describe('AdminDashboard', () => {
     it('allows role changes for inactive administrators', async () => {
         vi.mocked(apiClient.get).mockResolvedValueOnce(
             mockUsers.map((currentUser) =>
-                currentUser.id === 'user-2'
-                    ? { ...currentUser, role: 'ADMIN' }
-                    : currentUser,
+                currentUser.id === 'user-2' ? { ...currentUser, role: 'ADMIN' } : currentUser,
             ),
         )
 
@@ -855,17 +785,12 @@ describe('AdminDashboard', () => {
 
         vi.mocked(apiClient.get).mockResolvedValueOnce(
             mockUsers.map((currentUser) =>
-                currentUser.id === 'user-1'
-                    ? { ...currentUser, role: 'ADMIN' }
-                    : currentUser,
+                currentUser.id === 'user-1' ? { ...currentUser, role: 'ADMIN' } : currentUser,
             ),
         )
 
         vi.spyOn(apiClient, 'patch').mockRejectedValueOnce(
-            new ApiError(
-                'At least one active administrator must remain',
-                409,
-            ),
+            new ApiError('At least one active administrator must remain', 409),
         )
 
         renderAdminDashboard()
@@ -904,17 +829,13 @@ describe('AdminDashboard', () => {
             name: /Anna Schmidt/,
         })
 
-        expect(
-            within(row).getByRole('button', { name: 'Deaktivieren' }),
-        ).toBeDisabled()
+        expect(within(row).getByRole('button', { name: 'Deaktivieren' })).toBeDisabled()
     })
 
     it('allows deactivation when another active administrator exists', async () => {
         vi.mocked(apiClient.get).mockResolvedValueOnce(
             mockUsers.map((currentUser) =>
-                currentUser.id === 'user-1'
-                    ? { ...currentUser, role: 'ADMIN' }
-                    : currentUser,
+                currentUser.id === 'user-1' ? { ...currentUser, role: 'ADMIN' } : currentUser,
             ),
         )
 
@@ -924,8 +845,6 @@ describe('AdminDashboard', () => {
             name: /Anna Schmidt/,
         })
 
-        expect(
-            within(row).getByRole('button', { name: 'Deaktivieren' }),
-        ).toBeEnabled()
+        expect(within(row).getByRole('button', { name: 'Deaktivieren' })).toBeEnabled()
     })
 })

@@ -1,19 +1,17 @@
-import { render, screen, fireEvent, waitFor } from '@testing-library/react'
-import { describe, expect, it, afterEach, vi } from 'vitest'
-import RegisterPage from '../../../src/features/usermanagement/pages/RegisterPage'
-import { apiClient } from '../../../src/shared/api/apiClient'
-import { ApiError } from '../../../src/shared/api/apiError'
-import { AuthProvider } from '../../../src/shared/auth/AuthProvider'
-import { useAuth } from '../../../src/shared/auth/useAuth'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import RegisterPage from '../../src/features/usermanagement/pages/RegisterPage.tsx'
+import { apiClient } from '../../src/shared/api/apiClient.ts'
+import { ApiError } from '../../src/shared/api/apiError.ts'
+import { AuthProvider } from '../../src/shared/auth/AuthProvider.tsx'
+import { useAuth } from '../../src/shared/auth/useAuth.ts'
 import { MemoryRouter, useLocation } from 'react-router'
 import type { PropsWithChildren } from 'react'
 
 function TestProviders({ children }: PropsWithChildren) {
     return (
         <MemoryRouter>
-            <AuthProvider>
-                {children}
-            </AuthProvider>
+            <AuthProvider>{children}</AuthProvider>
         </MemoryRouter>
     )
 }
@@ -61,16 +59,16 @@ describe('RegisterPage', () => {
     it('requires a password with at least eight characters', () => {
         render(<RegisterPage />, { wrapper: TestProviders })
 
-        expect(screen.getByLabelText('Passwort'))
-            .toHaveAttribute('minlength', '8')
+        expect(screen.getByLabelText('Passwort')).toHaveAttribute('minlength', '8')
     })
 
     it('renders a registration submit button', () => {
         render(<RegisterPage />, { wrapper: TestProviders })
 
-        expect(
-            screen.getByRole('button', { name: 'Jetzt registrieren' }),
-        ).toHaveAttribute('type', 'submit')
+        expect(screen.getByRole('button', { name: 'Jetzt registrieren' })).toHaveAttribute(
+            'type',
+            'submit',
+        )
     })
 
     it('does not allow users to select a role during registration', () => {
@@ -102,7 +100,6 @@ describe('RegisterPage', () => {
             target: { value: 'secure-password' },
         })
 
-
         fireEvent.click(screen.getByRole('button', { name: 'Jetzt registrieren' }))
 
         await waitFor(() => {
@@ -116,9 +113,7 @@ describe('RegisterPage', () => {
     })
 
     it('shows an error when the email is already registered', async () => {
-        vi.spyOn(apiClient, 'post').mockRejectedValue(
-            new ApiError('Email already registered', 409),
-        )
+        vi.spyOn(apiClient, 'post').mockRejectedValue(new ApiError('Email already registered', 409))
 
         render(<RegisterPage />, { wrapper: TestProviders })
 
@@ -146,9 +141,7 @@ describe('RegisterPage', () => {
     })
 
     it('shows a generic error when registration fails', async () => {
-        vi.spyOn(apiClient, 'post').mockRejectedValue(
-            new ApiError('Network request failed'),
-        )
+        vi.spyOn(apiClient, 'post').mockRejectedValue(new ApiError('Network request failed'))
 
         render(<RegisterPage />, { wrapper: TestProviders })
 
@@ -170,9 +163,7 @@ describe('RegisterPage', () => {
 
         fireEvent.click(screen.getByRole('button', { name: 'Jetzt registrieren' }))
 
-        expect(await screen.findByRole('alert')).toHaveTextContent(
-            'Registrierung fehlgeschlagen',
-        )
+        expect(await screen.findByRole('alert')).toHaveTextContent('Registrierung fehlgeschlagen')
     })
 
     it('updates the authentication context after successful registration', async () => {
@@ -213,8 +204,7 @@ describe('RegisterPage', () => {
 
         expect(await screen.findByText('anna.weber@example.de')).toBeInTheDocument()
         await waitFor(() => {
-            expect(screen.getByTestId('current-path'))
-                .toHaveTextContent('/citizen')
+            expect(screen.getByTestId('current-path')).toHaveTextContent('/citizen')
         })
     })
 })

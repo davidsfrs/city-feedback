@@ -15,10 +15,7 @@ const profile = {
     accountStatus: 'ACTIVE',
 }
 
-function renderHeader(
-    initialEntry = '/citizen',
-    onMenuClick = vi.fn(),
-) {
+function renderHeader(initialEntry = '/citizen', onMenuClick = vi.fn()) {
     sessionStorage.setItem(
         'cityfeedback.auth',
         JSON.stringify({
@@ -54,17 +51,11 @@ describe('Header', () => {
     it('displays the page title and city administration', async () => {
         renderHeader()
 
-        expect(
-            screen.getByRole('heading', { name: 'Übersicht' }),
-        ).toBeInTheDocument()
+        expect(screen.getByRole('heading', { name: 'Übersicht' })).toBeInTheDocument()
 
-        expect(
-            screen.getByText('CityFeedback'),
-        ).toBeInTheDocument()
+        expect(screen.getByText('CityFeedback')).toBeInTheDocument()
 
-        expect(
-            await screen.findByText('Anna Weber'),
-        ).toBeInTheDocument()
+        expect(await screen.findByText('Anna Weber')).toBeInTheDocument()
 
         expect(screen.getByText('Bürgerin')).toBeInTheDocument()
     })
@@ -72,17 +63,13 @@ describe('Header', () => {
     it('displays Meine Anliegen as the title for the all feedbacks view', () => {
         renderHeader('/citizen?view=all')
 
-        expect(
-            screen.getByRole('heading', { name: 'Meine Anliegen' }),
-        ).toBeInTheDocument()
+        expect(screen.getByRole('heading', { name: 'Meine Anliegen' })).toBeInTheDocument()
     })
 
     it('displays the correct title for the create feedback page', () => {
         renderHeader('/citizen/feedback/new')
 
-        expect(
-            screen.getByRole('heading', { name: 'Anliegen melden' }),
-        ).toBeInTheDocument()
+        expect(screen.getByRole('heading', { name: 'Anliegen melden' })).toBeInTheDocument()
     })
 
     it('opens the mobile navigation when the menu button is clicked', () => {
@@ -112,9 +99,7 @@ describe('Header', () => {
             screen.getByRole('region', {
                 name: 'Benachrichtigungen',
             }),
-        ).toHaveTextContent(
-            'Die Benachrichtigungsfunktion ist derzeit noch nicht verfügbar.',
-        )
+        ).toHaveTextContent('Die Benachrichtigungsfunktion ist derzeit noch nicht verfügbar.')
     })
 
     it('opens the profile menu and allows logout', async () => {
@@ -126,23 +111,15 @@ describe('Header', () => {
 
         fireEvent.click(profileButton)
 
-        expect(
-            screen.getByRole('menuitem', { name: /Mein Profil/ }),
-        ).toBeInTheDocument()
+        expect(screen.getByRole('menuitem', { name: /Mein Profil/ })).toBeInTheDocument()
 
-        fireEvent.click(
-            screen.getByRole('menuitem', { name: /Abmelden/ }),
-        )
+        fireEvent.click(screen.getByRole('menuitem', { name: /Abmelden/ }))
 
-        expect(
-            sessionStorage.getItem('cityfeedback.auth'),
-        ).toBeNull()
+        expect(sessionStorage.getItem('cityfeedback.auth')).toBeNull()
     })
 
     it('falls back to the email address when the profile cannot be loaded', async () => {
-        vi.mocked(apiClient.get).mockRejectedValueOnce(
-            new Error('Network request failed'),
-        )
+        vi.mocked(apiClient.get).mockRejectedValueOnce(new Error('Network request failed'))
 
         renderHeader()
 
@@ -156,9 +133,6 @@ describe('Header', () => {
     it('sends an authenticated request to load the user profile', () => {
         renderHeader()
 
-        expect(apiClient.get).toHaveBeenCalledWith(
-            '/api/users/me',
-            'jwt-test-token',
-        )
+        expect(apiClient.get).toHaveBeenCalledWith('/api/users/me', 'jwt-test-token')
     })
 })

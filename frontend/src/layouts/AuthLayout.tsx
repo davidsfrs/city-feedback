@@ -26,43 +26,29 @@ export default function AuthLayout() {
                     </h1>
 
                     <p className="mt-6 max-w-md text-lg leading-relaxed text-blue-100">
-                        Melden Sie Anliegen direkt an Ihre Stadtverwaltung
-                        und verfolgen Sie transparent, was daraus wird.
+                        Melden Sie Anliegen direkt an Ihre Stadtverwaltung und verfolgen Sie
+                        transparent, was daraus wird.
                     </p>
 
                     <div className="mt-12 grid grid-cols-3 gap-5 border-t border-white/15 pt-8">
                         <div>
-                            <div className="text-sm font-bold">
-                                Einfach
-                            </div>
-                            <div className="mt-1 text-xs text-blue-200">
-                                Anliegen melden
-                            </div>
+                            <div className="text-sm font-bold">Einfach</div>
+                            <div className="mt-1 text-xs text-blue-200">Anliegen melden</div>
                         </div>
 
                         <div>
-                            <div className="text-sm font-bold">
-                                Transparent
-                            </div>
-                            <div className="mt-1 text-xs text-blue-200">
-                                Status verfolgen
-                            </div>
+                            <div className="text-sm font-bold">Transparent</div>
+                            <div className="mt-1 text-xs text-blue-200">Status verfolgen</div>
                         </div>
 
                         <div>
-                            <div className="text-sm font-bold">
-                                Direkt
-                            </div>
-                            <div className="mt-1 text-xs text-blue-200">
-                                Rückmeldung erhalten
-                            </div>
+                            <div className="text-sm font-bold">Direkt</div>
+                            <div className="mt-1 text-xs text-blue-200">Rückmeldung erhalten</div>
                         </div>
                     </div>
                 </div>
 
-                <p className="relative text-xs text-blue-200">
-                    CityFeedback · Gemeinsam besser
-                </p>
+                <p className="relative text-xs text-blue-200">CityFeedback · Gemeinsam besser</p>
             </section>
 
             {/* Rechter Formularbereich */}

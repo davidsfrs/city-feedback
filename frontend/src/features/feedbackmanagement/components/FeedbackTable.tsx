@@ -41,18 +41,12 @@ export default function FeedbackTable({
 
             {items.map((feedback) => {
                 const identifier =
-                    identifierDisplay === 'short'
-                        ? `ID · ${feedback.id.slice(0, 8)}`
-                        : feedback.id
+                    identifierDisplay === 'short' ? `ID · ${feedback.id.slice(0, 8)}` : feedback.id
 
                 return (
                     <Link
                         key={feedback.id}
-                        data-testid={
-                            testIdPrefix
-                                ? `${testIdPrefix}${feedback.id}`
-                                : undefined
-                        }
+                        data-testid={testIdPrefix ? `${testIdPrefix}${feedback.id}` : undefined}
                         to={getDetailPath(feedback)}
                         className={`grid w-full gap-3 border-b border-slate-100 px-5 py-4 text-left transition last:border-0 hover:bg-slate-50 ${gridColumns} md:items-center md:gap-4`}
                     >
@@ -61,30 +55,22 @@ export default function FeedbackTable({
                                 {feedback.title}
                             </div>
 
-                            <div className="mt-1 text-xs text-slate-400">
-                                {identifier}
-                            </div>
+                            <div className="mt-1 text-xs text-slate-400">{identifier}</div>
                         </div>
 
                         <div className="text-xs font-medium text-slate-600">
-                            {categoryNames.get(feedback.categoryId) ??
-                                'Kategorie nicht verfügbar'}
+                            {categoryNames.get(feedback.categoryId) ?? 'Kategorie nicht verfügbar'}
                         </div>
 
                         <div className="text-xs text-slate-500">
-                            {new Date(feedback.createdAt).toLocaleDateString(
-                                'de-DE',
-                            )}
+                            {new Date(feedback.createdAt).toLocaleDateString('de-DE')}
                         </div>
 
                         <div>
                             <FeedbackStatusBadge status={feedback.status} />
                         </div>
 
-                        <ArrowRight
-                            size={16}
-                            className="hidden text-slate-300 md:block"
-                        />
+                        <ArrowRight size={16} className="hidden text-slate-300 md:block" />
                     </Link>
                 )
             })}

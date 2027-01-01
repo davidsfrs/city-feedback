@@ -11,10 +11,7 @@ type RenderOptions = {
     userId?: string
 }
 
-function renderFeedbackComments({
-                                    role = 'CITIZEN',
-                                    userId = 'citizen-123',
-                                }: RenderOptions = {}) {
+function renderFeedbackComments({ role = 'CITIZEN', userId = 'citizen-123' }: RenderOptions = {}) {
     sessionStorage.setItem(
         'cityfeedback.auth',
         JSON.stringify({
@@ -63,17 +60,13 @@ describe('FeedbackComments', () => {
 
         renderFeedbackComments()
 
-        expect(
-            await screen.findByText('Wir haben Ihr Anliegen aufgenommen.'),
-        ).toBeInTheDocument()
+        expect(await screen.findByText('Wir haben Ihr Anliegen aufgenommen.')).toBeInTheDocument()
 
         expect(screen.getByText('Max Mustermann')).toBeInTheDocument()
         expect(screen.getByText('Stadtverwaltung')).toBeInTheDocument()
         expect(screen.getByText('1 Beitrag')).toBeInTheDocument()
 
-        const comment = screen
-            .getByText('Wir haben Ihr Anliegen aufgenommen.')
-            .closest('article')
+        const comment = screen.getByText('Wir haben Ihr Anliegen aufgenommen.').closest('article')
         expect(comment).not.toHaveClass('ml-5')
     })
 
@@ -95,18 +88,12 @@ describe('FeedbackComments', () => {
 
         renderFeedbackComments()
 
-        expect(
-            await screen.findByText('Ich habe den Schaden gemeldet.'),
-        ).toBeInTheDocument()
+        expect(await screen.findByText('Ich habe den Schaden gemeldet.')).toBeInTheDocument()
 
         expect(screen.getByText('Anna Weber')).toBeInTheDocument()
-        expect(
-            screen.queryByText('Stadtverwaltung'),
-        ).not.toBeInTheDocument()
+        expect(screen.queryByText('Stadtverwaltung')).not.toBeInTheDocument()
 
-        const comment = screen
-            .getByText('Ich habe den Schaden gemeldet.')
-            .closest('article')
+        const comment = screen.getByText('Ich habe den Schaden gemeldet.').closest('article')
         expect(comment).toHaveClass('ml-5')
     })
 
@@ -115,9 +102,7 @@ describe('FeedbackComments', () => {
 
         renderFeedbackComments()
 
-        expect(
-            await screen.findByText('Noch keine Kommentare vorhanden.'),
-        ).toBeInTheDocument()
+        expect(await screen.findByText('Noch keine Kommentare vorhanden.')).toBeInTheDocument()
 
         expect(screen.getByText('0 Beiträge')).toBeInTheDocument()
     })
@@ -136,9 +121,7 @@ describe('FeedbackComments', () => {
             createdAt: '2026-12-15T11:00:00',
         }
 
-        const postSpy = vi
-            .spyOn(apiClient, 'post')
-            .mockResolvedValue(newComment as never)
+        const postSpy = vi.spyOn(apiClient, 'post').mockResolvedValue(newComment as never)
 
         renderFeedbackComments()
 
@@ -148,23 +131,15 @@ describe('FeedbackComments', () => {
             target: { value: 'Vielen Dank für die Rückmeldung.' },
         })
 
-        fireEvent.click(
-            screen.getByRole('button', { name: 'Kommentar senden' }),
-        )
+        fireEvent.click(screen.getByRole('button', { name: 'Kommentar senden' }))
 
-        expect(
-            await screen.findByText('Vielen Dank für die Rückmeldung.'),
-        ).toBeInTheDocument()
+        expect(await screen.findByText('Vielen Dank für die Rückmeldung.')).toBeInTheDocument()
 
         expect(screen.getByText('Anna Weber')).toBeInTheDocument()
-        expect(
-            screen.queryByText('Stadtverwaltung'),
-        ).not.toBeInTheDocument()
+        expect(screen.queryByText('Stadtverwaltung')).not.toBeInTheDocument()
         expect(screen.getByText('1 Beitrag')).toBeInTheDocument()
 
-        const comment = screen
-            .getByText('Vielen Dank für die Rückmeldung.')
-            .closest('article')
+        const comment = screen.getByText('Vielen Dank für die Rückmeldung.').closest('article')
         expect(comment).toHaveClass('ml-5')
 
         expect(postSpy).toHaveBeenCalledWith(
@@ -192,16 +167,12 @@ describe('FeedbackComments', () => {
 
         renderFeedbackComments({ role: 'CITIZEN', userId: 'citizen-123' })
 
-        expect(
-            await screen.findByText('Ihre Meldung wird bearbeitet.'),
-        ).toBeInTheDocument()
+        expect(await screen.findByText('Ihre Meldung wird bearbeitet.')).toBeInTheDocument()
 
         expect(screen.getByText('Max Mustermann')).toBeInTheDocument()
         expect(screen.getByText('Stadtverwaltung')).toBeInTheDocument()
 
-        const comment = screen
-            .getByText('Ihre Meldung wird bearbeitet.')
-            .closest('article')
+        const comment = screen.getByText('Ihre Meldung wird bearbeitet.').closest('article')
         expect(comment).not.toHaveClass('ml-5')
     })
 
@@ -223,18 +194,12 @@ describe('FeedbackComments', () => {
 
         renderFeedbackComments({ role: 'STAFF', userId: 'staff-123' })
 
-        expect(
-            await screen.findByText('Vielen Dank für die Rückmeldung!'),
-        ).toBeInTheDocument()
+        expect(await screen.findByText('Vielen Dank für die Rückmeldung!')).toBeInTheDocument()
 
         expect(screen.getByText('Anna Weber')).toBeInTheDocument()
-        expect(
-            screen.queryByText('Stadtverwaltung'),
-        ).not.toBeInTheDocument()
+        expect(screen.queryByText('Stadtverwaltung')).not.toBeInTheDocument()
 
-        const comment = screen
-            .getByText('Vielen Dank für die Rückmeldung!')
-            .closest('article')
+        const comment = screen.getByText('Vielen Dank für die Rückmeldung!').closest('article')
         expect(comment).not.toHaveClass('ml-5')
     })
 
@@ -256,21 +221,15 @@ describe('FeedbackComments', () => {
 
         renderFeedbackComments({ role: 'STAFF', userId: 'staff-123' })
 
-        expect(
-            await screen.findByText('Die Arbeiten haben begonnen.'),
-        ).toBeInTheDocument()
+        expect(await screen.findByText('Die Arbeiten haben begonnen.')).toBeInTheDocument()
 
-        const comment = screen
-            .getByText('Die Arbeiten haben begonnen.')
-            .closest('article')
+        const comment = screen.getByText('Die Arbeiten haben begonnen.').closest('article')
         expect(comment).toHaveClass('ml-5')
         expect(screen.getByText('Stadtverwaltung')).toBeInTheDocument()
     })
 
     it('shows an error when loading comments fails', async () => {
-        vi.spyOn(apiClient, 'get').mockRejectedValue(
-            new Error('Network request failed'),
-        )
+        vi.spyOn(apiClient, 'get').mockRejectedValue(new Error('Network request failed'))
 
         renderFeedbackComments()
 
@@ -282,9 +241,7 @@ describe('FeedbackComments', () => {
     it('shows an error when submitting a comment fails', async () => {
         vi.spyOn(apiClient, 'get').mockResolvedValue([] as never)
 
-        vi.spyOn(apiClient, 'post').mockRejectedValue(
-            new Error('Network request failed'),
-        )
+        vi.spyOn(apiClient, 'post').mockRejectedValue(new Error('Network request failed'))
 
         renderFeedbackComments()
 
@@ -294,9 +251,7 @@ describe('FeedbackComments', () => {
             target: { value: 'Ein neuer Kommentar.' },
         })
 
-        fireEvent.click(
-            screen.getByRole('button', { name: 'Kommentar senden' }),
-        )
+        fireEvent.click(screen.getByRole('button', { name: 'Kommentar senden' }))
 
         expect(await screen.findByRole('alert')).toHaveTextContent(
             'Der Kommentar konnte nicht gesendet werden.',

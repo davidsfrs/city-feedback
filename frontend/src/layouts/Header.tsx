@@ -1,11 +1,5 @@
 import { useEffect, useState } from 'react'
-import {
-    Bell,
-    ChevronDown,
-    CircleUserRound,
-    LogOut,
-    Menu,
-} from 'lucide-react'
+import { Bell, ChevronDown, CircleUserRound, LogOut, Menu } from 'lucide-react'
 import { Link, useLocation } from 'react-router'
 
 import { useAuth } from '../shared/auth/useAuth'
@@ -117,15 +111,13 @@ export default function Header({ onMenuClick }: HeaderProps) {
 
     const displayName = profile
         ? `${profile.firstName} ${profile.lastName}`
-        : user?.email ?? 'Benutzer'
+        : (user?.email ?? 'Benutzer')
 
-    const roleLabel = user
-        ? roleLabels[user.role] ?? 'Benutzer'
-        : 'Gast'
+    const roleLabel = user ? (roleLabels[user.role] ?? 'Benutzer') : 'Gast'
 
     const userInitials = profile
         ? `${profile.firstName.charAt(0)}${profile.lastName.charAt(0)}`.toUpperCase()
-        : user?.email.charAt(0).toUpperCase() ?? '?'
+        : (user?.email.charAt(0).toUpperCase() ?? '?')
 
     function toggleProfile() {
         setIsProfileOpen((current) => !current)
@@ -155,13 +147,9 @@ export default function Header({ onMenuClick }: HeaderProps) {
                 </button>
 
                 <div>
-                    <h1 className="text-sm font-bold text-[#172B4D]">
-                        {pageTitle}
-                    </h1>
+                    <h1 className="text-sm font-bold text-[#172B4D]">{pageTitle}</h1>
 
-                    <p className="hidden text-xs text-slate-400 sm:block">
-                        CityFeedback
-                    </p>
+                    <p className="hidden text-xs text-slate-400 sm:block">CityFeedback</p>
                 </div>
             </div>
 
@@ -194,8 +182,7 @@ export default function Header({ onMenuClick }: HeaderProps) {
                                 </h2>
 
                                 <p className="mt-2 text-xs leading-5 text-slate-500">
-                                    Die Benachrichtigungsfunktion ist derzeit
-                                    noch nicht verfügbar.
+                                    Die Benachrichtigungsfunktion ist derzeit noch nicht verfügbar.
                                 </p>
                             </div>
                         )}
@@ -220,15 +207,10 @@ export default function Header({ onMenuClick }: HeaderProps) {
                                     {displayName}
                                 </p>
 
-                                <p className="text-[10px] text-slate-400">
-                                    {roleLabel}
-                                </p>
+                                <p className="text-[10px] text-slate-400">{roleLabel}</p>
                             </div>
 
-                            <ChevronDown
-                                size={14}
-                                className="text-slate-400"
-                            />
+                            <ChevronDown size={14} className="text-slate-400" />
                         </button>
 
                         {isProfileOpen && (

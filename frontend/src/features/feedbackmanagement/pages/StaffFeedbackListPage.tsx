@@ -8,10 +8,7 @@ import FeedbackSectionHeader from '../components/FeedbackSectionHeader'
 import FeedbackTable from '../components/FeedbackTable'
 import type { Category } from '../types/category'
 import type { Feedback } from '../types/feedback'
-import {
-    createCategoryNameMap,
-    filterFeedbacks,
-} from '../utils/feedbackUtils'
+import { createCategoryNameMap, filterFeedbacks } from '../utils/feedbackUtils'
 
 export default function StaffFeedbackListPage() {
     const { get } = useAuthenticatedApi()
@@ -56,10 +53,7 @@ export default function StaffFeedbackListPage() {
         }
     }, [get])
 
-    const categoryNames = useMemo(
-        () => createCategoryNameMap(categories),
-        [categories],
-    )
+    const categoryNames = useMemo(() => createCategoryNameMap(categories), [categories])
 
     const filteredFeedbacks = useMemo(
         () =>
@@ -79,10 +73,7 @@ export default function StaffFeedbackListPage() {
         [feedbacks, categoryNames, search, selectedStatus, selectedCategory],
     )
 
-    const hasActiveFilters =
-        search !== '' ||
-        selectedStatus !== 'ALL' ||
-        selectedCategory !== 'ALL'
+    const hasActiveFilters = search !== '' || selectedStatus !== 'ALL' || selectedCategory !== 'ALL'
 
     function resetFilters() {
         setSearch('')
@@ -124,18 +115,14 @@ export default function StaffFeedbackListPage() {
                 <>
                     <p className="mb-3 text-xs font-semibold text-slate-400">
                         {filteredFeedbacks.length}{' '}
-                        {filteredFeedbacks.length === 1
-                            ? 'Ergebnis'
-                            : 'Ergebnisse'}
+                        {filteredFeedbacks.length === 1 ? 'Ergebnis' : 'Ergebnisse'}
                     </p>
 
                     {filteredFeedbacks.length > 0 ? (
                         <FeedbackTable
                             items={filteredFeedbacks}
                             categoryNames={categoryNames}
-                            getDetailPath={(feedback) =>
-                                `/staff/feedback/${feedback.id}`
-                            }
+                            getDetailPath={(feedback) => `/staff/feedback/${feedback.id}`}
                             identifierDisplay="full"
                         />
                     ) : (

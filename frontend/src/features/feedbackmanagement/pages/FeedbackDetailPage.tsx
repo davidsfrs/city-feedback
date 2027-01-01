@@ -27,9 +27,7 @@ export default function FeedbackDetailPage() {
     const { user } = useAuth()
 
     const [feedback, setFeedback] = useState<Feedback | null>(null)
-    const [categoryName, setCategoryName] = useState(
-        'Kategorie nicht verfügbar',
-    )
+    const [categoryName, setCategoryName] = useState('Kategorie nicht verfügbar')
     const [profile, setProfile] = useState<UserProfile | null>(null)
     const [isLoading, setIsLoading] = useState(true)
     const [error, setError] = useState<string | null>(null)
@@ -58,13 +56,9 @@ export default function FeedbackDetailPage() {
                 if (isMounted) {
                     setFeedback(data)
 
-                    const category = categories?.find(
-                        (item) => item.categoryId === data.categoryId,
-                    )
+                    const category = categories?.find((item) => item.categoryId === data.categoryId)
 
-                    setCategoryName(
-                        category?.name ?? 'Kategorie nicht verfügbar',
-                    )
+                    setCategoryName(category?.name ?? 'Kategorie nicht verfügbar')
                     setProfile(userProfile ?? null)
                 }
             } catch {
@@ -87,11 +81,11 @@ export default function FeedbackDetailPage() {
 
     const submitterName = profile
         ? `${profile.firstName} ${profile.lastName}`
-        : user?.email ?? 'Angemeldeter Bürger'
+        : (user?.email ?? 'Angemeldeter Bürger')
     const submitterEmail = profile?.email ?? user?.email ?? ''
     const submitterInitials = profile
         ? getInitials(`${profile.firstName} ${profile.lastName}`, 'B')
-        : user?.email.charAt(0).toUpperCase() ?? 'B'
+        : (user?.email.charAt(0).toUpperCase() ?? 'B')
 
     return (
         <div className="mx-auto max-w-5xl">
@@ -118,10 +112,7 @@ export default function FeedbackDetailPage() {
             {feedback && (
                 <div className="grid gap-6 xl:grid-cols-[1.65fr_.85fr]">
                     <div className="space-y-6">
-                        <FeedbackOverviewCard
-                            feedback={feedback}
-                            categoryName={categoryName}
-                        />
+                        <FeedbackOverviewCard feedback={feedback} categoryName={categoryName} />
 
                         <FeedbackComments feedbackId={feedback.id} />
                     </div>

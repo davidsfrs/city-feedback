@@ -11,9 +11,7 @@ const roleDashboardPaths: Record<string, string> = {
     ADMIN: '/admin',
 }
 
-export default function ProtectedRoute({
-                                           allowedRoles,
-                                       }: ProtectedRouteProps) {
+export default function ProtectedRoute({ allowedRoles }: ProtectedRouteProps) {
     const { user } = useAuth()
 
     if (!user) {

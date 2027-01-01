@@ -51,10 +51,7 @@ function renderFeedbackDetailPage() {
         <MemoryRouter initialEntries={['/citizen/feedback/feedback-123']}>
             <AuthProvider>
                 <Routes>
-                    <Route
-                        path="/citizen/feedback/:feedbackId"
-                        element={<FeedbackDetailPage />}
-                    />
+                    <Route path="/citizen/feedback/:feedbackId" element={<FeedbackDetailPage />} />
                 </Routes>
             </AuthProvider>
         </MemoryRouter>,
@@ -72,15 +69,13 @@ describe('FeedbackDetailPage', () => {
     })
 
     it('displays the feedback details and additional information', async () => {
-        const getSpy = vi.spyOn(apiClient, 'get').mockImplementation(
-            async (path) => {
-                if (path === '/api/feedbacks/feedback-123') return feedback as never
-                if (path === '/api/categories') return categories as never
-                if (path === '/api/users/me') return profile as never
-                if (path === '/api/feedbacks/feedback-123/comments') return [] as never
-                return null
-            },
-        )
+        const getSpy = vi.spyOn(apiClient, 'get').mockImplementation(async (path) => {
+            if (path === '/api/feedbacks/feedback-123') return feedback as never
+            if (path === '/api/categories') return categories as never
+            if (path === '/api/users/me') return profile as never
+            if (path === '/api/feedbacks/feedback-123/comments') return [] as never
+            return null
+        })
 
         renderFeedbackDetailPage()
 
@@ -93,40 +88,25 @@ describe('FeedbackDetailPage', () => {
         expect(screen.getByText('Straßen und Verkehr')).toBeInTheDocument()
         expect(screen.getByText('Anna Weber')).toBeInTheDocument()
 
-        expect(
-            screen.getByRole('heading', { name: 'Statusverlauf' }),
-        ).toBeInTheDocument()
+        expect(screen.getByRole('heading', { name: 'Statusverlauf' })).toBeInTheDocument()
 
-        expect(
-            screen.getByRole('heading', { name: 'Eingereicht von' }),
-        ).toBeInTheDocument()
+        expect(screen.getByRole('heading', { name: 'Eingereicht von' })).toBeInTheDocument()
 
-        expect(getSpy).toHaveBeenCalledWith(
-            '/api/feedbacks/feedback-123',
-            'jwt-test-token',
-        )
+        expect(getSpy).toHaveBeenCalledWith('/api/feedbacks/feedback-123', 'jwt-test-token')
 
-        expect(getSpy).toHaveBeenCalledWith(
-            '/api/categories',
-            'jwt-test-token',
-        )
+        expect(getSpy).toHaveBeenCalledWith('/api/categories', 'jwt-test-token')
 
-        expect(getSpy).toHaveBeenCalledWith(
-            '/api/users/me',
-            'jwt-test-token',
-        )
+        expect(getSpy).toHaveBeenCalledWith('/api/users/me', 'jwt-test-token')
     })
 
     it('shows an error when loading the feedback fails', async () => {
-        vi.spyOn(apiClient, 'get').mockImplementation(
-            async (path) => {
-                if (path === '/api/feedbacks/feedback-123') {
-                    throw new Error('Feedback not found')
-                }
+        vi.spyOn(apiClient, 'get').mockImplementation(async (path) => {
+            if (path === '/api/feedbacks/feedback-123') {
+                throw new Error('Feedback not found')
+            }
 
-                return [] as never
-            },
-        )
+            return [] as never
+        })
 
         renderFeedbackDetailPage()
 
@@ -141,25 +121,21 @@ describe('FeedbackDetailPage', () => {
             status: 'REJECTED',
         }
 
-        vi.spyOn(apiClient, 'get').mockImplementation(
-            async (path) => {
-                if (path === '/api/feedbacks/feedback-123') {
-                    return rejectedFeedback as never
-                }
-                if (path === '/api/categories') return categories as never
-                if (path === '/api/users/me') return profile as never
-                if (path === '/api/feedbacks/feedback-123/comments') {
-                    return [] as never
-                }
-                return null
-            },
-        )
+        vi.spyOn(apiClient, 'get').mockImplementation(async (path) => {
+            if (path === '/api/feedbacks/feedback-123') {
+                return rejectedFeedback as never
+            }
+            if (path === '/api/categories') return categories as never
+            if (path === '/api/users/me') return profile as never
+            if (path === '/api/feedbacks/feedback-123/comments') {
+                return [] as never
+            }
+            return null
+        })
 
         renderFeedbackDetailPage()
 
-        expect(
-            await screen.findByText('Abgelehnt', { selector: 'p' }),
-        ).toBeInTheDocument()
+        expect(await screen.findByText('Abgelehnt', { selector: 'p' })).toBeInTheDocument()
 
         expect(screen.getByText('Eingereicht')).toBeInTheDocument()
         expect(screen.getByText('Wird geprüft')).toBeInTheDocument()
